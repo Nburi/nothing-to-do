@@ -31,6 +31,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Switched to the new app
+    |--------------------------------------------------------------------------
+    |
+    | Off until the switch night (docs/RELEASE_RUNBOOK.md, D5): then "/", "/dashboard"
+    | and the redirect after login lead everybody to the new board (/board) instead
+    | of the old one (/app). Off, the code can ship before the switch without moving
+    | users who are still on the old app. Set APP_SWITCHED=true in the .env to switch.
+    |
+    */
+
+    'switched' => (bool) env('APP_SWITCHED', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |
