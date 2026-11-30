@@ -168,6 +168,6 @@ class Review36Test extends TestCase
     {
         $board = Livewire::actingAs($this->user)->test(Board::class)->set('notice', 'Kleiner geht nicht.');
 
-        $board->assertSeeHtml('setTimeout(() => $wire.notice = null');
+        $board->assertSeeHtml("setTimeout(() => \$wire.\$set('notice', null), 8000)");
     }
 }
