@@ -87,6 +87,17 @@ class CrunchScreenTest extends TestCase
         Livewire::actingAs($this->user)->test(Crunch::class)->call('openScreen')->assertSee('Wichtig:');
     }
 
+    public function test_letting_a_marked_task_go_says_what_happens_to_its_mark(): void
+    {
+        // 4.5 round 1: a marked task sent to Später vanished from the Wichtig card without a word.
+        [$bericht, $lesen] = $this->crunch();
+        $marked = $this->task('Arzt anrufen', ['size' => Size::Short, 'soft_deadline' => '2026-11-10', 'is_important' => true]);
+
+        Livewire::actingAs($this->user)->test(Crunch::class)->call('openScreen')
+            ->call('drop', $marked->id)
+            ->assertSee('Die Wichtig-Markierung bleibt');
+    }
+
     public function test_the_move_button_says_so_when_a_week_later_is_past_the_hard_deadline(): void
     {
         // 4.5 round 1: "Auf 8.12." was shown, but the soft date was removed because it would land after the hard one.

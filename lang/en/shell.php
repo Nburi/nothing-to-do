@@ -300,6 +300,7 @@ return [
             'moved' => '“:task”: deadline now :date',
             'soft_dropped' => '“:task”: soft deadline removed.',
             'later' => '“:task” is in Later.',
+            'later_marked' => '“:task” is in Later. The Wichtig mark stays, but the Wichtig card no longer shows it there.',
             'time' => ':day :start–:end added.',
         ],
         'undo' => 'Undo',

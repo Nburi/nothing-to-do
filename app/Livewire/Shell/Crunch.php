@@ -177,7 +177,7 @@ class Crunch extends Component
         $this->onTask($taskId, function (Task $task, CrunchDecisions $decisions) {
             $before = CrunchDecisions::snapshot($task);
             $decisions->drop($this->user, $task->id);
-            $this->remember(__('shell.crunch.done.later', ['task' => $task->title]), 'task', $task->id, $before);
+            $this->remember(__($task->is_important ? 'shell.crunch.done.later_marked' : 'shell.crunch.done.later', ['task' => $task->title]), 'task', $task->id, $before);
         });
     }
 

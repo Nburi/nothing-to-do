@@ -301,6 +301,7 @@ return [
             'moved' => '«:task»: Frist jetzt :date',
             'soft_dropped' => '«:task»: weiche Frist entfernt.',
             'later' => '«:task» liegt in Später.',
+            'later_marked' => '«:task» liegt in Später. Die Wichtig-Markierung bleibt, aber die Wichtig-Karte zeigt sie dort nicht mehr.',
             'time' => ':day :start–:end dazu.',
         ],
         'undo' => 'Rückgängig',
