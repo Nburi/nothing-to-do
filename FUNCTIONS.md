@@ -32,3 +32,21 @@ the board order and grows with every step. The step notes in `docs/steps/` stay 
 - A move goes to the bottom of the new list; an edit that keeps the list keeps the place. A date already in the past is
   only refused when it is changed.
 - Rules live in `App\Services\Planning\ItemEditor`; the sheet and the toast in `App\Livewire\Shell\ItemEditor`.
+
+## Release preparation: version, landing, tour, privacy (feature/release-prep)
+
+- **Version number** `r.f.h_b` in `config('app.version')` (now `2.0.0_1`). A quiet line at the bottom of
+  `/board/settings` shows it („Version 2.0.0_1“). It is bumped together with `CHANGELOG.md`; the rules are in
+  `docs/VERSIONING.md`, and `AppVersionTest` fails if the two differ.
+- **Landing page after the switch.** `config('app.switched')` (`APP_SWITCHED`, default `false`). Off, `/`, `/dashboard`
+  and the redirect after login go where they always did (`User::defaultLandingRouteName()`, the old board `/app` or
+  the chosen default page). On, they all end in the new board `/board` for everybody; a default page chosen in the old
+  app no longer applies. `/app` stays reachable. Guests are unaffected.
+- **Tour once at the switch.** `php artisan app:reset-tour` clears `users.shell_tour_seen_at` of every account that
+  has it, so the three-tap tour opens once more on the next visit. `--dry-run` only counts. It refuses on a live app
+  (only in maintenance mode) unless `--force`, so a rerun cannot show the tour twice by accident. New accounts and
+  all other columns are untouched.
+- **Datenschutz page** (`/datenschutz`, `resources/views/legal/datenschutz.blade.php`) describes the new app: tasks,
+  projects, areas, categories, week plan, sessions, evening row, reminders, push subscriptions, arrival trigger,
+  capture token, API and MCP tokens, support requests, session and error log. It is a **draft** until Niels has had
+  it reviewed (marker `ENTWURF` in the page source).

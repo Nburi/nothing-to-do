@@ -109,23 +109,26 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 
 ## Refactor: phase 5, step 5.1 (2026-11-26)
 - [x] 5.1 Onboarding, empty states, German and English (`feature/onboarding-i18n`). Notes in `docs/steps/5.1.md`: language per user, three-tap tour, lang parity test, error pages localized, empty states and long titles checked (B1, B2).
-- [ ] 5.1 open for Niels: TESTBERICHT C70-C74; check the decisions in `docs/steps/5.1.md` (existing users are stamped as having seen the tour; at the switch maybe `UPDATE users SET shell_tour_seen_at = NULL`).
+- [ ] 5.1 open for Niels: TESTBERICHT C70-C74; check the decisions in `docs/steps/5.1.md` (existing users are stamped as having seen the tour; at the switch `php artisan app:reset-tour` shows it once, built in `feature/release-prep`).
 - [ ] 5.4: the old tutorial (`/app/onboarding`, `OnboardingQuiz`, the redirect in `RegisteredUserController`) and the old-app strings that are not in `lang/` are retired with `/app`. Registration should then land on `/board`, where the tour opens by itself.
 - [ ] 5.1 later: the API answers (`/api/capture`, `/api/arrival`) and the old `Services/*` copy stay German; make the API follow `users.locale` if wanted.
 
 ## Refactor: phase 5, step 5.4 preparation (2026-11-25, `feature/switch-prep`)
 - [x] 5.4 prep: redirects of the three old week screens, `php artisan app:switch-preflight` (read-only), `docs/RELEASE_RUNBOOK.md`, `docs/announcement-draft.md`. Notes in `docs/steps/5.4-prep.md`.
 - [ ] 5.4 waiting for Niels: the decisions D1–D8 at the top of the runbook (category links, many „Wichtig“ marks, Datenschutz text, version number, landing page, the remaining old screens, hotfixes only on `main`, heads-up timing); the production-copy tests C3, C11, C15, C32, C43, C45 and C100–C106.
-- [ ] 5.4 build, small PRs before the switch: merge `main` into `refactor/refactor` (conflicts today in `ERRORS.md` and `ScheduleEvent.php`, runbook D7); the landing page for everybody (D5); the version number (D4); the first-run cards as a screen (text in `docs/announcement-draft.md`); redirect `/app/crafts` together with the craft idea copy.
+- [x] 5.4 release prep (`feature/release-prep`): version `2.0.0_1` (D4), landing page behind `APP_SWITCHED` (D5), `php artisan app:reset-tour` (tour once at the switch), runbook proposals for D1-D8, Datenschutz draft (D3). Needs Niels: TESTBERICHT C160-C165.
+- [ ] 5.4 build, small PRs before the switch: merge `main` into `refactor/refactor` (conflicts today in `ERRORS.md` and `ScheduleEvent.php`, runbook D7); the first-run cards as a screen (text in `docs/announcement-draft.md`); redirect `/app/crafts` together with the craft idea copy.
+- [ ] 5.4 the night sets `APP_SWITCHED=true` (runbook step 15) and runs `app:reset-tour` (step 13b). Registration still goes through the old tutorial (`RegisteredUserController`): decide if new accounts should skip it once the app is switched.
+- [ ] Datenschutz: after Niels' review remove the `ENTWURF` marker and its test; when PR #52 (`app:purge-deleted`) is merged swap the retention paragraph (comment `[30-TAGE]` in the view).
 - [ ] 5.4 after the switch: delete `Schedule`, `WeekPlan`, `WeekReviewPage`, their views and `Tests\Support\LegacyScreens` with the old-screen tests (list in `docs/steps/5.4-prep.md`).
 - [ ] 5.4 not tested: the migrations on MariaDB/MySQL and with a mixed group, a category link and a „Wichtig“ flood on real data; the runbook's `--ignore=tasks.project_id` in `app:rehearsal-compare`. Needs the production copy.
 
 ## Open questions for Niels
 - `main` merged into `refactor/refactor` on 2026-11-16 (`feature/merge-main`): all 21 newer migrations are in; main's features for Projekte, Gruppen, Agenda, Notfallmodus and Vorbereiten were dropped, their tables stay and the data export still reads them. Open from it:
-  - The Datenschutz page (`legal/datenschutz.blade.php`) still describes the class Agenda and Projekte. Legal text, so Niels decides what it says after the switch.
+  - The Datenschutz page (`legal/datenschutz.blade.php`): a draft for the new app is in `feature/release-prep`, waiting for Niels' review (C160, C161).
   - Prod categories linked to a project, group or Agenda entry (`task_source` project / group / agenda_entry / agenda_generic) now show no link and fall back to the normal suggestion. Decide in 5.4 whether to clear them or turn them into a text link (runbook decision D1). Since 4.3 projects and groups are back, so a project/group link could become "suggest this project's next steps in this block".
   - `main` (prod) also has `phpseclib/phpseclib` 4.0.1 (CPU-exhaustion advisory, pulled in by Passport). Fixed here (4.0.3); prod needs the same patch update as a hotfix.
-- The app has no version number yet (global rule 9). Introduce one (e.g. `config/app.php` `version`, shown in settings)? Suggestion: start the refactor at `2.0.0_1`.
+- Version number: done in `feature/release-prep` (`2.0.0_1`, `docs/VERSIONING.md`).
 - The security hotfix for the live app (#7, Laravel TokenGuard advisory, Livewire XSS) is merged into `main`; deploy it to prod if not done yet.
 - Answered 2026-11-09: move to **Tailwind 4** at the start of 2.1 (Niels: "Yes laravel 4 is fine", meaning Tailwind 4). Done in 2.1 (`feature/theme-tokens`); every old view was migrated by the upgrade tool and still builds and renders.
 - Answered 2026-11-08: "status" in step 1.1 is dropped (nobody knew what it meant; `list` + `is_completed` cover it). Instead, step 1.4 adds a soft-deadline slip counter (G2), and the crunch decision "drop" moves a task to Later instead of deleting it.
