@@ -70,6 +70,23 @@ class CrunchScreenTest extends TestCase
         return (new Capacity)->forecast($this->user)->level();
     }
 
+    // ---- 4.5: „Wichtig" in the crunch ---------------------------------------------------------
+
+    public function test_a_marked_soft_task_is_the_last_one_suggested_to_let_go(): void
+    {
+        [$bericht, $lesen] = $this->crunch();
+        $marked = $this->task('Arzt anrufen', ['size' => Size::Short, 'soft_deadline' => '2026-11-10', 'is_important' => true]);
+
+        $view = (new CrunchOverview)->for($this->user);
+        $ids = array_map(fn ($i) => $i->task->id, $view->items);
+
+        $this->assertSame([$lesen->id, $marked->id, $bericht->id], $ids, 'unmarked soft work first, the marked one after it, hard work last');
+        $this->assertTrue($view->items[0]->suggested);
+        $this->assertFalse($view->items[1]->suggested, 'a marked task is not the one the screen points at');
+
+        Livewire::actingAs($this->user)->test(Crunch::class)->call('openScreen')->assertSee('Wichtig:');
+    }
+
     // ---- A32: the overview -------------------------------------------------------------------
 
     public function test_the_overview_lists_soft_work_first_then_hard_within_the_window(): void

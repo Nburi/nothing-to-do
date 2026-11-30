@@ -86,7 +86,12 @@
                                     @php($t = $item->task)
                                     <li class="flex flex-col gap-2 px-5 py-3" style="border-top: var(--t-bw) solid color-mix(in srgb, var(--t-line) 70%, transparent)" wire:key="crunch-item-{{ $t->id }}">
                                         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                                            <span class="min-w-0 font-semibold wrap-break-word text-ink">{{ $t->title }}</span>
+                                            <span class="min-w-0 font-semibold wrap-break-word text-ink">
+                                                @if ($t->is_important)
+                                                    <span class="mr-1.5 inline-flex items-center gap-1 align-middle font-mono text-[11px] font-medium text-accent-ink" title="{{ __('shell.important.band') }}">@include('shell.icon', ['name' => 'flag', 'class' => 'size-3.5'])<span class="sr-only">{{ __('shell.important.label') }}:</span></span>
+                                                @endif
+                                                {{ $t->title }}
+                                            </span>
                                             <span @class(['rounded-full px-2 py-0.5 font-mono text-[11px]', 'text-warn' => $item->hard, 'text-ink-soft' => ! $item->hard])
                                                 style="border: var(--t-bw) solid {{ $item->hard ? 'color-mix(in srgb, var(--t-warn) 40%, var(--t-line))' : 'var(--t-line)' }}">
                                                 {{ __($item->hard ? 'shell.crunch.hard_pill' : 'shell.crunch.soft_pill', ['day' => $item->deadlineLabel]) }}
