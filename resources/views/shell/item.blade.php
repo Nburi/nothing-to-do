@@ -58,7 +58,7 @@
     @endphp
     <x-shell.action key="important" :layout="$layout" :mode="$mode"
         wire:click="setImportant({{ $task->id }}, {{ $marked ? 'false' : 'true' }})" wire:loading.attr="disabled"
-        :aria-pressed="$marked ? 'true' : 'false'" :title="__('shell.important.'.($marked ? 'unmark' : 'mark'))" :aria-label="__('shell.important.mark').': '.$task->title"
+        :aria-pressed="$marked ? 'true' : 'false'" :title="__('shell.important.'.($marked ? 'unmark' : 'mark'))" :aria-label="__('shell.important.label').': '.$task->title"
         class="{{ $flagClass }}">@include('shell.icon', ['name' => 'flag', 'class' => 'size-4', 'filled' => $marked])</x-shell.action>
     {{-- Step 4.9: ⋯ opens Bearbeiten, Verschieben, Löschen. Next to the flag on the desktop, last on touch. --}}
     @php
