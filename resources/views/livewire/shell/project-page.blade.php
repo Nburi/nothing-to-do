@@ -9,7 +9,10 @@
     $done = $this->doneByStage;
     $nextIds = $bundle->visible->pluck('id')->all();
     $current = $bundle->stage ? $stages->search(fn ($s) => $s->id === $bundle->stage->id) : -1;
-    $stateOf = fn (int $i) => $current === -1 || $i < $current ? 'done' : ($i === $current ? 'now' : 'waits');
+    // A stage with no steps at all (open or done) has nothing to be finished: it is empty, never "done" (4.5).
+    $stateOf = fn (int $i) => ($steps->where('stage_id', $stages[$i]->id)->isEmpty() && (int) ($done[$stages[$i]->id] ?? 0) === 0)
+        ? 'empty'
+        : ($current === -1 || $i < $current ? 'done' : ($i === $current ? 'now' : 'waits'));
     $btn = 'inline-flex min-h-11 wb:min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-card px-3 text-sm font-semibold transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50';
     $input = 'min-h-11 wb:min-h-10 rounded-card border bg-paper px-3 text-sm text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent';
     $groups = $stages->map(fn ($s) => ['key' => 'stage-'.$s->id, 'stage' => $s, 'steps' => $steps->where('stage_id', $s->id)->values()]);
@@ -139,8 +142,8 @@
                         </h2>
                         @if ($s)
                             <span class="text-xs text-ink-faint">{{ $s->target_date ? __('projects.until', ['date' => \App\Support\Dates::paddedFull($s->target_date)]) : __('projects.no_date') }}</span>
-                            <span @class(['ml-auto font-mono text-[10.5px] uppercase tracking-wider', 'text-accent-ink' => $state !== 'waits', 'text-ink-faint' => $state === 'waits'])>
-                                {{ $state === 'done' ? __('projects.stage_done') : ($state === 'now' ? __('projects.stage_now') : __('projects.stage_waits', ['number' => $i])) }}
+                            <span @class(['ml-auto font-mono text-[10.5px] uppercase tracking-wider', 'text-accent-ink' => ! in_array($state, ['waits', 'empty'], true), 'text-ink-faint' => in_array($state, ['waits', 'empty'], true)])>
+                                {{ $state === 'done' ? __('projects.stage_done') : ($state === 'now' ? __('projects.stage_now') : ($state === 'empty' ? __('projects.stage_empty') : __('projects.stage_waits', ['number' => $i]))) }}
                             </span>
                             <button type="button" wire:click="editStage({{ $s->id }})" class="text-xs font-semibold text-accent-ink hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">{{ __('projects.rename') }}</button>
                             {{-- Step 4.3d: the stage's place in the roadmap. Plain buttons, so keyboard and touch both reach them. --}}
