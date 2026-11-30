@@ -31,7 +31,7 @@
     </div>
 
     @if ($task)
-        <h2 class="font-display text-[26px] leading-tight text-balance wrap-break-word text-ink wb:text-[30px]" style="font-weight: var(--t-dw)">{{ $task->title }}</h2>
+        <h2 title="{{ $task->title }}" class="line-clamp-5 font-display text-[26px] leading-tight text-balance wrap-break-word text-ink wb:text-[30px]" style="font-weight: var(--t-dw)">{{ $task->title }}</h2>
     @endif
 
     @if ($phase->isTimed())

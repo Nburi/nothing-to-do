@@ -225,6 +225,7 @@ return [
     ],
     'errors' => [
         'task_gone' => 'Diese Aufgabe gibt es nicht mehr. Die Liste ist jetzt aktuell.',
+        'session_gone' => 'Diese Session läuft nicht mehr. Das Board ist jetzt aktuell.',
         'nothing_to_start' => 'Gerade gibt es nichts zu starten.',
         'generic' => 'Das hat nicht geklappt. Versuch es nochmal.',
     ],

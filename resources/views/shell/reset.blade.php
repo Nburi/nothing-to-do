@@ -14,6 +14,7 @@
     class="reset-screen fixed inset-0 z-[45] flex flex-col overflow-y-auto overscroll-contain bg-paper"
     role="dialog" aria-modal="true" aria-labelledby="reset-title"
     x-data
+    @if ($running) @keydown.escape.window="$wire.closeReset()" @endif
     x-init="$nextTick(() => $el.querySelector('[data-autofocus]')?.focus({ preventScroll: true }))"
 >
     <div class="m-auto flex w-full max-w-[460px] flex-col items-center gap-7 px-6 pt-[max(40px,env(safe-area-inset-top))] pb-[max(40px,env(safe-area-inset-bottom))] text-center">

@@ -224,6 +224,7 @@ return [
     ],
     'errors' => [
         'task_gone' => 'This task no longer exists. The list is up to date now.',
+        'session_gone' => 'This session is no longer running. The board is up to date now.',
         'nothing_to_start' => 'There is nothing to start right now.',
         'generic' => 'That did not work. Please try again.',
     ],

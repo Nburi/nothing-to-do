@@ -639,6 +639,8 @@ class Board extends Component
         $this->notice = null;
         $taskId = $this->session->taskId;
         if ($taskId === null) {
+            $this->sessionGone();
+
             return;
         }
 
@@ -647,12 +649,20 @@ class Board extends Component
 
     public function pause(): void
     {
+        if ($this->sessionGone()) {
+            return;
+        }
+
         app(FocusSession::class)->pause($this->user, CarbonImmutable::now());
         $this->fresh();
     }
 
     public function resume(): void
     {
+        if ($this->sessionGone()) {
+            return;
+        }
+
         app(FocusSession::class)->resume($this->user, CarbonImmutable::now());
         $this->fresh();
     }
@@ -679,6 +689,22 @@ class Board extends Component
     public function tick(): void
     {
         // Nothing to do: every render reads the current state with elapsed time applied.
+    }
+
+    /**
+     * A tab that still shows a session the other tab or device already ended (step 3.6): say so
+     * instead of letting the view change under the click without a word.
+     */
+    private function sessionGone(): bool
+    {
+        if ($this->session->phase !== Phase::Idle) {
+            return false;
+        }
+
+        $this->notice = __('shell.errors.session_gone');
+        $this->fresh();
+
+        return true;
     }
 
     private function guard(callable $action): void

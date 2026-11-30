@@ -7,6 +7,9 @@ use App\Models\Task;
 use App\Models\User;
 use App\Planning\Session\Phase;
 use App\Planning\Size;
+use App\Services\FocusSession;
+use App\Services\Planning\EveningReset;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -72,5 +75,99 @@ class Review36Test extends TestCase
         $this->assertStringContainsString('const root = this.$root;', $js);
         $this->assertStringContainsString("root.dataset.shellMode !== 'session'", $js);
         $this->assertStringNotContainsString("this.\$root.dataset.shellMode !== 'session'", $js);
+    }
+
+    /** B112: the second tab pressed Done on a session the first tab already ended. Say so. */
+    public function test_done_pause_and_resume_on_a_session_that_is_gone_say_so(): void
+    {
+        $task = $this->task('Laborbericht');
+
+        $board = Livewire::actingAs($this->user)->test(Board::class)->call('start', $task->id);
+        app(FocusSession::class)->stop($this->user, CarbonImmutable::now()); // the other tab ends it
+
+        foreach (['done', 'pause', 'resume'] as $action) {
+            $board->set('notice', null)->call($action)->assertSet('notice', __('shell.errors.session_gone'));
+        }
+        $this->assertFalse($task->fresh()->is_completed);
+    }
+
+    public function test_done_inside_a_running_session_still_completes_the_task_without_a_notice(): void
+    {
+        $task = $this->task('Laborbericht');
+
+        $board = Livewire::actingAs($this->user)->test(Board::class)->call('start', $task->id)->call('done');
+
+        $this->assertTrue($task->fresh()->is_completed);
+        $board->assertSet('notice', null);
+    }
+
+    /** B113: "Welcome, nothing here yet" is wrong on the evening the last task was finished. */
+    public function test_the_welcome_card_does_not_show_after_the_last_task_was_finished_today(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-09 10:00', 'Europe/Zurich'));
+        $this->actingAs($this->user)->get('/board')->assertSee(__('shell.empty_board.title'));
+
+        $task = $this->task('Laborbericht');
+        app(FocusSession::class)->start($this->user, $task->id, CarbonImmutable::now());
+        app(FocusSession::class)->done($this->user, $task->id, CarbonImmutable::now());
+        app(FocusSession::class)->stop($this->user, CarbonImmutable::now());
+
+        $this->actingAs($this->user)->get('/board')
+            ->assertDontSee(__('shell.empty_board.title'))
+            ->assertSee(__('shell.outside_blocks.title'));
+    }
+
+    /** B114: with one idea only, "Andere" would just use it up for the day. */
+    public function test_another_idea_is_offered_only_when_there_is_another_one(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-09 10:00', 'Europe/Zurich')); // a free day, no reset yet
+        $this->task('Kompass-App skizzieren', ['list' => 'later', 'size' => null, 'sort_order' => 1]);
+
+        $this->actingAs($this->user)->get('/board')
+            ->assertSee('data-idea="whole-day"', false)
+            ->assertDontSee('wire:click="anotherIdea"', false);
+
+        $this->task('Fotoalbum Sommer', ['list' => 'later', 'size' => null, 'sort_order' => 2]);
+
+        $this->actingAs($this->user)->get('/board')->assertSee('wire:click="anotherIdea"', false);
+    }
+
+    /** B115: a hand-started reset has no "Überspringen"; Escape ends it, the way the screen reads. */
+    public function test_a_running_reset_ends_with_escape(): void
+    {
+        app(EveningReset::class)->begin($this->user, CarbonImmutable::now());
+
+        $this->actingAs($this->user)->get('/board')
+            ->assertSee('data-reset-stage="running"', false)
+            ->assertSee('keydown.escape.window="$wire.closeReset()"', false);
+
+        app(EveningReset::class)->close($this->user, CarbonImmutable::now());
+        app(EveningReset::class)->answerBattery($this->user, null);
+        $this->actingAs($this->user)->get('/board')->assertDontSee('data-reset-stage', false);
+
+        $offer = User::factory()->create();
+        $this->actingAs($offer)->get('/board?reset=1')
+            ->assertSee('data-reset-stage="offer"', false)
+            ->assertDontSee('keydown.escape.window="$wire.closeReset()"', false);
+    }
+
+    /** B116: a 200 character title must not push Fertig below the fold. */
+    public function test_a_very_long_session_title_is_clamped_and_still_readable_in_full(): void
+    {
+        $title = str_repeat('Lorem ipsum äöü ', 14);
+        $task = $this->task(trim($title));
+        app(FocusSession::class)->start($this->user, $task->id, CarbonImmutable::now());
+
+        $this->actingAs($this->user)->get('/board')
+            ->assertSee('line-clamp-5', false)
+            ->assertSee('title="'.trim($title).'"', false);
+    }
+
+    /** B117: a notice goes away by itself instead of covering the top of the board until it is closed. */
+    public function test_a_notice_dismisses_itself(): void
+    {
+        $board = Livewire::actingAs($this->user)->test(Board::class)->set('notice', 'Kleiner geht nicht.');
+
+        $board->assertSeeHtml('setTimeout(() => $wire.notice = null');
     }
 }
