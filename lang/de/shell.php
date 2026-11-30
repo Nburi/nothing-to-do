@@ -365,6 +365,7 @@ return [
         'intro' => 'Aussehen, Abschalten am Abend und dein Kurzbefehl.',
         'back' => 'Zurück zum Board',
         'old_app' => 'Alte Ansicht öffnen',
+        'version' => 'Version :version',
     ],
     // Step 4.4: the quiet Sunday review (/board/review).
     'review' => [

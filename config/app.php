@@ -17,6 +17,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Application Version
+    |--------------------------------------------------------------------------
+    |
+    | Format r.f.h_b (release, feature, hotfix, optional build). Shown quietly
+    | at the bottom of the settings and logged in CHANGELOG.md. A fixed value
+    | on purpose, not an env key: it describes the code, not the server. How it
+    | is bumped: docs/VERSIONING.md.
+    |
+    */
+
+    'version' => '2.0.0_1',
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

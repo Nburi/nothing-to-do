@@ -43,6 +43,8 @@
         <p class="text-sm text-ink-faint">
             <a href="{{ route('app') }}" class="underline decoration-line underline-offset-4 hover:text-ink">{{ __('shell.settings.old_app') }}</a>
         </p>
+
+        <p class="text-center text-xs text-ink-faint" data-testid="app-version">{{ __('shell.settings.version', ['version' => config('app.version')]) }}</p>
     </main>
 
     {{-- Capture on every page (R3): + on mobile here too. --}}
