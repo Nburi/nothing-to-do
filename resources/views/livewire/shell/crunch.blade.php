@@ -88,7 +88,7 @@
                                         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                                             <span class="min-w-0 font-semibold wrap-break-word text-ink">
                                                 @if ($t->is_important)
-                                                    <span class="mr-1.5 inline-flex items-center gap-1 align-middle font-mono text-[11px] font-medium text-accent-ink" title="{{ __('shell.important.band') }}">@include('shell.icon', ['name' => 'flag', 'class' => 'size-3.5'])<span class="sr-only">{{ __('shell.important.label') }}:</span></span>
+                                                    <span class="mr-1.5 inline-flex items-center gap-1 align-middle font-mono text-[11px] font-medium text-accent-ink" title="{{ __('shell.order.band') }}">@include('shell.icon', ['name' => 'flag', 'class' => 'size-3.5'])<span class="sr-only">{{ __('shell.important.label') }}:</span></span>
                                                 @endif
                                                 {{ $t->title }}
                                             </span>
