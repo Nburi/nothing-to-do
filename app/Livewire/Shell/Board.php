@@ -636,6 +636,7 @@ class Board extends Component
 
     public function done(): void
     {
+        $this->notice = null;
         $taskId = $this->session->taskId;
         if ($taskId === null) {
             return;
@@ -658,6 +659,7 @@ class Board extends Component
 
     public function stop(): void
     {
+        $this->notice = null;
         app(FocusSession::class)->stop($this->user, CarbonImmutable::now());
         $this->fresh();
         $this->dispatch('shell-peek-close');

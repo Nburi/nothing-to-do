@@ -2099,6 +2099,9 @@ document.addEventListener('alpine:init', () => {
 
         /** Start a task from the board: fold now, ask the server, unfold again if it said no. */
         foldInto(el, call) {
+            // In a click expression `$root` is found from the clicked button, and the idea card's
+            // button is gone once the session is there; keep the real root for the callback below.
+            const root = this.$root;
             const card = el.closest('[data-fold-from]');
             this.from = card ? { rect: card.getBoundingClientRect(), at: performance.now() } : null;
             this.peek = null;
@@ -2114,7 +2117,7 @@ document.addEventListener('alpine:init', () => {
                     // gone, no connection): the columns come back and the notice explains.
                     requestAnimationFrame(() => requestAnimationFrame(() => {
                         flag('shell-folding', false);
-                        if (this.$root.dataset.shellMode !== 'session') {
+                        if (root.dataset.shellMode !== 'session') {
                             this.from = null;
                             this.dropGhost(true);
                         }
