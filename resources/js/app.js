@@ -2410,6 +2410,10 @@ document.addEventListener('alpine:init', () => {
                 const body = await response.json().catch(() => ({}));
                 if (response.status === 422) {
                     this.error = body.errors?.text?.[0] || body.message || cfg.messages?.empty;
+                } else if (response.status === 429) {
+                    // Too many saves in a minute: not a broken connection, and the text is still in the field (4.5).
+                    this.offline = true;
+                    this.error = cfg.messages?.limit || cfg.messages?.offline || '';
                 } else if (!response.ok) {
                     throw new Error(String(response.status));
                 } else {

@@ -14,6 +14,7 @@ return [
         'hint' => 'Landet in der Inbox. Enter speichert.',
         'saving' => 'Speichere …',
         'offline' => 'Gerade keine Verbindung. Dein Text bleibt im Feld.',
+        'limit' => 'Das ging gerade sehr schnell. Warte kurz, dein Text bleibt im Feld.',
         'retry' => 'Nochmal',
         'undo' => 'Rückgängig',
         'close' => 'Schliessen',
