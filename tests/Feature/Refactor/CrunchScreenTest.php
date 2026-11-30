@@ -115,7 +115,8 @@ class CrunchScreenTest extends TestCase
         $more = (new CrunchOverview)->for($this->user)->moreTime;
 
         // 19:00 would overlap the 19:30 block, so it goes right before it, as long as the usual block.
-        $this->assertSame(['date' => '2026-11-09', 'label' => 'heute', 'start' => '17:30', 'end' => '19:30', 'categoryId' => $this->deep->id, 'sessions' => 4], $more);
+        // The new block merges with the 19:30 one into a 17:30–21:30 run (7 sessions, 4 before): +3, not the 4 the block would hold alone (4.5).
+        $this->assertSame(['date' => '2026-11-09', 'label' => 'heute', 'start' => '17:30', 'end' => '19:30', 'categoryId' => $this->deep->id, 'sessions' => 3], $more);
     }
 
     public function test_without_a_crunch_the_overview_is_empty_and_says_how_much_room_is_left(): void
@@ -272,7 +273,7 @@ class CrunchScreenTest extends TestCase
             ->assertSee('Bis Mittwoch')
             ->assertSee('Fehlt: 5 Sessions')
             ->assertSeeInOrder(['Zuerst lockern', 'Lesen', 'Auf 17.11.', 'Harte Fristen', 'Bericht', 'Auf Donnerstag …'])
-            ->assertSee('Mehr Zeit: heute 17:30–19:30 (+4 Sessions)');
+            ->assertSee('Mehr Zeit: heute 17:30–19:30 (+3 Sessions)');
     }
 
     public function test_a_decision_on_the_screen_is_undoable_and_tells_the_board(): void

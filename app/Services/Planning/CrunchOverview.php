@@ -211,8 +211,11 @@ final class CrunchOverview
                 if ($overlaps !== []) {
                     continue;
                 }
-                $sessions = count($calculator->slots([new Block($date, $from, $to, $category->id)]));
-                if ($sessions === 0) {
+                // What the day gains, counted with its neighbours: next to a block of the same category the
+                // two merge into one run, which can hold one session less than the new block alone.
+                $sessions = $calculator->capacity([...$blocks, new Block($date, $from, $to, $category->id)])
+                    - $calculator->capacity($blocks);
+                if ($sessions <= 0) {
                     continue;
                 }
 
