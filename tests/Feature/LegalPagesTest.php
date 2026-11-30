@@ -71,4 +71,34 @@ class LegalPagesTest extends TestCase
         $this->actingAs($user)->get(route('impressum'))->assertOk();
         $this->actingAs($user)->get(route('datenschutz'))->assertOk();
     }
+
+    public function test_datenschutz_describes_the_new_app_and_not_the_removed_class_agenda(): void
+    {
+        $this->get(route('datenschutz'))
+            ->assertOk()
+            ->assertSee('Wochenplan')
+            ->assertSee('Akku')
+            ->assertSee('Ankunfts-Auslöser')
+            ->assertSee('Erfassen-Kurzbefehl')
+            ->assertSee('KI-Assistenten (MCP)')
+            ->assertSee('Push-Benachrichtigungen')
+            ->assertSee('Die frühere Klassen-Agenda')
+            ->assertDontSee('Hausaufgaben-Einträgen')
+            ->assertDontSee('Detuschland');
+    }
+
+    public function test_the_draft_is_marked_in_the_page_source_until_it_is_reviewed(): void
+    {
+        // Remove this test together with the marker once Niels has reviewed the text (runbook D3).
+        $this->get(route('datenschutz'))
+            ->assertSee('ENTWURF', false);
+    }
+
+    public function test_datenschutz_keeps_the_operator_and_hosting_facts(): void
+    {
+        $this->get(route('datenschutz'))
+            ->assertSee('Nino Baur')
+            ->assertSee('nino.baur@gmx.net')
+            ->assertSee('Hetzner in der EU/Deutschland');
+    }
 }
