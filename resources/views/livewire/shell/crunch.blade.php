@@ -134,7 +134,7 @@
                                                 @elseif ($item->softMoveTo)
                                                     <button type="button" wire:click="moveSoft({{ $t->id }})" wire:loading.attr="disabled"
                                                         @class([$plain, 'font-semibold text-accent-ink' => $item->suggested])
-                                                        style="border: var(--t-bw) solid {{ $item->suggested ? 'var(--t-accent)' : 'var(--t-line)' }}">{{ __('shell.crunch.move_soft', ['date' => \App\Services\Planning\DayLabel::for($item->softMoveTo, $now)]) }}</button>
+                                                        style="border: var(--t-bw) solid {{ $item->suggested ? 'var(--t-accent)' : 'var(--t-line)' }}">{{-- A week later is past the hard deadline: moveSoft() then drops the soft date, so the button says so (4.5). --}}{{ $t->hardDeadline() && $item->softMoveTo >= $t->hardDeadline()->toDateString() ? __('shell.crunch.move_soft_drop') : __('shell.crunch.move_soft', ['date' => \App\Services\Planning\DayLabel::for($item->softMoveTo, $now)]) }}</button>
                                                 @endif
                                                 <button type="button" wire:click="drop({{ $t->id }})" class="{{ $plain }}" style="border: var(--t-bw) solid var(--t-line)" wire:loading.attr="disabled">{{ __('shell.crunch.later') }}</button>
                                             </div>

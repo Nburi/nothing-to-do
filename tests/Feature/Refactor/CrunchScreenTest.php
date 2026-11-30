@@ -87,6 +87,18 @@ class CrunchScreenTest extends TestCase
         Livewire::actingAs($this->user)->test(Crunch::class)->call('openScreen')->assertSee('Wichtig:');
     }
 
+    public function test_the_move_button_says_so_when_a_week_later_is_past_the_hard_deadline(): void
+    {
+        // 4.5 round 1: "Auf 8.12." was shown, but the soft date was removed because it would land after the hard one.
+        [$bericht] = $this->crunch();
+        $both = $this->task('Zahnarzt', ['size' => Size::Long, 'hard_deadline' => '2026-11-11', 'soft_deadline' => '2026-11-10']);
+
+        Livewire::actingAs($this->user)->test(Crunch::class)->call('openScreen')
+            ->assertSee('Weiche Frist streichen');
+
+        $this->assertNotNull($both->fresh()->soft_deadline);
+    }
+
     // ---- A32: the overview -------------------------------------------------------------------
 
     public function test_the_overview_lists_soft_work_first_then_hard_within_the_window(): void

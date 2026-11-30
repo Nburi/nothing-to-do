@@ -273,6 +273,7 @@ return [
         'minutes' => ':size · :minutes min',
         'smaller' => 'Kleiner',
         'move_soft' => 'Auf :date',
+        'move_soft_drop' => 'Weiche Frist streichen',
         'move_hard' => 'Verschieben …',
         'move_fit' => 'Auf :date …',
         'later' => 'Später',
