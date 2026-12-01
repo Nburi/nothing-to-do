@@ -748,9 +748,22 @@ document.addEventListener('livewire:init', () => {
         });
     });
 
-    Livewire.interceptRequest(({ request, onError }) => {
+    Livewire.interceptRequest(({ request, onError, onFailure }) => {
         const headerOnly = [...request.messages].every((message) => message.component.name === HEADER_ROW);
-        if (headerOnly) onError(({ preventDefault }) => preventDefault());
+        if (headerOnly) {
+            onError(({ preventDefault }) => preventDefault());
+            return;
+        }
+
+        // Step 3.6: a failed action says so in plain words. Livewire's own answer to a 500 is a full
+        // screen frame with the raw response, and a dropped connection said nothing at all.
+        // 419 (the page expired) keeps Livewire's own reload prompt.
+        onError(({ response, preventDefault }) => {
+            if (response?.status === 419) return;
+            preventDefault();
+            window.Alpine?.store('capture')?.failed();
+        });
+        onFailure(() => window.Alpine?.store('capture')?.failed());
     });
 
     let headerInterval = null;
@@ -2353,6 +2366,13 @@ document.addEventListener('alpine:init', () => {
             clearTimeout(this.timer);
             this.timer = setTimeout(() => { this.toast = null; this.lastId = null; }, 6000);
             window.Livewire?.dispatch('capture-saved');
+        },
+        /** A Livewire action did not go through (step 3.6): one calm line, no raw error. */
+        failed() {
+            this.toast = config().messages?.failed || null;
+            this.lastId = null;
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => { this.toast = null; }, 7000);
         },
         async undo() {
             const id = this.lastId;

@@ -4,7 +4,7 @@
 @php
     $captureConfig = [
         'url' => route('shell.capture'),
-        'messages' => ['empty' => __('capture.empty'), 'offline' => __('capture.line.offline')],
+        'messages' => ['empty' => __('capture.empty'), 'offline' => __('capture.line.offline'), 'failed' => __('capture.request_failed')],
     ];
 @endphp
 <script type="application/json" id="capture-config">{!! json_encode($captureConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>

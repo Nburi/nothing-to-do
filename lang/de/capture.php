@@ -8,6 +8,7 @@ return [
     'token_cannot_capture' => 'Dieses Token darf nichts in die Inbox legen.',
     'undo_gone' => 'Das lässt sich nicht mehr zurücknehmen. Es liegt in der Inbox.',
     'undone' => 'Zurückgenommen.',
+    'request_failed' => 'Das hat gerade nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.',
     'line' => [
         'label' => 'Erfassen',
         'placeholder' => 'Was geht dir durch den Kopf?',

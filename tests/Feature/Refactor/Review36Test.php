@@ -170,4 +170,27 @@ class Review36Test extends TestCase
 
         $board->assertSeeHtml("setTimeout(() => \$wire.\$set('notice', null), 8000)");
     }
+
+    /** B118: a failed action says so in plain words (the 500 used to show Livewire's raw frame, a dropped connection nothing). */
+    public function test_a_failed_request_has_one_calm_message_and_no_raw_error(): void
+    {
+        $page = $this->actingAs($this->user)->get('/board')->getContent();
+        $this->assertStringContainsString(json_encode(__('capture.request_failed'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP), $page);
+
+        $js = file_get_contents(resource_path('js/app.js'));
+        $this->assertStringContainsString("Alpine?.store('capture')?.failed()", $js);
+        $this->assertStringContainsString('if (response?.status === 419) return;', $js); // the expired page keeps Livewire's reload prompt
+        $this->assertStringContainsString('failed() {', $js);
+    }
+
+    public function test_shrink_says_why_it_cannot_go_further(): void
+    {
+        $task = $this->task('Laborbericht', ['size' => Size::Quick]);
+
+        Livewire::actingAs($this->user)->test(Board::class)
+            ->call('start', $task->id)
+            ->call('shrink', $task->id)
+            ->assertSet('notice', __('shell.cannot_shrink'));
+        $this->assertStringContainsString('kleinste', __('shell.cannot_shrink'));
+    }
 }

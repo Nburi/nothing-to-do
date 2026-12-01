@@ -8,6 +8,7 @@ return [
     'token_cannot_capture' => 'This token cannot add anything to the Inbox.',
     'undo_gone' => 'That can no longer be taken back. It is in the Inbox.',
     'undone' => 'Taken back.',
+    'request_failed' => 'That did not work just now. Check your connection and try again.',
     'line' => [
         'label' => 'Capture',
         'placeholder' => 'What is on your mind?',

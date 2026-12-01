@@ -89,7 +89,7 @@ return [
     'another' => 'Another',
     'shrink' => 'Make it smaller',
     'shrunk' => 'Now :size.',
-    'cannot_shrink' => 'It cannot get smaller.',
+    'cannot_shrink' => 'It cannot get smaller: this is already the smallest size.',
     'tonight' => 'Tonight',
     'tonight_cards' => '{1} Tonight · 1 card|[2,*] Tonight · :count cards',
     'low_battery' => 'Low battery, so it starts small.',
