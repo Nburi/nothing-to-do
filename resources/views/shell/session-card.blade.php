@@ -81,7 +81,7 @@
         @if ($isBreak)
             <div class="flex">
                 <button type="button" wire:click="{{ $timer['paused'] ? 'resume' : 'pause' }}" wire:loading.attr="disabled"
-                    class="text-sm font-medium text-ink-soft underline decoration-line underline-offset-4 hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">
+                    class="text-sm font-medium text-ink-soft underline decoration-line underline-offset-4 hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60">
                     {{ $timer['paused'] ? __('shell.session.resume') : __('shell.session.pause') }}
                 </button>
             </div>

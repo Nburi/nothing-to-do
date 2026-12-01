@@ -6,6 +6,7 @@ use App\Models\Area;
 use App\Models\EventCategory;
 use App\Models\Project;
 use App\Models\ScheduleEvent;
+use App\Models\Task;
 use App\Models\TaskGroup;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -44,6 +45,15 @@ class Categories extends Component
     /** The category deleted last, for "Rückgängig". */
     #[Locked]
     public ?int $undoId = null;
+
+    /**
+     * The area deleted last, for "Rückgängig" (4.5 #3): what is needed to put it back exactly as it was,
+     * its tasks and its category links included.
+     *
+     * @var array{name: string, color: string, sort_order: int, tasks: list<int>, categories: list<int>}|null
+     */
+    #[Locked]
+    public ?array $undoArea = null;
 
     #[Computed]
     public function user(): User
@@ -208,6 +218,57 @@ class Categories extends Component
         $this->fresh();
     }
 
+    /** Rename an area (4.5 #3): on blur or Enter, like a category. */
+    public function renameArea(int $id, string $name): void
+    {
+        $area = Area::forUser($this->user)->find($id);
+        if ($area === null) {
+            return;
+        }
+
+        $name = trim($name);
+        $key = 'renameArea.'.$id;
+        $this->resetValidation($key);
+        validator(['renameArea' => [$id => $name]], [$key => ['required', 'string', 'max:60']], [
+            $key.'.required' => __('weekplan.area_name_required'),
+            $key.'.max' => __('weekplan.area_name_long'),
+        ])->validate();
+
+        $taken = Area::forUser($this->user)->whereKeyNot($id)->whereRaw('lower(name) = ?', [Str::lower($name)])->exists();
+        if ($taken) {
+            $this->addError($key, __('weekplan.area_name_taken'));
+
+            return;
+        }
+
+        $area->update(['name' => $name]);
+        $this->fresh();
+    }
+
+    /**
+     * Delete an area. Its tasks stay and lose the area (the database sets it to null), the category links
+     * go; both are put back by "Rückgängig" (CONVENTIONS 7), so nothing is lost for good.
+     */
+    public function deleteArea(int $id): void
+    {
+        $area = Area::forUser($this->user)->find($id);
+        if ($area === null) {
+            return;
+        }
+
+        $this->undoArea = [
+            'name' => $area->name,
+            'color' => $area->color,
+            'sort_order' => (int) $area->sort_order,
+            'tasks' => $area->tasks()->pluck('id')->map(fn ($v) => (int) $v)->all(),
+            'categories' => $area->categories()->pluck('event_categories.id')->map(fn ($v) => (int) $v)->all(),
+        ];
+        $this->undoId = null;
+        $area->delete();
+        $this->notice = trans_choice('week.categories.area_deleted', count($this->undoArea['tasks']), ['name' => Str::limit($this->undoArea['name'], 40), 'count' => count($this->undoArea['tasks'])]);
+        $this->fresh();
+    }
+
     /** Soft delete, undoable. */
     public function delete(int $id): void
     {
@@ -216,6 +277,7 @@ class Categories extends Component
             return;
         }
 
+        $this->undoArea = null;
         $category->delete();
         $this->undoId = $category->id;
         $this->notice = __('week.categories.deleted', ['name' => Str::limit($category->name, 40)]);
@@ -224,6 +286,12 @@ class Categories extends Component
 
     public function undo(): void
     {
+        if ($this->undoArea !== null) {
+            $this->undoAreaDelete();
+
+            return;
+        }
+
         $category = $this->undoId === null ? null : EventCategory::onlyTrashed()->forUser($this->user)->find($this->undoId);
         $this->undoId = null;
 
@@ -242,6 +310,28 @@ class Categories extends Component
     {
         $this->notice = null;
         $this->undoId = null;
+        $this->undoArea = null;
+    }
+
+    private function undoAreaDelete(): void
+    {
+        $snapshot = $this->undoArea;
+        $this->undoArea = null;
+        if ($snapshot === null) {
+            return;
+        }
+
+        DB::transaction(function () use ($snapshot) {
+            $area = $this->user->areas()->create(['name' => $snapshot['name'], 'color' => $snapshot['color'], 'sort_order' => $snapshot['sort_order']]);
+            // Only tasks that are still without an area come back to it; one the user moved meanwhile stays where it is.
+            Task::forUser($this->user)->whereIn('id', $snapshot['tasks'])->whereNull('area_id')->update(['area_id' => $area->id]);
+            foreach (EventCategory::forUser($this->user)->whereIn('id', $snapshot['categories'])->get() as $category) {
+                $category->syncAreas([...$category->areas()->pluck('areas.id')->all(), $area->id]);
+            }
+        });
+
+        $this->notice = __('week.categories.area_restored', ['name' => Str::limit($snapshot['name'], 40)]);
+        $this->fresh();
     }
 
     private function category(int $id): ?EventCategory

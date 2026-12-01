@@ -34,7 +34,7 @@
             @foreach ($bundle->visible as $task)
                 <li wire:key="card-step-{{ $task->id }}" class="flex items-start gap-2.5 rounded-card bg-paper px-3 py-2 text-sm" style="border: var(--t-bw) solid var(--t-line)">
                     <div class="min-w-0 flex-1">
-                        <p class="font-medium leading-snug wrap-break-word text-ink">{{ $task->title }}</p>
+                        <p title="{{ $task->title }}" class="line-clamp-3 font-medium leading-snug wrap-break-word text-ink">{{ $task->title }}</p>
                         @if ($meta = \App\Shell\TaskFace::meta($task))<p class="mt-0.5 text-xs text-ink-faint">{{ __('projects.lists.'.$task->list) }} · {{ $meta }}</p>@endif
                     </div>
                     @if (in_array($task->list, \App\Models\Task::WORK_LISTS, true))

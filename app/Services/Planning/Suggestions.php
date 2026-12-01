@@ -13,6 +13,7 @@ use App\Planning\Pick\PickCandidate;
 use App\Planning\Pick\PickEngine;
 use App\Planning\Pick\TodoBundler;
 use App\Planning\SessionSlot;
+use App\Planning\Size;
 use App\Services\Projects\NextSteps;
 use App\Support\UserClock;
 use Carbon\CarbonImmutable;
@@ -197,7 +198,15 @@ final class Suggestions
         $picks = $this->rank($context, $battery, $exclude);
         $picks = $picks === [] ? $this->rank($context, $battery, [$afterTaskId]) : $picks;
 
-        return $picks[0]->taskId ?? null;
+        $next = $picks[0] ?? null;
+
+        // A tired evening (battery "Leer") must not roll into the big thing by itself (O15, R1 to R3):
+        // only a small step carries on inside the session, the big one waits on the board for a tap.
+        if ($next !== null && $battery === Battery::Low && ! $next->shrunk && in_array($context->tasks[$next->taskId]->effectiveSize(), [Size::Long, Size::Block], true)) {
+            return null;
+        }
+
+        return $next?->taskId;
     }
 
     /**

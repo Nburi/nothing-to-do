@@ -28,7 +28,7 @@
                 @endif
             </div>
         @endif
-        <h2 @class(['font-display leading-tight text-balance wrap-break-word text-ink', 'text-[21px]' => ! $bold, 'text-[26px] wb:text-[30px]' => $bold]) style="font-weight: var(--t-dw)">{{ $task->title }}</h2>
+        <h2 title="{{ $task->title }}" @class(['line-clamp-5 font-display leading-tight text-balance wrap-break-word text-ink', 'text-[21px]' => ! $bold, 'text-[26px] wb:text-[30px]' => $bold]) style="font-weight: var(--t-dw)">{{ $task->title }}</h2>
         <p class="text-sm wrap-break-word text-ink-soft">
             <span class="mr-1.5 font-mono text-[10.5px] font-medium uppercase tracking-wider text-warn">{{ __('shell.idea.start_with') }}</span>@if ($task->first_step){{ $task->first_step }}@else<span class="text-ink-faint">{{ __('shell.idea.no_start') }}</span>@endif
         </p>
@@ -72,14 +72,15 @@
             @elseif ($idea->slot?->wholeDay)
                 {{ __('shell.idea.mine_day') }}
             @elseif ($idea->slot?->untilMidnight)
-                {{ __('shell.idea.mine_tonight') }}
+                {{-- From the evening on it is "tonight"; earlier in the day it is just "today" (O7). --}}
+                {{ __($idea->slot->from->hour >= 17 ? 'shell.idea.mine_tonight' : 'shell.idea.mine_day') }}
             @else
                 {{ __('shell.idea.mine_until', ['time' => $idea->slot?->until->format('H:i')]) }}
             @endif
         </p>
         <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <a href="{{ route('shell.ideas') }}" wire:navigate class="font-medium text-ink-soft underline decoration-line underline-offset-4 transition hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">{{ __('shell.idea.browse') }}</a>
-            @if ($idea->status === \App\Services\Planning\IdeaStatus::Mine)
+            @if ($idea->status === \App\Services\Planning\IdeaStatus::Mine && $idea->revealable)
                 <button type="button" wire:click="undoMine" wire:loading.attr="disabled" class="font-medium text-ink-faint underline decoration-line underline-offset-4 transition hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60">{{ __('shell.idea.undo_mine') }}</button>
             @endif
         </div>

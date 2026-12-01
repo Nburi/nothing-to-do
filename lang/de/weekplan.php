@@ -7,6 +7,8 @@ return [
     'weekdays_required' => 'Wähle mindestens einen Wochentag.',
     'category_name_required' => 'Gib der Kategorie einen Namen.',
     'area_name_required' => 'Gib dem Bereich einen Namen.',
+    'area_name_long' => 'Der Bereichsname ist zu lang (höchstens 60 Zeichen).',
+    'area_name_taken' => 'Diesen Bereich gibt es schon.',
     'end_after_start' => 'Das Ende muss nach dem Beginn liegen.',
     'title_or_category' => 'Gib dem Block einen Namen oder wähle eine Kategorie.',
     'too_short' => 'Ein Block dauert mindestens :minutes Minuten.',

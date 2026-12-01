@@ -280,7 +280,7 @@ class WeekEditorPageTest extends TestCase
             ->call('openBlock', 'tpl', $this->template->id, '1')
             ->assertSet('form.days', [1, 2, 3, 4, 5])
             ->call('toggleDay', 3)->set('form.start', '20:00')->set('form.end', '22:00')
-            ->call('save')->assertSee('Im Wochenplan, ab morgen jede Woche.');
+            ->call('save')->assertSee('Im Wochenplan, jede Woche.');
 
         $this->assertSame([], $this->day('2026-11-25'));
         $this->assertSame(['20:00–22:00 Deep work'], $this->day('2026-11-24'));
