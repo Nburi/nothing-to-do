@@ -89,7 +89,7 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 ## Refactor: phase 4, step 4.6 („Wichtig")
 - [x] 4.6 „Wichtig" marker (`feature/important-marker`, based on #21 and #27). Notes in `docs/steps/4.6.md`. No migration: `tasks.is_important` from the old app is the marker.
 - [ ] 4.6 open for Niels: TESTBERICHT C44 and C45 (C45 needs a production copy: count the marked tasks per user, users of the old Eisenhower board may have many). Check the decisions in `docs/steps/4.6.md`.
-- [ ] 4.5 review (`feature/review-4-5`): rounds 0 and 1 done, rounds 2 to 4 still to run with the `fs-*` agents (TESTBERICHT C180). Open findings with a severity are listed in `docs/steps/4.5-review.md`; decisions for Niels in C181.
+- [ ] 4.5 review (`feature/review-4-5`): rounds 0 to 3 done, round 4 (simulated user) still to run with `fs-nutzer-simulant` (TESTBERICHT C180). Open findings with a severity are listed in `docs/steps/4.5-review.md`; decisions for Niels in C181.
 - [ ] 4.6 question: should marking a task without a date offer an optional „Bis wann?" Not built. Recommendation: yes, as a quiet inline offer (Heute · Morgen · Diese Woche) that writes the soft deadline and is easy to ignore.
 - [x] 4.6 later: the crunch decisions (4.2) do not know „Wichtig": a marked task can still be offered for shrink or drop. Look at it in the 4.5 review. Fixed in 4.5 (flag, sorted last, not highlighted).
 - [ ] 4.6 later: the mockup "Reihenfolge und Drag and Drop" is undecided (where „Wichtig" ranks, one shared order, drag and drop). 4.6 builds only deadline tiers → „Wichtig" → board order, as R5 says.
