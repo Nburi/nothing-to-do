@@ -177,7 +177,7 @@ class Crunch extends Component
         $this->onTask($taskId, function (Task $task, CrunchDecisions $decisions) {
             $before = CrunchDecisions::snapshot($task);
             $decisions->drop($this->user, $task->id);
-            $this->remember(__('shell.crunch.done.later', ['task' => $task->title]), 'task', $task->id, $before);
+            $this->remember(__($task->is_important ? 'shell.crunch.done.later_marked' : 'shell.crunch.done.later', ['task' => $task->title]), 'task', $task->id, $before);
         });
     }
 
@@ -211,6 +211,8 @@ class Crunch extends Component
             'end' => $this->addEnd,
         ]), 'time', $event->id);
         $this->adding = false;
+        // The board shows the new block and the new count: it has to render again too (4.5 round 3).
+        $this->changed();
     }
 
     public function undoAt(int $index): void

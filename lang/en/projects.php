@@ -49,6 +49,7 @@ return [
     'until' => 'by :date',
     'stage_now' => 'now',
     'stage_done' => 'done',
+    'stage_empty' => 'still empty',
     'stage_waits' => 'waits for stage :number',
     'no_stage' => 'No stage',
     'no_stage_hint' => 'Steps without a stage wait for nothing.',

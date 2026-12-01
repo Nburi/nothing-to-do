@@ -82,6 +82,13 @@ class ShellCaptureTest extends TestCase
         }
     }
 
+    public function test_the_capture_config_carries_a_message_for_too_many_saves(): void
+    {
+        // 4.5 round 1: the 429 of the rate limit was reported as "Gerade keine Verbindung".
+        $html = $this->actingAs($this->user)->get('/board')->assertOk()->getContent();
+        $this->assertStringContainsString('Das ging gerade sehr schnell', html_entity_decode($html));
+    }
+
     public function test_a_token_is_created_shown_once_and_can_only_capture(): void
     {
         $card = Livewire::actingAs($this->user)->test(CaptureTokens::class)

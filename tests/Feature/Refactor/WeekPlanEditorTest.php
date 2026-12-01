@@ -59,6 +59,30 @@ class WeekPlanEditorTest extends TestCase
         );
     }
 
+    public function test_the_add_form_errors_are_german_and_name_the_fields_the_user_sees(): void
+    {
+        // 4.5 round 1: "Das Feld Titel muss ausgefüllt werden, wenn category id nicht vorhanden ist." / "…end muss ein Datum nach dem start sein."
+        app()->setLocale('de');
+        try {
+            $this->editor->addOnce($this->user, '2026-11-12', '19:00', '20:00', null, null);
+            $this->fail('A block without a name and category must be refused.');
+        } catch (ValidationException $e) {
+            $this->assertSame('Gib dem Block einen Namen oder wähle eine Kategorie.', $e->errors()['title'][0]);
+        }
+        try {
+            $this->editor->addOnce($this->user, '2026-11-12', '19:00', '18:00', $this->deepWork->id);
+            $this->fail('An end before the start must be refused.');
+        } catch (ValidationException $e) {
+            $this->assertSame('Das Ende muss nach dem Beginn liegen.', $e->errors()['end'][0]);
+        }
+        try {
+            $this->editor->addRepeating($this->user, [], '19:00', '20:00', $this->deepWork->id);
+            $this->fail('A repeating block without a weekday must be refused.');
+        } catch (ValidationException $e) {
+            $this->assertSame('Wähle mindestens einen Wochentag.', $e->errors()['weekdays'][0]);
+        }
+    }
+
     public function test_a_new_repeating_block_takes_its_name_and_colour_from_the_category(): void
     {
         $this->assertSame('Deep work', $this->template->name);

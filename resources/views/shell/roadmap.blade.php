@@ -7,15 +7,16 @@
        - from wb: one horizontal track over the whole card, the name above its dot (as in the approved
          preview), the date below. Equal columns of at least 7rem, so a name never leaves its column
          and the dots share one line; only a roadmap of more than about seven stages scrolls.
-     @param Collection $stages, array<int, string> $states (done | now | waits, one per stage) --}}
+     @param Collection $stages, array<int, string> $states (done | now | waits | empty, one per stage) --}}
 @php
     $dots = [
         'done' => 'border-accent bg-accent',
         'now' => 'border-accent bg-accent-soft ring-4 ring-accent-soft',
         'waits' => 'border-ink-faint bg-surface',
+        'empty' => 'border-ink-faint bg-surface',
     ];
     // A line is drawn in the accent once the project has got to the stage it leads to.
-    $line = fn (string $state) => $state === 'waits' ? 'bg-line' : 'bg-accent';
+    $line = fn (string $state) => in_array($state, ['waits', 'empty'], true) ? 'bg-line' : 'bg-accent';
 @endphp
 <div class="wb:overflow-x-auto">
     <ol data-roadmap class="flex flex-col p-1 wb:grid wb:auto-cols-[minmax(7rem,1fr)] wb:grid-flow-col">
@@ -37,7 +38,7 @@
                     </span>
                 </div>
                 <span data-roadmap-date @class(['col-start-2 row-start-2 font-mono text-[10.5px] text-ink-faint wb:col-start-1 wb:row-start-3 wb:px-1 wb:pt-0.5 wb:pb-0', 'pb-5' => ! $loop->last])>{{ $s->target_date ? \App\Support\Dates::padded($s->target_date) : __('projects.no_date') }}</span>
-                <span class="sr-only">{{ $state === 'done' ? __('projects.stage_done') : ($state === 'now' ? __('projects.stage_now') : __('projects.stage_waits', ['number' => $i])) }}</span>
+                <span class="sr-only">{{ $state === 'done' ? __('projects.stage_done') : ($state === 'now' ? __('projects.stage_now') : ($state === 'empty' ? __('projects.stage_empty') : __('projects.stage_waits', ['number' => $i]))) }}</span>
             </li>
         @endforeach
     </ol>

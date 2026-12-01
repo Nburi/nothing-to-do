@@ -135,6 +135,9 @@ class ImportantMarkerTest extends TestCase
             ->assertSeeHtml('data-important-tag')
             ->assertSeeHtml('aria-pressed="true"')
             ->assertSeeHtml('aria-pressed="false"')
+            // 4.5: the name stays the same, aria-pressed says whether it is marked (it said "markieren" on a marked task).
+            ->assertSeeHtml('aria-label="Wichtig: Zahnarzt anrufen"')
+            ->assertDontSeeHtml('aria-label="Als wichtig markieren')
             ->assertSee('Wichtig');
     }
 

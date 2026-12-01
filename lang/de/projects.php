@@ -49,6 +49,7 @@ return [
     'until' => 'bis :date',
     'stage_now' => 'jetzt',
     'stage_done' => 'erledigt',
+    'stage_empty' => 'noch leer',
     'stage_waits' => 'wartet auf Etappe :number',
     'no_stage' => 'Ohne Etappe',
     'no_stage_hint' => 'Schritte ohne Etappe warten auf nichts.',

@@ -86,7 +86,12 @@
                                     @php($t = $item->task)
                                     <li class="flex flex-col gap-2 px-5 py-3" style="border-top: var(--t-bw) solid color-mix(in srgb, var(--t-line) 70%, transparent)" wire:key="crunch-item-{{ $t->id }}">
                                         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                                            <span class="min-w-0 font-semibold wrap-break-word text-ink">{{ $t->title }}</span>
+                                            <span class="min-w-0 font-semibold wrap-break-word text-ink">
+                                                @if ($t->is_important)
+                                                    <span class="mr-1.5 inline-flex items-center gap-1 align-middle font-mono text-[11px] font-medium text-accent-ink" title="{{ __('shell.order.band') }}">@include('shell.icon', ['name' => 'flag', 'class' => 'size-3.5'])<span class="sr-only">{{ __('shell.important.label') }}:</span></span>
+                                                @endif
+                                                {{ $t->title }}
+                                            </span>
                                             <span @class(['rounded-full px-2 py-0.5 font-mono text-[11px]', 'text-warn' => $item->hard, 'text-ink-soft' => ! $item->hard])
                                                 style="border: var(--t-bw) solid {{ $item->hard ? 'color-mix(in srgb, var(--t-warn) 40%, var(--t-line))' : 'var(--t-line)' }}">
                                                 {{ __($item->hard ? 'shell.crunch.hard_pill' : 'shell.crunch.soft_pill', ['day' => $item->deadlineLabel]) }}
@@ -122,14 +127,14 @@
                                             </form>
                                         @else
                                             <div class="flex flex-wrap gap-1.5">
-                                                <button type="button" wire:click="shrink({{ $t->id }})" class="{{ $plain }}" style="border: var(--t-bw) solid var(--t-line)" wire:loading.attr="disabled" @disabled($item->smaller === null)>{{ __('shell.crunch.smaller') }}</button>
+                                                <button type="button" wire:click="shrink({{ $t->id }})" class="{{ $plain }}" style="border: var(--t-bw) solid var(--t-line)" wire:loading.attr="disabled" @disabled($item->smaller === null) @if ($item->smaller === null) title="{{ __('shell.crunch.smaller_none') }}" @endif>{{ __('shell.crunch.smaller') }}</button>
                                                 @if ($item->hard)
                                                     {{-- "…" = asks first: the proposed day is only filled in, the move needs the clear yes. --}}
                                                     <button type="button" wire:click="startMove({{ $t->id }})" class="{{ $plain }}" style="border: var(--t-bw) solid var(--t-line)">{{ $item->fitDate ? __('shell.crunch.move_fit', ['date' => \App\Services\Planning\DayLabel::for($item->fitDate, $now)]) : __('shell.crunch.move_hard') }}</button>
                                                 @elseif ($item->softMoveTo)
                                                     <button type="button" wire:click="moveSoft({{ $t->id }})" wire:loading.attr="disabled"
                                                         @class([$plain, 'font-semibold text-accent-ink' => $item->suggested])
-                                                        style="border: var(--t-bw) solid {{ $item->suggested ? 'var(--t-accent)' : 'var(--t-line)' }}">{{ __('shell.crunch.move_soft', ['date' => \App\Services\Planning\DayLabel::for($item->softMoveTo, $now)]) }}</button>
+                                                        style="border: var(--t-bw) solid {{ $item->suggested ? 'var(--t-accent)' : 'var(--t-line)' }}">{{-- A week later is past the hard deadline: moveSoft() then drops the soft date, so the button says so (4.5). --}}{{ $t->hardDeadline() && $item->softMoveTo >= $t->hardDeadline()->toDateString() ? __('shell.crunch.move_soft_drop') : __('shell.crunch.move_soft', ['date' => \App\Services\Planning\DayLabel::for($item->softMoveTo, $now)]) }}</button>
                                                 @endif
                                                 <button type="button" wire:click="drop({{ $t->id }})" class="{{ $plain }}" style="border: var(--t-bw) solid var(--t-line)" wire:loading.attr="disabled">{{ __('shell.crunch.later') }}</button>
                                             </div>

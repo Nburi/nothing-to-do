@@ -14,6 +14,7 @@ return [
         'hint' => 'Lands in the Inbox. Enter saves.',
         'saving' => 'Saving …',
         'offline' => 'No connection right now. Your text stays here.',
+        'limit' => 'That was very fast. Wait a moment, your text stays in the field.',
         'retry' => 'Try again',
         'undo' => 'Undo',
         'close' => 'Close',

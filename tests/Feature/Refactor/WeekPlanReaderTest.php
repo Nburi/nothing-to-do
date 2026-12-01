@@ -46,6 +46,16 @@ class WeekPlanReaderTest extends TestCase
         return array_map(fn (Block $b) => $b->start->format('H:i').'–'.$b->end->format('H:i'), $blocks);
     }
 
+    public function test_blocks_of_a_deleted_category_keep_their_colour(): void
+    {
+        // 4.5 round 3: the delete notice promises "Name und Farbe", the blocks turned dark.
+        $this->template->update(['color' => 'forest']);
+        $this->deepWork->delete();
+
+        $block = (new WeekPlanReader)->blocks($this->user, '2026-11-09', '2026-11-09')['2026-11-09'][0];
+        $this->assertSame('forest', $block->tint);
+    }
+
     public function test_a_template_appears_on_its_weekdays_without_writing_rows(): void
     {
         $this->assertSame(['19:30–21:30'], $this->times('2026-11-09'));

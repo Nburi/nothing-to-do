@@ -114,6 +114,19 @@ class ProjectRoadmapTest extends TestCase
         $this->assertSame('done', $items->item(0)->getAttribute('data-state'));
     }
 
+    public function test_a_stage_without_any_step_is_empty_never_done(): void
+    {
+        // 4.5 round 0: "Recherche" without steps was shown as ERLEDIGT.
+        $p = $this->editor->createProject($this->user, 'Matura');
+        $this->editor->addStage($p, 'Recherche', null);
+
+        $items = $this->css($this->page($p), 'ol[data-roadmap] > li');
+        $this->assertSame('empty', $items->item(0)->getAttribute('data-state'));
+        $this->assertStringContainsString('noch leer', $this->html);
+        $this->assertStringNotContainsString('>erledigt<', str_replace(["
+", ' '], '', $this->html));
+    }
+
     public function test_a_long_roadmap_keeps_every_stage_in_order(): void
     {
         $p = $this->editor->createProject($this->user, 'Viele');

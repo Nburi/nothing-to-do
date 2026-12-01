@@ -504,7 +504,12 @@ final class WeekPlanEditor
             }
         }
 
-        $validator = Validator::make($input, $rules);
+        $validator = Validator::make($input, $rules, [
+            'end.after' => __('weekplan.end_after_start'),
+            'weekdays.required' => __('weekplan.weekdays_required'),
+            'weekdays.min' => __('weekplan.weekdays_required'),
+            'title.required_without' => __('weekplan.title_or_category'),
+        ], __('weekplan.fields'));
         $validator->after(function ($v) use ($input) {
             if (isset($input['start'], $input['end']) && ! $v->errors()->any()
                 && $this->minutes($input['end']) - $this->minutes($input['start']) < self::MIN_MINUTES) {

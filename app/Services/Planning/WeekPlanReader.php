@@ -66,7 +66,7 @@ final class WeekPlanReader
                 // This week only with another category: the occurrence becomes a
                 // block of its own, still hidden by a pause like any template row.
                 if ($recategorised && ! in_array($date, $paused, true)) {
-                    $oneOffs[] = new OneOffBlock($date, $row->start_time, $row->durationMinutes(), $row->category_id, $row->title, $row->id, $template->id);
+                    $oneOffs[] = new OneOffBlock($date, $row->start_time, $row->durationMinutes(), $row->category_id, $row->title, $row->id, $template->id, tint: $row->color);
                 }
 
                 continue;
@@ -76,7 +76,7 @@ final class WeekPlanReader
                 continue;
             }
 
-            $oneOffs[] = new OneOffBlock($date, $row->start_time, $row->durationMinutes(), $row->category_id, $row->title, $row->id, tint: $row->category_id === null ? $row->termin_color : null);
+            $oneOffs[] = new OneOffBlock($date, $row->start_time, $row->durationMinutes(), $row->category_id, $row->title, $row->id, tint: $row->category_id === null ? $row->termin_color : $row->color);
         }
 
         return new WeekPlan(
@@ -88,7 +88,8 @@ final class WeekPlanReader
                 (int) $t->duration,
                 $t->category_id,
                 $t->displayName(),
-                $t->category_id === null ? $t->termin_color : null,
+                // With a category the colour is the category's; the stored one only shows once the category is deleted (4.5).
+                $t->category_id === null ? $t->termin_color : $t->color,
             ))->values()->all(),
             $changes,
             $oneOffs,

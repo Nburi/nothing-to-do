@@ -70,6 +70,48 @@ class CrunchScreenTest extends TestCase
         return (new Capacity)->forecast($this->user)->level();
     }
 
+    // ---- 4.5: „Wichtig" in the crunch ---------------------------------------------------------
+
+    public function test_a_marked_soft_task_is_the_last_one_suggested_to_let_go(): void
+    {
+        [$bericht, $lesen] = $this->crunch();
+        $marked = $this->task('Arzt anrufen', ['size' => Size::Short, 'soft_deadline' => '2026-11-10', 'is_important' => true]);
+
+        $view = (new CrunchOverview)->for($this->user);
+        $ids = array_map(fn ($i) => $i->task->id, $view->items);
+
+        $this->assertSame([$lesen->id, $marked->id, $bericht->id], $ids, 'unmarked soft work first, the marked one after it, hard work last');
+        $this->assertTrue($view->items[0]->suggested);
+        $this->assertFalse($view->items[1]->suggested, 'a marked task is not the one the screen points at');
+
+        Livewire::actingAs($this->user)->test(Crunch::class)->call('openScreen')->assertSee('Wichtig:');
+    }
+
+    public function test_letting_a_marked_task_go_says_what_happens_to_its_mark(): void
+    {
+        // 4.5 round 1: a marked task sent to Später vanished from the Wichtig card without a word.
+        [$bericht, $lesen] = $this->crunch();
+        $marked = $this->task('Arzt anrufen', ['size' => Size::Short, 'soft_deadline' => '2026-11-10', 'is_important' => true]);
+        $this->task('Mini', ['size' => Size::Quick, 'soft_deadline' => '2026-11-10']);
+
+        Livewire::actingAs($this->user)->test(Crunch::class)->call('openScreen')
+            ->assertSee('Schon so klein wie möglich (Quick).')
+            ->call('drop', $marked->id)
+            ->assertSee('Die Wichtig-Markierung bleibt');
+    }
+
+    public function test_the_move_button_says_so_when_a_week_later_is_past_the_hard_deadline(): void
+    {
+        // 4.5 round 1: "Auf 8.12." was shown, but the soft date was removed because it would land after the hard one.
+        [$bericht] = $this->crunch();
+        $both = $this->task('Zahnarzt', ['size' => Size::Long, 'hard_deadline' => '2026-11-11', 'soft_deadline' => '2026-11-10']);
+
+        Livewire::actingAs($this->user)->test(Crunch::class)->call('openScreen')
+            ->assertSee('Weiche Frist streichen');
+
+        $this->assertNotNull($both->fresh()->soft_deadline);
+    }
+
     // ---- A32: the overview -------------------------------------------------------------------
 
     public function test_the_overview_lists_soft_work_first_then_hard_within_the_window(): void
@@ -115,7 +157,8 @@ class CrunchScreenTest extends TestCase
         $more = (new CrunchOverview)->for($this->user)->moreTime;
 
         // 19:00 would overlap the 19:30 block, so it goes right before it, as long as the usual block.
-        $this->assertSame(['date' => '2026-11-09', 'label' => 'heute', 'start' => '17:30', 'end' => '19:30', 'categoryId' => $this->deep->id, 'sessions' => 4], $more);
+        // The new block merges with the 19:30 one into a 17:30–21:30 run (7 sessions, 4 before): +3, not the 4 the block would hold alone (4.5).
+        $this->assertSame(['date' => '2026-11-09', 'label' => 'heute', 'start' => '17:30', 'end' => '19:30', 'categoryId' => $this->deep->id, 'sessions' => 3], $more);
     }
 
     public function test_without_a_crunch_the_overview_is_empty_and_says_how_much_room_is_left(): void
@@ -272,7 +315,7 @@ class CrunchScreenTest extends TestCase
             ->assertSee('Bis Mittwoch')
             ->assertSee('Fehlt: 5 Sessions')
             ->assertSeeInOrder(['Zuerst lockern', 'Lesen', 'Auf 17.11.', 'Harte Fristen', 'Bericht', 'Auf Donnerstag …'])
-            ->assertSee('Mehr Zeit: heute 17:30–19:30 (+4 Sessions)');
+            ->assertSee('Mehr Zeit: heute 17:30–19:30 (+3 Sessions)');
     }
 
     public function test_a_decision_on_the_screen_is_undoable_and_tells_the_board(): void
@@ -383,7 +426,7 @@ class CrunchScreenTest extends TestCase
             ->set('addEnd', '17:00')->call('addTime')->assertHasErrors('addEnd');
         $this->assertSame(0, ScheduleEvent::count());
 
-        $screen->set('addEnd', '19:30')->call('addTime')->assertHasNoErrors()->assertSee('heute 17:30–19:30 dazu.');
+        $screen->set('addEnd', '19:30')->call('addTime')->assertHasNoErrors()->assertDispatched('crunch-changed')->assertSee('heute 17:30–19:30 dazu.');
         $this->assertSame(1, ScheduleEvent::count());
 
         $screen->call('undoAt', 0);

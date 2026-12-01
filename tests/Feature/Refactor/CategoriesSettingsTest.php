@@ -54,7 +54,7 @@ class CategoriesSettingsTest extends TestCase
     public function test_an_empty_name_is_refused_inline_in_german(): void
     {
         Livewire::test(Categories::class)->set('newName', '   ')->call('add')
-            ->assertHasErrors(['newName' => 'required'])->assertSee('Name muss ausgefüllt werden');
+            ->assertHasErrors(['newName' => 'required'])->assertSee('Gib der Kategorie einen Namen.');
 
         $this->assertSame(0, EventCategory::count());
     }

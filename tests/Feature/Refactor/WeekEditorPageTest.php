@@ -204,7 +204,9 @@ class WeekEditorPageTest extends TestCase
             ->assertSet('form.movedFrom', '2026-11-18')
             ->assertSee('Diese Woche verschoben, von Mi 18.11.')->assertDontSee('18.11..')->assertSee('Zurück zum Wochenplan')
             ->call('restoreOccurrence')
-            ->assertSet('form', null)->assertSee('18.11. folgt wieder dem Wochenplan.')->assertSee('data-undo', false);
+            ->assertSet('form', null)->assertSee('18.11. folgt wieder dem Wochenplan.')->assertSee('data-undo', false)
+            // 4.5: the line hides itself, so it cannot sit over the sheet's buttons on a phone.
+            ->assertSee('$wire.dismiss()', false);
 
         $this->assertSame(['19:30–21:30 Deep work'], $this->day('2026-11-18'));
         $this->assertSame([], $this->day('2026-11-21'));

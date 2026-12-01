@@ -153,15 +153,17 @@ final class CrunchOverview
                 // Every soft task in the window is the first thing to let go (R5), not only the ones the
                 // engine already moved aside: the engine keeps soft work planned when moving it would not
                 // save every hard task, yet letting it go still frees sessions for the hard work.
-                ! $hard,
+                ! $hard && ! $task->is_important,
                 array_key_exists($id, $fitDates),
                 $fitDates[$id] ?? null,
             );
         }
 
+        // „Wichtig" (R5, 4.6) is for things that must not be forgotten: among the soft work the marked ones come
+        // last, so the unmarked ones are the first to let go. A hard deadline never changes by itself either way.
         usort($items, function (CrunchItem $a, CrunchItem $b) use ($rank) {
-            return [$a->hard, $rank[$a->task->id] ?? PHP_INT_MAX, $a->deadline, $a->task->id]
-                <=> [$b->hard, $rank[$b->task->id] ?? PHP_INT_MAX, $b->deadline, $b->task->id];
+            return [$a->hard, ! $a->hard && $a->task->is_important, $rank[$a->task->id] ?? PHP_INT_MAX, $a->deadline, $a->task->id]
+                <=> [$b->hard, ! $b->hard && $b->task->is_important, $rank[$b->task->id] ?? PHP_INT_MAX, $b->deadline, $b->task->id];
         });
 
         return $items;
@@ -211,8 +213,11 @@ final class CrunchOverview
                 if ($overlaps !== []) {
                     continue;
                 }
-                $sessions = count($calculator->slots([new Block($date, $from, $to, $category->id)]));
-                if ($sessions === 0) {
+                // What the day gains, counted with its neighbours: next to a block of the same category the
+                // two merge into one run, which can hold one session less than the new block alone.
+                $sessions = $calculator->capacity([...$blocks, new Block($date, $from, $to, $category->id)])
+                    - $calculator->capacity($blocks);
+                if ($sessions <= 0) {
                     continue;
                 }
 
