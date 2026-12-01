@@ -127,7 +127,7 @@
                                             </form>
                                         @else
                                             <div class="flex flex-wrap gap-1.5">
-                                                <button type="button" wire:click="shrink({{ $t->id }})" class="{{ $plain }}" style="border: var(--t-bw) solid var(--t-line)" wire:loading.attr="disabled" @disabled($item->smaller === null)>{{ __('shell.crunch.smaller') }}</button>
+                                                <button type="button" wire:click="shrink({{ $t->id }})" class="{{ $plain }}" style="border: var(--t-bw) solid var(--t-line)" wire:loading.attr="disabled" @disabled($item->smaller === null) @if ($item->smaller === null) title="{{ __('shell.crunch.smaller_none') }}" @endif>{{ __('shell.crunch.smaller') }}</button>
                                                 @if ($item->hard)
                                                     {{-- "…" = asks first: the proposed day is only filled in, the move needs the clear yes. --}}
                                                     <button type="button" wire:click="startMove({{ $t->id }})" class="{{ $plain }}" style="border: var(--t-bw) solid var(--t-line)">{{ $item->fitDate ? __('shell.crunch.move_fit', ['date' => \App\Services\Planning\DayLabel::for($item->fitDate, $now)]) : __('shell.crunch.move_hard') }}</button>

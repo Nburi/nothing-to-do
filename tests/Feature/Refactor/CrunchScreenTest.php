@@ -92,8 +92,10 @@ class CrunchScreenTest extends TestCase
         // 4.5 round 1: a marked task sent to Später vanished from the Wichtig card without a word.
         [$bericht, $lesen] = $this->crunch();
         $marked = $this->task('Arzt anrufen', ['size' => Size::Short, 'soft_deadline' => '2026-11-10', 'is_important' => true]);
+        $this->task('Mini', ['size' => Size::Quick, 'soft_deadline' => '2026-11-10']);
 
         Livewire::actingAs($this->user)->test(Crunch::class)->call('openScreen')
+            ->assertSee('Schon so klein wie möglich (Quick).')
             ->call('drop', $marked->id)
             ->assertSee('Die Wichtig-Markierung bleibt');
     }

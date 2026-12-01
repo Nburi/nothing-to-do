@@ -272,6 +272,7 @@ return [
         'minutes' => ':size · :minutes min',
         'smaller' => 'Smaller',
         'move_soft' => 'To :date',
+        'smaller_none' => 'Already as small as it gets (Quick).',
         'move_soft_drop' => 'Remove soft deadline',
         'move_hard' => 'Move …',
         'move_fit' => 'To :date …',
