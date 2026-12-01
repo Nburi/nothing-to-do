@@ -24,6 +24,10 @@ Status: `[ ]` offen · `[x]` umgesetzt
   - Offen: In welchem Listen-Konzept wurde getestet (3 Dinge hat eine Inbox, Simple/Kanban nicht)? Was passiert beim Swipen genau (nichts, falsche Aktion)?
   - Designkonflikt: Sortieren in der Inbox ist eine Zweier-Entscheidung (To-Do oder Task) und braucht beide Richtungen. Wird eine Richtung "Bearbeiten", bleibt nur eine zum Sortieren. Bearbeiten ist schon per Doppeltipp auf den Titel erreichbar. Zu entscheiden: Richtung 1 = To-Do, Richtung 2 = Task (jetziger Stand), oder Richtung 1 = Bearbeiten, Richtung 2 = ein Sortierziel (der andere über das Bearbeiten-Sheet).
 
+- [ ] **5. Aufgaben lassen sich im Board nicht direkt abhaken (Bug, vermutlich hohe Priorität).**
+  - Offen: Desktop oder Mobil? Welches Listen-Konzept? Reagiert die Checkbox gar nicht, oder wird die Aufgabe erst nach einem Reload erledigt? Gilt es für alle Aufgaben?
+  - Hypothese: gleiche Ursache wie Punkt 3 (Bearbeiten geht nicht). Beide betreffen Karten im Board, beide sind Livewire-Aktionen auf der Karte. Beim Umsetzen beide zusammen reproduzieren (Browser-Konsole und `/livewire/update`-Request prüfen), bevor einzeln gefixt wird. Falls das Board nach einer Änderung nicht mehr auf Klicks reagiert, ist eher ein JS-Fehler als zwei getrennte Bugs zu erwarten.
+
 ## Umgesetzt
 
 _(noch leer)_
