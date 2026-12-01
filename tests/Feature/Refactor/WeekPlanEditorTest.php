@@ -75,6 +75,12 @@ class WeekPlanEditorTest extends TestCase
         } catch (ValidationException $e) {
             $this->assertSame('Das Ende muss nach dem Beginn liegen.', $e->errors()['end'][0]);
         }
+        try {
+            $this->editor->addRepeating($this->user, [], '19:00', '20:00', $this->deepWork->id);
+            $this->fail('A repeating block without a weekday must be refused.');
+        } catch (ValidationException $e) {
+            $this->assertSame('Wähle mindestens einen Wochentag.', $e->errors()['weekdays'][0]);
+        }
     }
 
     public function test_a_new_repeating_block_takes_its_name_and_colour_from_the_category(): void

@@ -4,6 +4,9 @@
 return [
     // 4.5 round 1: the add form showed raw field names ("category id", "end"). Names and messages for it.
     'fields' => ['start' => 'Beginn', 'end' => 'Ende', 'title' => 'Name', 'categoryId' => 'Kategorie', 'date' => 'Datum', 'from' => 'Ab-Datum', 'weekdays' => 'Wochentage'],
+    'weekdays_required' => 'Wähle mindestens einen Wochentag.',
+    'category_name_required' => 'Gib der Kategorie einen Namen.',
+    'area_name_required' => 'Gib dem Bereich einen Namen.',
     'end_after_start' => 'Das Ende muss nach dem Beginn liegen.',
     'title_or_category' => 'Gib dem Block einen Namen oder wähle eine Kategorie.',
     'too_short' => 'Ein Block dauert mindestens :minutes Minuten.',

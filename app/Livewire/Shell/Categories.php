@@ -70,7 +70,7 @@ class Categories extends Component
             'newName' => ['required', 'string', 'max:255'],
             'newColor' => ['required', Rule::in(ScheduleEvent::EVENT_COLORS)],
             'newPomodoro' => ['boolean'],
-        ]);
+        ], ['newName.required' => __('weekplan.category_name_required')]);
 
         $this->user->eventCategories()->create([
             'name' => $data['newName'],
@@ -154,7 +154,7 @@ class Categories extends Component
         }
 
         $this->areaName = trim($this->areaName);
-        $this->validate(['areaName' => ['required', 'string', 'max:60']]);
+        $this->validate(['areaName' => ['required', 'string', 'max:60']], ['areaName.required' => __('weekplan.area_name_required')]);
 
         $area = Area::forUser($this->user)->whereRaw('lower(name) = ?', [Str::lower($this->areaName)])->first()
             ?? $this->user->areas()->create([
