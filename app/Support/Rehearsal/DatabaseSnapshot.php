@@ -25,7 +25,7 @@ final class DatabaseSnapshot
     public function take(?User $spotCheck = null): array
     {
         $tables = [];
-        foreach ($this->tableNames() as $table) {
+        foreach (self::tableNames() as $table) {
             if (in_array($table, self::VOLATILE_TABLES, true)) {
                 continue;
             }
@@ -48,10 +48,19 @@ final class DatabaseSnapshot
         return $snapshot;
     }
 
-    /** @return list<string> */
-    private function tableNames(): array
+    /**
+     * The tables of the database this connection points at, sorted.
+     *
+     * `Schema::getTables()` without a schema lists the tables of every database the
+     * user may see (Laravel 12+). On a MariaDB/MySQL server that also holds the dev or
+     * production database next to a rehearsal copy, it names tables the copy does not
+     * have, and counting them fails with "Table ... doesn't exist".
+     *
+     * @return list<string>
+     */
+    public static function tableNames(): array
     {
-        $names = array_map(fn (array $t) => $t['name'], Schema::getTables());
+        $names = array_map(fn (array $t) => $t['name'], Schema::getTables(Schema::getCurrentSchemaListing()));
         sort($names);
 
         return $names;
@@ -100,7 +109,7 @@ final class DatabaseSnapshot
     private function userCounts(User $user): array
     {
         $counts = [];
-        foreach ($this->tableNames() as $table) {
+        foreach (self::tableNames() as $table) {
             if (Schema::hasColumn($table, 'user_id')) {
                 $counts[$table] = DB::table($table)->where('user_id', $user->id)->count();
             }
