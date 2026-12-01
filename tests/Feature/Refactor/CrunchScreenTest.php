@@ -424,7 +424,7 @@ class CrunchScreenTest extends TestCase
             ->set('addEnd', '17:00')->call('addTime')->assertHasErrors('addEnd');
         $this->assertSame(0, ScheduleEvent::count());
 
-        $screen->set('addEnd', '19:30')->call('addTime')->assertHasNoErrors()->assertSee('heute 17:30–19:30 dazu.');
+        $screen->set('addEnd', '19:30')->call('addTime')->assertHasNoErrors()->assertDispatched('crunch-changed')->assertSee('heute 17:30–19:30 dazu.');
         $this->assertSame(1, ScheduleEvent::count());
 
         $screen->call('undoAt', 0);

@@ -211,6 +211,8 @@ class Crunch extends Component
             'end' => $this->addEnd,
         ]), 'time', $event->id);
         $this->adding = false;
+        // The board shows the new block and the new count: it has to render again too (4.5 round 3).
+        $this->changed();
     }
 
     public function undoAt(int $index): void
