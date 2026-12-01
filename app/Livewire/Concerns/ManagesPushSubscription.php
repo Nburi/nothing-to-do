@@ -10,8 +10,12 @@ use App\Models\PushSubscription;
  */
 trait ManagesPushSubscription
 {
-    /** Persists a browser's Web Push subscription so the server can notify it even with every tab closed. */
-    public function subscribeToPush(string $endpoint, string $p256dh, string $authToken): void
+    /**
+     * Persists a browser's Web Push subscription so the server can notify it even with every tab closed.
+     * Returns true once the row is saved. A rejected endpoint adds a validation error and never reaches
+     * the return, so the browser side reads anything but `true` as "the server did not save it".
+     */
+    public function subscribeToPush(string $endpoint, string $p256dh, string $authToken): bool
     {
         $data = validator(
             ['endpoint' => $endpoint, 'p256dh' => $p256dh, 'authToken' => $authToken],
@@ -27,6 +31,8 @@ trait ManagesPushSubscription
         )->validate();
 
         PushSubscription::storeFor(auth()->user(), $data['endpoint'], $data['p256dh'], $data['authToken'], request()->userAgent());
+
+        return true;
     }
 
     /** Removes this browser's subscription — the server stops pushing to it. */

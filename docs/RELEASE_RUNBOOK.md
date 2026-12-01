@@ -85,7 +85,9 @@ the tour (step 13b) already is a second message on the day itself, so one earlie
 4. **Release candidate review (5.5):** `php artisan test`, `npm run build`, `composer audit`, `npm audit`.
 5. **Production `.env` check** (no new keys are needed): `APP_ENV=production`, `APP_DEBUG=false`,
    `APP_URL` is the real address, `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are set
-   (without them the push commands log errors instead of sending; `config/webpush.php`).
+   (without them the push commands skip their tick and nobody can subscribe; `config/webpush.php`). Check it with
+   `php artisan app:push-doctor` (read-only): every line `[ OK ]`. The production pair must stay the same for
+   good: a new pair makes every existing browser subscription useless. See "Push does not subscribe" in `ERRORS.md`.
 6. **Passport keys exist** on the server: `storage/oauth-private.key` and `storage/oauth-public.key`. Never
    run `php artisan passport:keys --force` on production: it would invalidate every MCP/OAuth token.
 7. **Cron** runs `* * * * * cd <APP_DIR> && php artisan schedule:run >> /dev/null 2>&1` (**`UNVERIFIED`** on the server).

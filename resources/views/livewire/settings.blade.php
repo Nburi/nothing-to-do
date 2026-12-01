@@ -794,68 +794,49 @@
     <h2 class="text-lg font-medium tracking-tight text-ink">Benachrichtigungen</h2>
     <div
         class="rounded-card border border-line bg-surface p-5 shadow-map sm:p-8"
-        x-data="{
+        x-data="pushCard({
             vapidPublicKey: @js(config('webpush.vapid.public_key')),
-            permission: (typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'),
-            subscribed: false,
-            busy: false,
-            async check() {
-                this.subscribed = !!(await window.currentPushSubscription());
-            },
-            async subscribe() {
-                this.busy = true;
-                try {
-                    const sub = await window.subscribeToPush(this.vapidPublicKey);
-                    if (typeof Notification !== 'undefined') this.permission = Notification.permission;
-                    if (!sub) return;
-                    await $wire.subscribeToPush(sub.endpoint, sub.p256dh, sub.auth);
-                    this.subscribed = true;
-                } finally {
-                    this.busy = false;
-                }
-            },
-            async unsubscribe() {
-                this.busy = true;
-                try {
-                    const endpoint = await window.unsubscribeFromPush();
-                    if (endpoint) await $wire.unsubscribeFromPush(endpoint);
-                    this.subscribed = false;
-                } finally {
-                    this.busy = false;
-                }
-            },
-        }"
+            keyProblem: @js(\App\Support\PushKeys::problem()),
+            devices: {{ (int) auth()->user()->pushSubscriptions()->count() }},
+            reasons: @js(__('push.reasons')),
+            save: (endpoint, p256dh, auth) => $wire.subscribeToPush(endpoint, p256dh, auth),
+            remove: (endpoint) => $wire.unsubscribeFromPush(endpoint),
+        })"
         x-init="check()"
+        data-push-status
     >
         <p class="mb-5 text-sm leading-relaxed text-ink-soft">
             Push-Benachrichtigungen für ausgewählte Momente — funktionieren auch, wenn dieser Browser
             komplett geschlossen ist.
         </p>
 
-        <div x-show="permission === 'denied'" class="mb-5 rounded-card border border-line bg-paper/60 px-3 py-2.5" style="display: none;">
-            <p class="text-sm text-ink">Benachrichtigungen sind im Browser blockiert — in den Browser-Einstellungen erlauben.</p>
+        {{-- Why it does not work here, in a plain sentence with what to do (lang/*/push.php). --}}
+        <div x-show="['denied', 'unsupported', 'failed'].includes(state)" x-cloak class="mb-5 rounded-card border border-line bg-paper/60 px-3 py-2.5" role="alert">
+            <p class="text-sm text-ink" x-text="message" data-push-message></p>
         </div>
 
-        <div x-show="permission !== 'denied'" class="mb-5 flex items-center justify-between gap-3 rounded-card border border-line bg-paper/60 px-3 py-2.5">
+        <div class="mb-5 flex items-center justify-between gap-3 rounded-card border border-line bg-paper/60 px-3 py-2.5">
             <div class="min-w-0">
-                <p class="text-sm text-ink" x-show="!subscribed">Auf diesem Gerät noch nicht aktiviert.</p>
-                <p class="text-sm text-ink" x-show="subscribed" style="display: none;">Auf diesem Gerät aktiv.</p>
+                <p class="text-sm text-ink" x-show="state === 'checking'">Prüfe dieses Gerät …</p>
+                <p class="text-sm text-ink" x-show="state === 'off' || state === 'denied' || state === 'unsupported' || state === 'failed'" x-cloak>Auf diesem Gerät noch nicht aktiviert.</p>
+                <p class="text-sm text-ink" x-show="state === 'enabling'" x-cloak>Einen Moment …</p>
+                <p class="text-sm text-ink" x-show="state === 'on'" x-cloak>Auf diesem Gerät aktiv.</p>
             </div>
             <button
                 type="button"
-                x-show="!subscribed"
-                @click="subscribe()"
-                :disabled="busy"
+                x-show="state === 'off' || state === 'enabling' || (state === 'failed' && canRetry)"
+                x-cloak
+                @click="enable()"
+                :disabled="state === 'enabling'"
                 class="flex-none rounded-card bg-forest px-3.5 py-2 text-sm font-medium text-white transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
             >
                 Aktivieren
             </button>
             <button
                 type="button"
-                x-show="subscribed"
-                style="display: none;"
-                @click="unsubscribe()"
-                :disabled="busy"
+                x-show="state === 'on'"
+                x-cloak
+                @click="disable()"
                 class="flex-none rounded-card border border-line px-3.5 py-2 text-sm font-medium text-ink-soft transition hover:bg-signal-soft hover:text-signal disabled:opacity-60"
             >
                 Deaktivieren
