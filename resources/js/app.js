@@ -2353,7 +2353,10 @@ document.addEventListener('alpine:init', () => {
         lastId: null,
         timer: null,
         open() {
-            const inline = [...document.querySelectorAll('[data-capture-inline]')].find((el) => el.getClientRects().length > 0);
+            // The folded board keeps its top bar in the page (inert, invisible), so a field with a box is not
+            // enough: in a session that field was "found", got the focus nobody could see, and the sheet never
+            // opened (step 3.6, round 4).
+            const inline = [...document.querySelectorAll('[data-capture-inline]')].find((el) => el.getClientRects().length > 0 && !el.closest('[inert]'));
             if (inline) {
                 inline.dispatchEvent(new CustomEvent('capture-focus'));
             } else {

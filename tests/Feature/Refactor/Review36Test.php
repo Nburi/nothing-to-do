@@ -193,4 +193,16 @@ class Review36Test extends TestCase
             ->assertSet('notice', __('shell.cannot_shrink'));
         $this->assertStringContainsString('kleinste', __('shell.cannot_shrink'));
     }
+
+    /**
+     * B119 (round 4, user simulation): in a session on the desktop, C and the rail's + did nothing. The folded
+     * board keeps its top bar in the page, inert and invisible; the capture store found that field because it
+     * has a box and focused it. A field inside an inert region must not count.
+     */
+    public function test_capture_ignores_the_inline_field_of_the_folded_board(): void
+    {
+        $js = file_get_contents(resource_path('js/app.js'));
+
+        $this->assertStringContainsString("el.getClientRects().length > 0 && !el.closest('[inert]')", $js);
+    }
 }
