@@ -65,7 +65,7 @@
             wire:click="shrink({{ $task->id }})" wire:loading.attr="disabled"
             class="self-start text-sm font-medium text-ink-soft underline decoration-line underline-offset-4 transition hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent"
         >{{ __('shell.shrink') }}</x-shell.action>
-    @elseif ($total === 0)
+    @elseif ($total === 0 && $this->doneToday->isEmpty())
         <span class="font-mono text-[11px] font-medium uppercase tracking-widest text-accent-ink">{{ __('shell.empty_board.eyebrow') }}</span>
         <h2 class="font-display text-[22px] leading-tight text-ink" style="font-weight: var(--t-dw)">{{ __('shell.empty_board.title') }}</h2>
         <p class="text-sm text-ink-soft">{{ __('shell.empty_board.body') }}</p>

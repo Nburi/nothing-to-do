@@ -61,7 +61,9 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 - [x] Shell: editing, moving and deleting single items (also on the Ideen cards): step 4.9, `docs/steps/4.9.md`. Open: the rows inside the To-do session card have no ⋯ menu yet; deleted tasks are kept for 30 days and then purged (`app:purge-deleted`, `feature/api-parity`); still no trash view.
 - [x] Stapel board at 390 px: the four piles are only ~56 px wide, titles break mid-word ("Math e-…"); already in the 3.2 screenshots, not from 3.4. Look at `shell/pile.blade.php` / the pile grid. Fixed in `feature/stapel-piles`: the pile `<button>` shrank to its content, now `w-full` (167 px at 390 px); the flag moved to the meta line.
 - [ ] Outside blocks, the plain card says "Der Rest des Abends gehört dir." also in the morning and next to the 3.4 deadline line ("Keine Idee aus Später, solange …"); the copy could say less there.
-- [ ] 3.5 Beta 2, 3.6 review rounds.
+- [ ] 3.5 Beta 2 (two weeks of tired evenings, Niels).
+- [x] 3.6 review rounds 0 to 4 of phase 3 (2026-12-01, `feature/review-3-6`): 12 findings fixed with tests (`Review36Test`), 20 left open with severity in `docs/steps/3.6-review.md` (O1–O20, none loses data). Niels to decide O4, O5, O6, O15 (C172) and check C170, C171, C173.
+- [ ] 3.6 open, worth a pass soon: O2 Save stays disabled after a 500 on the nudge card (cause not found), O8/O9 peek tab and hover-only Start on list rows, O11 Done has no undo, O17 layout at ~1037 px.
 
 ## Refactor: phase 4, step 4.1 (2026-11-17)
 - [x] 4.1 Week plan editor (`feature/week-editor`): Zeitplan `/board/week`, Wochenplan `/board/week/plan`, drawing, pause calendar, undo, categories in the settings. Notes in `docs/steps/4.1.md`.

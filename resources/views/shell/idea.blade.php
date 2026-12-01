@@ -47,14 +47,17 @@
                 :title="__('shell.free.keep_mine_hint')"
                 class="{{ $btn }} flex-1 basis-32 border border-line bg-surface text-ink hover:bg-paper"
             >{{ __('shell.idea.keep_mine') }}</x-shell.action>
-            <x-shell.action
-                key="swap" :layout="$layout" mode="board"
-                wire:click="anotherIdea" wire:loading.attr="disabled"
-                class="{{ $btn }} basis-24 border border-transparent text-ink-soft hover:text-ink"
-            >
-                @include('shell.icon', ['name' => 'shuffle', 'class' => 'size-4'])
-                {{ __('shell.idea.another') }}
-            </x-shell.action>
+            @if ($idea->alternatives > 0)
+                {{-- Step 3.6: with no other idea left, "Andere" would only use up the one there is. --}}
+                <x-shell.action
+                    key="swap" :layout="$layout" mode="board"
+                    wire:click="anotherIdea" wire:loading.attr="disabled"
+                    class="{{ $btn }} basis-24 border border-transparent text-ink-soft hover:text-ink"
+                >
+                    @include('shell.icon', ['name' => 'shuffle', 'class' => 'size-4'])
+                    {{ __('shell.idea.another') }}
+                </x-shell.action>
+            @endif
         </div>
     </article>
 @else

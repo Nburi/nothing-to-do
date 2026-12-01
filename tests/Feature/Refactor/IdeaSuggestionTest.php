@@ -99,6 +99,7 @@ class IdeaSuggestionTest extends TestCase
     {
         $this->at('2026-11-09 21:45');
         $this->task('Kompass-App skizzieren');
+        $this->task('Fotoalbum Sommer'); // "Andere" only shows when there is another idea (step 3.6)
 
         foreach ([Battery::Low, Battery::Okay, Battery::Good] as $battery) {
             app(Suggestions::class)->setBattery($this->user, $battery);

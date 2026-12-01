@@ -111,7 +111,7 @@ return [
     'another' => 'Anderes',
     'shrink' => 'Kleiner machen',
     'shrunk' => 'Ist jetzt :size.',
-    'cannot_shrink' => 'Kleiner geht nicht.',
+    'cannot_shrink' => 'Kleiner geht nicht: Das ist schon die kleinste Grösse.',
     'tonight' => 'Heute Abend',
     'tonight_cards' => '{1} Heute Abend · 1 Karte|[2,*] Heute Abend · :count Karten',
     'low_battery' => 'Wenig Akku, also fängt es klein an.',
@@ -246,6 +246,7 @@ return [
     ],
     'errors' => [
         'task_gone' => 'Diese Aufgabe gibt es nicht mehr. Die Liste ist jetzt aktuell.',
+        'session_gone' => 'Diese Session läuft nicht mehr. Das Board ist jetzt aktuell.',
         'nothing_to_start' => 'Gerade gibt es nichts zu starten.',
         'generic' => 'Das hat nicht geklappt. Versuch es nochmal.',
     ],
@@ -350,7 +351,7 @@ return [
     ],
     'nudge' => [
         'title' => 'Abschalten am Abend',
-        'intro' => 'Ab dieser Zeit bietet dir das Board die zehn Minuten an, und eine Mitteilung holt dich ab. Ein Tag ohne Zeit bleibt still.',
+        'intro' => 'Ab dieser Zeit bietet dir das Board die zehn Minuten an, und eine Mitteilung holt dich ab. Für einen Tag ohne Zeit kommt keine Mitteilung.',
         'zone' => 'Zeiten gelten in deiner Zeitzone (:zone).',
         'add' => 'Zeit setzen',
         'remove' => 'Entfernen',

@@ -110,7 +110,7 @@ return [
     'another' => 'Another',
     'shrink' => 'Make it smaller',
     'shrunk' => 'Now :size.',
-    'cannot_shrink' => 'It cannot get smaller.',
+    'cannot_shrink' => 'It cannot get smaller: this is already the smallest size.',
     'tonight' => 'Tonight',
     'tonight_cards' => '{1} Tonight · 1 card|[2,*] Tonight · :count cards',
     'low_battery' => 'Low battery, so it starts small.',
@@ -245,6 +245,7 @@ return [
     ],
     'errors' => [
         'task_gone' => 'This task no longer exists. The list is up to date now.',
+        'session_gone' => 'This session is no longer running. The board is up to date now.',
         'nothing_to_start' => 'There is nothing to start right now.',
         'generic' => 'That did not work. Please try again.',
     ],

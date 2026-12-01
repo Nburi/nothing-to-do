@@ -749,9 +749,22 @@ document.addEventListener('livewire:init', () => {
         });
     });
 
-    Livewire.interceptRequest(({ request, onError }) => {
+    Livewire.interceptRequest(({ request, onError, onFailure }) => {
         const headerOnly = [...request.messages].every((message) => message.component.name === HEADER_ROW);
-        if (headerOnly) onError(({ preventDefault }) => preventDefault());
+        if (headerOnly) {
+            onError(({ preventDefault }) => preventDefault());
+            return;
+        }
+
+        // Step 3.6: a failed action says so in plain words. Livewire's own answer to a 500 is a full
+        // screen frame with the raw response, and a dropped connection said nothing at all.
+        // 419 (the page expired) keeps Livewire's own reload prompt.
+        onError(({ response, preventDefault }) => {
+            if (response?.status === 419) return;
+            preventDefault();
+            window.Alpine?.store('capture')?.failed();
+        });
+        onFailure(() => window.Alpine?.store('capture')?.failed());
     });
 
     let headerInterval = null;
@@ -2100,6 +2113,9 @@ document.addEventListener('alpine:init', () => {
 
         /** Start a task from the board: fold now, ask the server, unfold again if it said no. */
         foldInto(el, call) {
+            // In a click expression `$root` is found from the clicked button, and the idea card's
+            // button is gone once the session is there; keep the real root for the callback below.
+            const root = this.$root;
             const card = el.closest('[data-fold-from]');
             this.from = card ? { rect: card.getBoundingClientRect(), at: performance.now() } : null;
             this.peek = null;
@@ -2115,7 +2131,7 @@ document.addEventListener('alpine:init', () => {
                     // gone, no connection): the columns come back and the notice explains.
                     requestAnimationFrame(() => requestAnimationFrame(() => {
                         flag('shell-folding', false);
-                        if (this.$root.dataset.shellMode !== 'session') {
+                        if (root.dataset.shellMode !== 'session') {
                             this.from = null;
                             this.dropGhost(true);
                         }
@@ -2338,7 +2354,10 @@ document.addEventListener('alpine:init', () => {
         lastId: null,
         timer: null,
         open() {
-            const inline = [...document.querySelectorAll('[data-capture-inline]')].find((el) => el.getClientRects().length > 0);
+            // The folded board keeps its top bar in the page (inert, invisible), so a field with a box is not
+            // enough: in a session that field was "found", got the focus nobody could see, and the sheet never
+            // opened (step 3.6, round 4).
+            const inline = [...document.querySelectorAll('[data-capture-inline]')].find((el) => el.getClientRects().length > 0 && !el.closest('[inert]'));
             if (inline) {
                 inline.dispatchEvent(new CustomEvent('capture-focus'));
             } else {
@@ -2351,6 +2370,13 @@ document.addEventListener('alpine:init', () => {
             clearTimeout(this.timer);
             this.timer = setTimeout(() => { this.toast = null; this.lastId = null; }, 6000);
             window.Livewire?.dispatch('capture-saved');
+        },
+        /** A Livewire action did not go through (step 3.6): one calm line, no raw error. */
+        failed() {
+            this.toast = config().messages?.failed || null;
+            this.lastId = null;
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => { this.toast = null; }, 7000);
         },
         async undo() {
             const id = this.lastId;
