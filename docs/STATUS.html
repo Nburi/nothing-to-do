@@ -316,6 +316,15 @@ footer { font-size: 0.82rem; color: var(--muted); }
         </div>
 
         <div class="agroup">
+          <div class="eyebrow">Release prep, 30 Nov (PR #53)</div>
+          <ul class="items">
+            <li><span class="tag do">Do</span><span><b>Read the Datenschutz draft (C160, C161).</b> The page describes the new app from the code; operator, address and hosting are unchanged. It is a draft until you have had it reviewed (marker <code>ENTWURF</code>). The full text is in the PR description.</span></li>
+            <li><span class="tag do">Do</span><span><b>Try the three things you decided (C162, C163, C165).</b> Version <code>2.0.0_1</code> in the settings; landing on <code>/board</code> behind <code>APP_SWITCHED</code> (off until the night); <code>php artisan app:reset-tour</code> shows the tour once to existing users.</span></li>
+            <li><span class="tag decide">Decide</span><span><b>Runbook proposals (C164).</b> I wrote a „Vorschlag“ under D1, D2, D6, D7 and D8 in <code>docs/RELEASE_RUNBOOK.md</code>. Nothing is decided until you say so.</span></li>
+          </ul>
+        </div>
+
+        <div class="agroup">
           <div class="eyebrow">The prod copy, today</div>
           <ul class="items">
             <li><span class="tag block">Blocks</span><span><b>Hand over the copy.</b> Tell me where it lives and which database runs in production (MariaDB, MySQL or SQLite). Then choose: I work on the copy (it holds real user data), or you run the cycle yourself and send me only the compare output. Steps: <code>docs/spikes/0.3-migration-dry-run.md</code>. It closes the phase 1 gate. The A12 test (#31) already rehearses the migrations on old-schema fixtures, but only the real copy decides.</span></li>
@@ -343,9 +352,6 @@ footer { font-size: 0.82rem; color: var(--muted); }
             <li><span class="tag decide">Decide</span><span><b>Phase 3 decisions</b> in <code>docs/steps/3.3.md</code> and <code>3.4.md</code>: „Jetzt machen“ starts a session, soft deadlines also stop ideas, 06:00 to 24:00, 30 min minimum.</span></li>
             <li><span class="tag decide">Decide</span><span><b>Phase 4 decisions</b> in <code>docs/steps/4.1.md</code> to <code>4.4.md</code> and <code>4.6.md</code>. 4.1: soft delete only in the new settings, undo until reload. 4.2: no push when the board showed it, 08:00 to 21:00, soft +7 days. 4.3: project order, stage dates as targets only, no delete yet; should a stage's date become the soft deadline of its steps? 4.3b: tag rules, filter per project, long notes fold. 4.4: Sunday judged like a finished week, „noch in der Inbox“, no session count, the line stays after a visit. 4.6: a marker never jumps a deadline, a „Wichtig“ card with up to three tasks outside work blocks.</span></li>
             <li><span class="tag decide">Decide</span><span><b>Category links at the switch (5.4).</b> Prod categories linked to a project, group or Agenda entry show no link now. Clear them, turn them into a text link, or let a project link mean „suggest this project's next steps in this block“ (projects are back since 4.3a)?</span></li>
-            <li><span class="tag decide">Decide</span><span><b>Datenschutz text.</b> The privacy page still describes the class Agenda and Projekte. What should it say after the switch?</span></li>
-            <li><span class="tag decide">Decide</span><span><b>Version number</b> (global rule 9). Start the refactor at <code>2.0.0_1</code> in <code>config/app.php</code>, shown in settings?</span></li>
-            <li><span class="tag decide">Decide</span><span><b>Login landing.</b> After login you land on the old start page (<code>/app/…</code>), not on <code>/board</code>. Should the refactor go straight to the board?</span></li>
           </ul>
         </div>
 
@@ -623,7 +629,7 @@ footer { font-size: 0.82rem; color: var(--muted); }
       ["4.4", "Sunday review", "merged", 26], ["4.6", "„Wichtig“ marker", "merged", 33], ["4.7", "To-do session", "review", 37], ["4.8", "Board order + calm board", "review", 39], ["4.9", "Edit, move, delete items", "review", 42], ["4.5", "Review rounds", "todo"] ] },
     { code: "P5", name: "Everyone, then release", steps: [
       ["5.1", "Onboarding, de + en", "review", 46], ["5.2", "A11y, perf", "review", 48], ["5.3", "Voice capture", "todo"],
-      ["5.4", "Migration + switch (prep)", "review", 47], ["5.5", "RC review", "todo"] ] }
+      ["5.4", "Migration + switch (prep #47, release prep #53)", "review", 47], ["5.5", "RC review", "todo"] ] }
   ];
   var colorVar = { merged: "var(--merged)", review: "var(--review)", waiting: "var(--waiting)", todo: "var(--todo-line)" };
 

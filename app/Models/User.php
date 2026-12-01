@@ -414,7 +414,9 @@ class User extends Authenticatable
 
     /**
      * Which route opens on '/' and after login — the app's own equivalent of
-     * a homepage setting. Self-healing: if the stored choice no longer
+     * a homepage setting. Once the app is switched (config app.switched, runbook D5) it is the
+     * new board for everybody, whatever page was chosen before: the choice list belongs to the
+     * old app. Until then: self-healing: if the stored choice no longer
      * resolves to anything visible (the module got hidden after it was
      * picked), this quietly falls back to the board rather than sending the
      * user to a page they can't reach through the UI anymore. See
@@ -422,6 +424,10 @@ class User extends Authenticatable
      */
     public function defaultLandingRouteName(): string
     {
+        if (config('app.switched')) {
+            return 'shell.board';
+        }
+
         $page = $this->default_page ?? 'app';
 
         if ($page === 'app' || ! AppModules::isValidLandingPage($this, $page)) {

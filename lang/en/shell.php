@@ -385,6 +385,7 @@ return [
         'intro' => 'Appearance, switching off in the evening and your Shortcut.',
         'back' => 'Back to the board',
         'old_app' => 'Open the old view',
+        'version' => 'Version :version',
     ],
     // Step 4.4: the quiet Sunday review (/board/review).
     'review' => [

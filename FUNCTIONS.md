@@ -79,3 +79,20 @@ What the app can do is possible over REST and MCP too; `docs/steps/api-parity.md
 - **Areas over MCP:** `list_areas`, `create_area`, `update_area`, `delete_area`; `area_ids` on `create_category`, `update_category`.
 - **Settings:** `locale` and `nudge_times` (evening nudge per ISO weekday) on `GET/PATCH /api/me`, `get_settings`, `update_settings`.
 - `DELETE /api/tasks/{id}` and `delete_task` stay permanent (no 30 days, no undo); the docs page says so.
+## Release preparation: version, landing, tour, privacy (feature/release-prep)
+
+- **Version number** `r.f.h_b` in `config('app.version')` (now `2.0.0_1`). A quiet line at the bottom of
+  `/board/settings` shows it („Version 2.0.0_1“). It is bumped together with `CHANGELOG.md`; the rules are in
+  `docs/VERSIONING.md`, and `AppVersionTest` fails if the two differ.
+- **Landing page after the switch.** `config('app.switched')` (`APP_SWITCHED`, default `false`). Off, `/`, `/dashboard`
+  and the redirect after login go where they always did (`User::defaultLandingRouteName()`, the old board `/app` or
+  the chosen default page). On, they all end in the new board `/board` for everybody; a default page chosen in the old
+  app no longer applies. `/app` stays reachable. Guests are unaffected.
+- **Tour once at the switch.** `php artisan app:reset-tour` clears `users.shell_tour_seen_at` of every account that
+  has it, so the three-tap tour opens once more on the next visit. `--dry-run` only counts. It refuses on a live app
+  (only in maintenance mode) unless `--force`, so a rerun cannot show the tour twice by accident. New accounts and
+  all other columns are untouched.
+- **Datenschutz page** (`/datenschutz`, `resources/views/legal/datenschutz.blade.php`) describes the new app: tasks,
+  projects, areas, categories, week plan, sessions, evening row, reminders, push subscriptions, arrival trigger,
+  capture token, API and MCP tokens, support requests, session and error log. It is a **draft** until Niels has had
+  it reviewed (marker `ENTWURF` in the page source).

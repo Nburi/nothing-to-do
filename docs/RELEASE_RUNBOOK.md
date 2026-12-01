@@ -1,6 +1,6 @@
 # Release runbook: the switch to the new app (step 5.4)
 
-Prepared on 2026-11-25 on `feature/switch-prep`. This is the sequence for the one night when
+Prepared on 2026-11-25 on `feature/switch-prep`; extended on 2026-11-30 on `feature/release-prep` (flag, tour, proposals). This is the sequence for the one night when
 `refactor/refactor` is merged into `main`, the production database is migrated and every user lands in
 the new app (R8: nobody loses anything). Everything here is derived from the migrations, commands and
 config in this repository. What could **not** be checked from the repository is marked
@@ -17,12 +17,47 @@ Nothing below is decided in the code. Each decision has options; the recommendat
 |---|---|---|---|
 | D1 | **Categories linked to a project, group or Agenda entry** (`event_categories.task_source` = `project`, `group`, `agenda_entry`, `agenda_generic`). The new app shows no link for them; the block falls back to the normal suggestion. `app:switch-preflight` counts them (WARN). Your own prod data: unknown until the copy exists. | (a) **Clear** the link at the switch (`task_source = NULL`, the linked ids stay). (b) **Turn it into a text link** (`task_source = 'text'`, `linked_text` = the project/group/entry name): nothing is lost visibly. (c) **Build** "suggest this project's next steps in this block" (4.3 now has projects and groups again): a new feature, not part of the switch. | (b) at the switch, (c) later if you want it. Either way write down the ids first (section 5, step 6) so it can be undone. |
 | D2 | **Users with many „Wichtig“ marks** (`tasks.is_important`, old Eisenhower board users). The new board ranks marked tasks right after the deadline work, so 30 marks flood it. The preflight lists users with more than 10 open marks (`--important-limit`). | (a) Keep every mark as it is. (b) Clear the marks of users above a limit at the switch, after saving which tasks had one. (c) Keep them and say so in the first-run text (`docs/announcement-draft.md`). | Look at the real numbers first (C45). If only a few users are affected, (c). Clearing (b) changes user data, so it needs the saved list and a sentence in the announcement. |
-| D3 | **Datenschutz text** (`resources/views/legal/datenschutz.blade.php`). It still describes the class Agenda and Projekte; the new app removes the Agenda and has the evening row (battery), push subscriptions and the arrival/capture tokens. Legal text: yours to write. | (a) Update before the switch. (b) Switch first, update within a fixed number of days and say so. | (a). The facts that changed are listed in `docs/steps/5.4-prep.md`. |
-| D4 | **Version number** (global rule 9, format `r.f.h_b`). The app has none yet. | (a) `2.0.0_1` (TODO suggestion): `config/app.php` `version`, shown in Settings, git tag on the merge commit. (b) Git tag only. | (a). Needs a small PR before the switch. |
-| D5 | **Landing page.** `/`, `/dashboard` and the redirect after login still go to the old board `/app` (`User::defaultLandingRouteName()`, default `app`). Until that changes nobody lands in `/board`. This is code that does not exist yet. | (a) A last small PR before the merge: everybody lands on `/board`; a chosen default page of a retired screen (`schedule`, `weekplan`) then also ends in the new app (it already does via the redirects). (b) Keep the old landing page and let users find the shell by themselves. | (a). Build it as its own PR so the switch itself stays one merge. |
+| D3 | **Datenschutz text** (`resources/views/legal/datenschutz.blade.php`). It still describes the class Agenda and Projekte; the new app removes the Agenda and has the evening row (battery), push subscriptions and the arrival/capture tokens. Legal text: yours to write. | (a) Update before the switch. (b) Switch first, update within a fixed number of days and say so. | (a). A draft is in `feature/release-prep` (`resources/views/legal/datenschutz.blade.php`), waiting for Niels' legal review. |
+| D4 | **Version number** (global rule 9, format `r.f.h_b`). The app has none yet. | (a) `2.0.0_1` (TODO suggestion): `config/app.php` `version`, shown in Settings, git tag on the merge commit. (b) Git tag only. | (a). Built in `feature/release-prep`: `2.0.0_1`, see `docs/VERSIONING.md`. |
+| D5 | **Landing page.** `/`, `/dashboard` and the redirect after login still go to the old board `/app` (`User::defaultLandingRouteName()`, default `app`). Until that changes nobody lands in `/board`. This is code that does not exist yet. | (a) A last small PR before the merge: everybody lands on `/board`; a chosen default page of a retired screen (`schedule`, `weekplan`) then also ends in the new app (it already does via the redirects). (b) Keep the old landing page and let users find the shell by themselves. | (a). Built in `feature/release-prep` behind `APP_SWITCHED` (default off), so it ships before the switch and the night only sets the flag (step 15). |
 | D6 | **What happens to the old screens that are left** (`/app` board, planner, progress, crafts, today, settings, onboarding). Listed in `docs/steps/5.4-prep.md`. | (a) Redirect each to its new equivalent where there is one, at the switch. (b) Leave them reachable for one more release and delete after. | (b) for `/app` (the old board is the fallback if something is wrong); (a) for the ones with a clear equivalent. |
 | D7 | **Hotfixes that exist only on `main`.** Today: PR #14 (`fix/pause-date-compare`, 2 commits). Merging `refactor/refactor` into `main` conflicts today in `ERRORS.md` and `app/Models/ScheduleEvent.php` (checked 2026-11-25 with `git merge-tree`). | (a) Merge `main` into `refactor/refactor` a few days before and resolve it there (keep the refactor's `scopeVisible()`, step 1.2 fixed the same bug). (b) Resolve at the merge. | (a), so the night has no conflicts. |
 | D8 | **Heads-up timing** for the announcement (section 4 of the announcement draft). | A few days before / the evening before / only after the switch. | A few days before, `maintenance` type with the date; the `release` announcement right after the switch. |
+
+### Proposals for the open decisions (Claude, 2026-11-30)
+
+These are proposals only. Nothing here is decided; each decision stays open until Niels says so. D3, D4 and D5
+have an answer in Niels' review artifact (D3: Claude drafts, Niels reviews; D4: yes; D5: yes) and are built or
+drafted in `feature/release-prep`; they stay in the table above until Niels confirms them here.
+
+**D1, Vorschlag: (b), turn the link into a text link.** Nothing visible is lost (the block keeps a hint such as
+the project name) and the saved ids from step 6 make it undoable. (c) is a feature, not part of the night. Look at
+the preflight number on the production copy first: with 0 affected categories there is nothing to decide.
+
+**D2, Vorschlag: (c), keep every mark and say so in the first-run text.** Clearing marks changes data the user
+set on purpose; only if C45 shows a real flood (many users above 10 marks) clear the marks of those users above
+the limit, from the saved list, and name it in the announcement.
+
+**D3, Vorschlag: (a), update before the switch.** The draft exists; a page that still describes the Agenda would be
+wrong on the day the Agenda is gone. Needs Niels' review of the text (the PR shows it).
+
+**D4, Vorschlag: (a), `2.0.0_1`, git tag `v2.0.0` on the merge commit.** One number to quote in a bug report;
+the build part is dropped on the tag, `docs/VERSIONING.md` has the rules.
+
+**D5, Vorschlag: (a), `APP_SWITCHED=true` in the night (step 15).** The flag keeps the switch to one merge plus one
+`.env` line, and the line is the first thing to remove if the new board must be left (section 7).
+
+**D6, Vorschlag: (b) for `/app`, (a) for the rest.** The old board is the one-click fallback in the first weeks
+("Alte Ansicht" stays in the new settings). Remove it in a later release, after about two weeks in which
+`/app/admin/errors` shows no problem of the new app. Redirect the screens with a clear equivalent at the switch.
+
+**D7, Vorschlag: (a), merge `main` into `refactor/refactor` right after the first production-copy dry run.** The
+second dry run (section 3, step 1) then runs on the code that will ship, and the night has no conflict to solve.
+Keep the refactor's `scopeVisible()` (step 1.2 fixed the same bug as hotfix #14).
+
+**D8, Vorschlag: a `maintenance` heads-up three days before** with the date and the window ("all your data stays,
+you can export it in your profile"), **the `release` announcement right after `up`**. Nothing the evening before:
+the tour (step 13b) already is a second message on the day itself, so one earlier notice is enough.
 
 ## 2. What I could and could not check
 
@@ -44,8 +79,8 @@ Nothing below is decided in the code. Each decision has options; the recommendat
 1. **Production copy dry run (blocks everything else).** Niels makes the dump (spike 0.3), the cycle in
    `docs/spikes/0.3-migration-dry-run.md` runs on the copy with `--env=rehearsal`, and the tests C3, C11,
    C15, C32, C43 and C45 (section 8) are done on the copy. Do it **twice** (plan gate of phase 5).
-2. **Decisions D1–D8** (section 1) are made, the small PRs they need (D4 version, D5 landing page) are merged
-   into `refactor/refactor`.
+2. **Decisions D1–D8** (section 1) are made, the small PRs they need (D4 version, D5 landing page,
+   the tour reset) are merged into `refactor/refactor` (all three are in `feature/release-prep`).
 3. **`main` into `refactor/refactor`** (D7), test suite green again.
 4. **Release candidate review (5.5):** `php artisan test`, `npm run build`, `composer audit`, `npm audit`.
 5. **Production `.env` check** (no new keys are needed): `APP_ENV=production`, `APP_DEBUG=false`,
@@ -201,12 +236,26 @@ This must come after `migrate` (it needs `craft_idea_copies` and `tasks.first_st
 **13. Data decisions** (only if you chose them in section 1): D1 / D2 as SQL, from the ids saved in step 6, in a
 transaction, and write down the number of rows changed. Not part of this runbook until decided.
 
+**13b. Show the tour once (decision: once at the switch).** The migration stamped every existing account as having seen
+the tour (`users.shell_tour_seen_at`). Still in maintenance mode:
+```bash
+php artisan app:reset-tour --dry-run     # prints how many accounts; nothing changes
+php artisan app:reset-tour               # clears only that stamp; refuses on a live app unless --force
+```
+New accounts are not touched. Run it **once**: on a live app a second run needs `--force` and would show the tour
+again to everybody who already saw it.
+
 **14. Counts after, and the R8 checklist** (section 6)
 ```bash
 php artisan app:switch-preflight > <BACKUP_DIR>/<STAMP>/preflight-after.txt ; echo "exit $?"
 diff <BACKUP_DIR>/<STAMP>/preflight-before.txt <BACKUP_DIR>/<STAMP>/preflight-after.txt
 ```
-**15. Caches and processes**
+**15. Switch flag, caches and processes**
+
+Set the landing page (D5) in `.env` **before** the caches are built (a cached config ignores later `.env` edits):
+```bash
+echo 'APP_SWITCHED=true' >> .env      # or edit the existing APP_SWITCHED line
+```
 ```bash
 php artisan optimize:clear
 php artisan optimize                 # config, events, routes and views cached (route:cache works with the current routes)
@@ -214,9 +263,10 @@ php artisan optimize                 # config, events, routes and views cached (
 ```
 **16. Smoke checks while still in maintenance mode** (open the secret URL from step 2, then):
 
-- `/login` loads; log in with your account; you land on the board (`/app`, or `/board` if D5 is built).
+- `/login` loads; log in with your account; you land on the new board (`/board`; with `APP_SWITCHED=true` also after `/` and `/dashboard`).
 - `/board`, `/board/week`, `/board/week/plan`, `/board/review`, `/board/projects`, `/board/ideas`, `/board/settings` open without an error page.
 - `/app/schedule`, `/app/weekplan`, `/app/review` redirect to the three new screens.
+- The tour opens once on the first visit of your account (step 13b), and not again after you finish it.
 - Capture one thing from the capture line; undo it.
 - Start and finish a session on the board (pomodoro engine).
 - `/profile/export` (data export of your own account) downloads.
@@ -291,6 +341,9 @@ After that, prefer to fix forward.
 | Steps 10–16, still in maintenance mode | **Option A (cleanest): restore the backup.** Exact, loses nothing because nobody wrote. | SQLite: `cp <BACKUP_DIR>/<STAMP>/database.sqlite <DB_FILE>`. MySQL: `mysql -u <DB_USER> -p <DB_NAME> < <BACKUP_DIR>/<STAMP>/database.sql` (the dump drops and recreates its tables by default; **`UNVERIFIED`** for your dump options). |
 | | **Option B: roll the batch back.** Only if a restore is not possible. | `php artisan migrate:rollback --force` (undoes all 21 if they are one batch: check `migrate:status` first). Then restore what migration 1 moved: `UPDATE tasks SET list = 'projects' WHERE id IN (<ids from projects-list-task-ids.txt>);`. Craft ideas copied in step 12 stay as tasks in `later` (`down` of migration 12 does not delete them): delete them by id from `craft_idea_copies` **before** the rollback if they must go. |
 | After `up`, with new writes | **Restore the backup, and accept losing everything written since** (tell the users), or fix forward. Do not roll the migrations back: that drops the tables with the users' new data (areas, evenings, notes, project stages, sessions) and a mixed group's project. | as above |
+
+Landing page and tour: set `APP_SWITCHED=false` (or remove the line) and run `php artisan optimize` to send everybody
+back to `/app` without a deploy; the old board is still there (D6). Restoring the backup also restores the tour stamps.
 
 Code and assets back to the old release:
 ```bash

@@ -17,6 +17,34 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Application Version
+    |--------------------------------------------------------------------------
+    |
+    | Format r.f.h_b (release, feature, hotfix, optional build). Shown quietly
+    | at the bottom of the settings and logged in CHANGELOG.md. A fixed value
+    | on purpose, not an env key: it describes the code, not the server. How it
+    | is bumped: docs/VERSIONING.md.
+    |
+    */
+
+    'version' => '2.0.0_1',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Switched to the new app
+    |--------------------------------------------------------------------------
+    |
+    | Off until the switch night (docs/RELEASE_RUNBOOK.md, D5): then "/", "/dashboard"
+    | and the redirect after login lead everybody to the new board (/board) instead
+    | of the old one (/app). Off, the code can ship before the switch without moving
+    | users who are still on the old app. Set APP_SWITCHED=true in the .env to switch.
+    |
+    */
+
+    'switched' => (bool) env('APP_SWITCHED', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |
