@@ -227,6 +227,8 @@ class Task extends Model
             softDeadline: $this->planningSoftDeadline(),
             areaId: $this->area_id,
             important: (bool) $this->is_important,
+            projectId: $this->project_id,
+            groupId: $this->group_id,
         );
     }
 
