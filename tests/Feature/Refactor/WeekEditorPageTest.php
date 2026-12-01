@@ -82,7 +82,7 @@ class WeekEditorPageTest extends TestCase
             ->assertSee('data-week-view="plan"', false)
             ->assertSee('Wochenplan')->assertSee('Gitarrenstunde')
             ->assertSee('data-week-summary', false)
-            ->assertSee('10 h · 20 S.');
+            ->assertSee('10 h · 20 Sessions');
     }
 
     public function test_a_fresh_account_sees_a_finished_empty_state(): void
@@ -376,7 +376,7 @@ class WeekEditorPageTest extends TestCase
         $title = str_repeat('Prüfungsvorbereitung Ölmalerei Ärztehaus ', 10);
         (new WeekPlanEditor)->addOnce($this->user, '2026-11-19', '16:00', '17:00', null, trim(mb_substr($title, 0, 255)));
 
-        $this->get('/board/week')->assertOk()->assertSee('Prüfungsvorbereitung Ölmalerei', false)->assertSee('line-clamp-1', false);
+        $this->get('/board/week')->assertOk()->assertSee('Prüfungsvorbereitung Ölmalerei', false)->assertSee('truncate font-semibold', false);
     }
 
     public function test_the_shell_navigation_opens_the_new_editor(): void

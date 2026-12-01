@@ -25,7 +25,7 @@ return [
         'intro' => 'What repeats every week. Changes apply from now on.',
         'summary' => 'Your week',
         'summary_empty' => 'Nothing repeats yet.',
-        'summary_hint' => 'S. = sessions per week, before pauses and changes.',
+        'summary_hint' => 'Sessions per week, before pauses and changes.',
         'edit_categories' => 'Edit categories',
     ],
     'empty' => [

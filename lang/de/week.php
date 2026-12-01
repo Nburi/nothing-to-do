@@ -25,7 +25,7 @@ return [
         'intro' => 'Was sich jede Woche wiederholt. Änderungen gelten ab jetzt.',
         'summary' => 'Deine Woche',
         'summary_empty' => 'Noch nichts, das sich wiederholt.',
-        'summary_hint' => 'S. = Sessions pro Woche, vor Pausen und Änderungen.',
+        'summary_hint' => 'Sessions pro Woche, vor Pausen und Änderungen.',
         'edit_categories' => 'Kategorien bearbeiten',
     ],
     'empty' => [

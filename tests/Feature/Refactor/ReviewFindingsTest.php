@@ -400,4 +400,30 @@ class ReviewFindingsTest extends TestCase
         $this->assertStringContainsString("action.name === '\$refresh'", $js);
         $this->assertStringContainsString('component.$wire?.$refresh()', $js);
     }
+
+    // Round 4: a long task under a one hour block is shown with the minutes that fit, not its whole size.
+
+    public function test_the_block_plan_shows_only_the_minutes_that_fit_into_the_block(): void
+    {
+        $now = $this->at('2026-11-09 19:35');
+        $this->task('Grosse Arbeit', 'tasks', Size::Block);
+
+        $plan = app(Suggestions::class)->todoSession($this->user, $now)->block;
+
+        $this->assertNotNull($plan);
+        $this->assertLessThanOrEqual(2 * 25 * 2, $plan->minutes(), 'the block (19:30–21:30) has four slots, 100 minutes');
+        $this->assertSame(100, $plan->minutes());
+    }
+
+    // 4.5 #9: a one hour block is one line (time, title, sessions) and no longer overprints itself.
+
+    public function test_a_one_hour_block_is_one_line_in_the_zeitplan(): void
+    {
+        $this->at('2026-11-09 12:00');
+        $focus = EventCategory::factory()->for($this->user)->pomodoro()->create(['name' => 'Kurz']);
+        (new WeekPlanEditor)->addRepeating($this->user, [3], '10:00', '11:00', $focus->id);
+
+        $html = Livewire::actingAs($this->user)->test(\App\Livewire\Shell\Week::class)->html();
+        $this->assertMatchesRegularExpression('/10:00<\/span><b class="truncate font-semibold">Kurz<\/b>(?:<!--.*?-->)*<span[^>]*>2×<\/span>/', $html);
+    }
 }
