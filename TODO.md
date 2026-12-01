@@ -166,5 +166,10 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 - Answered 2026-11-08: "status" in step 1.1 is dropped (nobody knew what it meant; `list` + `is_completed` cover it). Instead, step 1.4 adds a soft-deadline slip counter (G2), and the crunch decision "drop" moves a task to Later instead of deleting it.
 - Answered 2026-11-06: no work suggestions outside pomodoro blocks; long break after every fourth session, counted per day.
 
+## Review findings pass (feature/review-findings, 2026-12-01)
+- [x] Open lists O1 to O20 (3.6) and 1 to 28 (4.5) worked off; every item is fixed, decided or listed in `docs/steps/3.6-review.md` and `docs/steps/4.5-review.md`. Round 4 of 4.5 ran (B141, B142).
+- [ ] Niels: TESTBERICHT C190 to C192 (calm after Fertig at battery Leer, areas page, the three round 4 points that are his call).
+- [ ] Still open: O17 (layout at about 1037 px), 4.5 #14 (first run of an empty account), „Alle zeigen“ for lists over 40 items, the dock label „Wicht…“, a „Woche geht auf“ line, a visible Play on every desktop row.
+
 ## Known issues carried over
 - ~~`lang/` ... validation messages are still English~~ Done in the shell since phase 2 (locale `de`, `lang/de/validation.php`); in 5.1 the locale is per user and `LangParityTest` keeps `de` and `en` in step.

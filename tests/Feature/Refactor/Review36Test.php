@@ -59,8 +59,9 @@ class Review36Test extends TestCase
             ->call('shrink', $task->id);
         $this->assertNotNull($board->get('notice'));
 
+        // The session's own notice is gone; Done says only what it did (and offers Rückgängig, O11).
         $board->call('done');
-        $this->assertNull($board->get('notice'));
+        $this->assertSame('Erledigt: Laborbericht.', $board->get('notice'));
     }
 
     /**
@@ -91,14 +92,14 @@ class Review36Test extends TestCase
         $this->assertFalse($task->fresh()->is_completed);
     }
 
-    public function test_done_inside_a_running_session_still_completes_the_task_without_a_notice(): void
+    public function test_done_inside_a_running_session_still_completes_the_task_and_only_says_so(): void
     {
         $task = $this->task('Laborbericht');
 
         $board = Livewire::actingAs($this->user)->test(Board::class)->call('start', $task->id)->call('done');
 
         $this->assertTrue($task->fresh()->is_completed);
-        $board->assertSet('notice', null);
+        $board->assertSet('notice', 'Erledigt: Laborbericht.');
     }
 
     /** Round finding: "Welcome, nothing here yet" is wrong on the evening the last task was finished. */

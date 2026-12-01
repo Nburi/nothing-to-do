@@ -168,14 +168,15 @@
                                     style="top: calc(var(--ph) * {{ round($block['top'] / 60, 4) }}); height: max(18px, calc(var(--ph) * {{ round($block['length'] / 60, 4) }} - 2px)); left: calc({{ $block['lane'] * $w }}% + 3px); width: calc({{ $w }}% - 6px);{{ $deep ? '' : ' background: color-mix(in srgb, var(--color-'.$tone.') '.($termin ? \App\Support\Theme::TERMIN_TINT_WEIGHT * 100 : ($block['pomodoro'] ? 20 : 13)).'%, var(--t-surface));' }} border: 1px {{ $block['changed'] ? 'dashed' : 'solid' }} {{ $deep ? 'var(--t-deep)' : 'var(--color-'.$tone.')' }}"
                                     title="{{ $block['start'] }}–{{ $block['end'] }} {{ $block['title'] }}"
                                     aria-label="{{ $block['start'] }}–{{ $block['end'] }} {{ $block['title'] }}{{ $termin ? ', '.__('week.form.kind_termin') : ($block['pomodoro'] ? ', '.trans_choice('week.grid.sessions', $block['sessions'], ['count' => $block['sessions']]) : '') }}{{ $block['changed'] ? ', '.__('week.grid.changed') : '' }}">
-                                    @if ($block['length'] < 60)
-                                        {{-- Short blocks: time and title on one line, so the title never disappears. --}}
-                                        <span class="flex min-w-0 items-baseline gap-1.5"><span class="shrink-0 font-mono text-[10px] opacity-80">{{ $block['start'] }}</span><b class="truncate font-semibold">{{ $block['title'] }}</b></span>
+                                    @if ($block['length'] <= 60)
+                                        {{-- Blocks up to an hour: time, title and the session count on one line. Three lines do not fit
+                                             into the height of an hour and overprinted each other (4.5 #9). --}}
+                                        <span class="flex min-w-0 items-baseline gap-1.5"><span class="shrink-0 font-mono text-[10px] opacity-80">{{ $block['start'] }}</span><b class="truncate font-semibold">{{ $block['title'] }}</b>@if ($block['pomodoro'])<span class="ml-auto shrink-0 font-mono text-[9.5px] opacity-80" aria-hidden="true">{{ $block['sessions'] }}×</span>@endif</span>
                                     @else
                                         <span class="truncate font-mono text-[10px] opacity-80">{{ $block['start'] }}–{{ $block['end'] }}@if ($block['changed']) · {{ __('week.grid.changed') }}@endif</span>
                                         <b class="{{ $block['length'] < 90 ? 'line-clamp-1' : 'line-clamp-2' }} font-semibold wrap-anywhere">{{ $block['title'] }}</b>
                                     @endif
-                                    @if ($block['pomodoro'] && $block['length'] >= 50)
+                                    @if ($block['pomodoro'] && $block['length'] >= 90)
                                         <span class="font-mono text-[9.5px] uppercase tracking-wider opacity-80">{{ trans_choice('week.grid.sessions', $block['sessions'], ['count' => $block['sessions']]) }}</span>
                                     @endif
                                 </button>
@@ -238,7 +239,7 @@
                         <li class="flex items-center gap-2 text-sm">
                             <span class="size-3 shrink-0 rounded-full" style="background: var(--color-{{ $row['color'] }})"></span>
                             <span class="min-w-0 flex-1 truncate font-semibold text-ink">{{ $row['name'] }}</span>
-                            <span class="font-mono text-xs text-ink-soft tabular-nums">{{ str_replace('.', ',', (string) round($row['minutes'] / 60, 1)) }} h{{ $row['pomodoro'] ? ' · '.$row['sessions'].' S.' : '' }}</span>
+                            <span class="font-mono text-xs text-ink-soft tabular-nums">{{ str_replace('.', ',', (string) round($row['minutes'] / 60, 1)) }} h{{ $row['pomodoro'] ? ' · '.trans_choice('week.grid.sessions', $row['sessions'], ['count' => $row['sessions']]) : '' }}</span>
                         </li>
                     @endforeach
                     @foreach ($summary['termine'] as $row)

@@ -60,7 +60,7 @@ final class FreeTimeIdeas
             return $base(IdeaStatus::Hidden);
         }
         if ($mine) {
-            return $base(IdeaStatus::Mine);
+            return $base(IdeaStatus::Mine, ['revealable' => $this->hasIdeaLeft($user, $slot, $evening)]);
         }
 
         $ideas = $this->ideas($user, $slot);
@@ -91,6 +91,17 @@ final class FreeTimeIdeas
         $left = $ideas->filter(fn (Task $t) => $t->id !== $idea->id && ! in_array($t->id, $shown, true))->count();
 
         return $base(IdeaStatus::Offer, ['task' => $idea, 'alternatives' => $left]);
+    }
+
+    /** Would the slot show an idea once it is no longer kept "mine": the slot's own idea, or one not shown today. */
+    private function hasIdeaLeft(User $user, FreeSlot $slot, ?Evening $evening): bool
+    {
+        $ideas = $this->ideas($user, $slot);
+        $shown = $evening?->shownIdeaIds() ?? [];
+        $sameSlot = $evening?->idea_slot_until?->getTimestamp() === $slot->until->getTimestamp();
+
+        return ($sameSlot && $evening->idea_task_id !== null && $ideas->contains('id', $evening->idea_task_id))
+            || $ideas->contains(fn (Task $t) => ! in_array($t->id, $shown, true));
     }
 
     /** "Andere": the next idea in this slot, never one offered earlier today (F9). */

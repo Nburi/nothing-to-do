@@ -215,6 +215,12 @@ class Crunch extends Component
         $this->changed();
     }
 
+    /** The notice goes by itself (4.5 #17): "Rückgängig gemacht." does not stay for the rest of the visit. */
+    public function dismissNotice(): void
+    {
+        $this->notice = null;
+    }
+
     public function undoAt(int $index): void
     {
         $entry = $this->undo[$index] ?? null;
