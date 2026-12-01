@@ -4,6 +4,7 @@ namespace App\Livewire\Shell;
 
 use App\Livewire\Concerns\ManagesPushSubscription;
 use App\Services\Planning\EveningNudge;
+use App\Support\PushKeys;
 use App\Support\UserClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
@@ -147,6 +148,7 @@ class NudgeTimes extends Component
             'hasAny' => $hasAny,
             'zone' => UserClock::timezone($user, $now),
             'devices' => $user->pushSubscriptions()->count(),
+            'keyProblem' => PushKeys::problem(),
         ]);
     }
 }

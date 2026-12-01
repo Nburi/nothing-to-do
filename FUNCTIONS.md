@@ -96,3 +96,17 @@ What the app can do is possible over REST and MCP too; `docs/steps/api-parity.md
   projects, areas, categories, week plan, sessions, evening row, reminders, push subscriptions, arrival trigger,
   capture token, API and MCP tokens, support requests, session and error log. It is a **draft** until Niels has had
   it reviewed (marker `ENTWURF` in the page source).
+
+## Push subscription and `app:push-doctor` (feature/push-subscribe)
+
+- **The card.** "Mitteilungen erlauben" (new settings, `/board/settings`) and "Aktivieren" (old settings) run the same
+  browser code, `window.pushCard` in `resources/js/app.js`. States: checking, on, off, enabling, denied, unsupported,
+  failed. Every cause ends in one German sentence with what to do (`lang/de/push.php`, English in `lang/en/push.php`):
+  no push keys on the server, wrong keys, plain http, iPhone without the Home Screen app, blocked permission, closed prompt,
+  service worker not ready (8 s), push service refused or hung (20 s), server did not save. A server without usable keys says so
+  at once and shows no button, because pressing it cannot help.
+- **No half subscription.** If the server does not save (the Livewire call must answer `true`), the browser subscription is taken
+  back. A browser subscription made with an older VAPID key is replaced on the next tap.
+- **`php artisan app:push-doctor`** (read-only): the three VAPID values, public key = 65 byte P-256 point, private key belongs to
+  it, subject, `APP_URL` over https, `public/sw.js`, subscription count; one `Fix:` line per problem, exit code 1 with problems.
+  `--generate` prints a fresh pair and the `.env` lines, writes nothing. The checks live in `App\Support\PushKeys`.
