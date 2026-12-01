@@ -55,7 +55,7 @@
     <h1 tabindex="-1" class="sr-only" data-page-title>{{ $inSession ? __('shell.session.running').($this->sessionTask ? ': '.$this->sessionTask->title : '') : __('shell.nav.board') }}</h1>
     <div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4" role="status" data-notice>
         @if ($notice)
-            <p wire:key="notice-{{ md5($notice) }}" x-data x-init="setTimeout(() => $wire.$set('notice', null), 10000)" class="pointer-events-auto flex max-w-md items-center gap-3 rounded-card bg-deep px-4 py-2.5 text-sm font-medium text-on-deep shadow-card">
+            <p wire:key="notice-{{ md5($notice) }}" x-data x-init="setTimeout(() => $wire.$set('notice', null), 8000)" class="pointer-events-auto flex max-w-md items-center gap-3 rounded-card bg-deep px-4 py-2.5 text-sm font-medium text-on-deep shadow-card">
                 {{ $notice }}
                 <button type="button" wire:click="$set('notice', null)" class="grid size-11 place-items-center rounded-full opacity-80 hover:opacity-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep -my-2 -mr-2.5" aria-label="{{ __('shell.close') }}">
                     @include('shell.icon', ['name' => 'close', 'class' => 'size-4'])

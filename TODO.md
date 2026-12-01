@@ -129,7 +129,7 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 - [x] 5.4 release prep (`feature/release-prep`): version `2.0.0_1` (D4), landing page behind `APP_SWITCHED` (D5), `php artisan app:reset-tour` (tour once at the switch), runbook proposals for D1-D8, Datenschutz draft (D3). Needs Niels: TESTBERICHT C160-C165.
 - [ ] 5.4 build, small PRs before the switch: merge `main` into `refactor/refactor` (conflicts today in `ERRORS.md` and `ScheduleEvent.php`, runbook D7); the first-run cards as a screen (text in `docs/announcement-draft.md`); redirect `/app/crafts` together with the craft idea copy.
 - [ ] 5.4 the night sets `APP_SWITCHED=true` (runbook step 15) and runs `app:reset-tour` (step 13b). Registration still goes through the old tutorial (`RegisteredUserController`): decide if new accounts should skip it once the app is switched.
-- [ ] Datenschutz: after Niels' review remove the `ENTWURF` marker and its test; when PR #52 (`app:purge-deleted`) is merged swap the retention paragraph (comment `[30-TAGE]` in the view).
+- [ ] Datenschutz: after Niels' review remove the `ENTWURF` marker and its test. The 30-day retention sentence is in (PR #52 merged); confirm the scheduler runs on production.
 - [ ] 5.4 after the switch: delete `Schedule`, `WeekPlan`, `WeekReviewPage`, their views and `Tests\Support\LegacyScreens` with the old-screen tests (list in `docs/steps/5.4-prep.md`).
 - [ ] 5.4 not tested: the migrations on MariaDB/MySQL and with a mixed group, a category link and a „Wichtig“ flood on real data; the runbook's `--ignore=tasks.project_id` in `app:rehearsal-compare`. Needs the production copy.
 

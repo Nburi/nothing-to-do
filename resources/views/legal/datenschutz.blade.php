@@ -15,10 +15,8 @@
     - Hosting-Standort: as written by the operator (Hetzner, EU/Deutschland); confirm.
     - Sitzungen: the text assumes SESSION_DRIVER=database (the default in .env.example), which stores
       IP address and browser string with the session. Confirm what production runs.
-    - Aufbewahrung gelöschter Aufgaben: today a task deleted in the new app is only marked as deleted
-      and stays in the database until the account is deleted. PR #52 (feature/api-parity) adds
-      "app:purge-deleted", which removes them for good after 30 days; when it is merged, replace the
-      paragraph marked [30-TAGE] below by the 30-day sentence in the comment next to it.
+    - Aufbewahrung gelöschter Aufgaben: "app:purge-deleted" (PR #52) removes tasks deleted in the app
+      for good after 30 days; the retention paragraph below says so. Confirm the scheduler runs in production.
     - Von einer fachkundigen Stelle prüfen lassen, insbesondere falls auch
       Personen aus der EU die App nutzen (DSGVO-Pflichten zusätzlich zum
       revDSG).
