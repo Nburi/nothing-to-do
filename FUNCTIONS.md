@@ -79,6 +79,10 @@ What the app can do is possible over REST and MCP too; `docs/steps/api-parity.md
 - **Areas over MCP:** `list_areas`, `create_area`, `update_area`, `delete_area`; `area_ids` on `create_category`, `update_category`.
 - **Settings:** `locale` and `nudge_times` (evening nudge per ISO weekday) on `GET/PATCH /api/me`, `get_settings`, `update_settings`.
 - `DELETE /api/tasks/{id}` and `delete_task` stay permanent (no 30 days, no undo); the docs page says so.
+- **API documentation page (`/docs/api`, 2026-12-02):** a short guide to the first request (token, curl, answer), a Shortcut example
+  (dictate → `POST /capture`, step by step with copy buttons) and the list of every REST endpoint with a filter, a copy button
+  for the URL, and per endpoint the fields and a curl example (also copyable). The content lives in `App\Support\ApiReference`;
+  `ApiReferenceTest` fails when a route is added without an entry. Linked from the settings of the new app. German only, like `/docs/mcp`.
 ## Release preparation: version, landing, tour, privacy (feature/release-prep)
 
 - **Version number** `r.f.h_b` in `config('app.version')` (now `2.0.0_1`). A quiet line at the bottom of

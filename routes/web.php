@@ -15,6 +15,7 @@ use App\Livewire\Planner;
 use App\Livewire\Progress;
 use App\Livewire\PublicHelp;
 use App\Livewire\Settings;
+use App\Livewire\Shell\ApiDocs as ShellApiDocs;
 use App\Livewire\Shell\Board as ShellBoard;
 use App\Livewire\Shell\GroupPage as ShellGroupPage;
 use App\Livewire\Shell\Ideas as ShellIdeas;
@@ -237,7 +238,7 @@ Route::post('/app/heartbeat', PresenceController::class)
     ->middleware('auth')
     ->name('presence.heartbeat');
 
-Route::view('/docs/api', 'docs.api', ['apiBase' => url('/api')])
+Route::get('/docs/api', ShellApiDocs::class)
     ->middleware('auth')
     ->name('docs.api');
 
