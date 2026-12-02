@@ -95,11 +95,8 @@ final class SwitchPreflight
     /** @return array<string, int> row count per table (volatile ones such as sessions and cache left out) */
     private function counts(): array
     {
-        $names = array_map(fn (array $t) => $t['name'], Schema::getTables());
-        sort($names);
-
         $counts = [];
-        foreach ($names as $table) {
+        foreach (DatabaseSnapshot::tableNames() as $table) {
             if (! in_array($table, DatabaseSnapshot::VOLATILE_TABLES, true)) {
                 $counts[$table] = DB::table($table)->count();
             }

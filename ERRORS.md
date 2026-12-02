@@ -180,3 +180,11 @@ the `@tailwindcss/vite` plugin and needs no PostCSS config.
 **Cause.** Passport signs the MCP OAuth tokens with `storage/oauth-private.key` and `storage/oauth-public.key`. Both are gitignored, so a new checkout has none.
 
 **Fix.** Run `php artisan passport:keys --no-interaction` once per checkout. CI does it in the "Prepare environment" step of `.github/workflows/tests.yml`.
+
+## Preflight fails with `Table '<copy>.areas' doesn't exist` on MariaDB (2026-12-01)
+
+**Symptom.** `app:switch-preflight` or `app:rehearsal-snapshot` on a production copy next to the dev database stops with `SQLSTATE[42S02] ... 1146 Table 'nothing_to_do_rehearsal.areas' doesn't exist`, although `SHOW TABLES` of the copy has no such table.
+
+**Cause.** `Schema::getTables()` without a schema lists the tables of every database the DB user may see (Laravel 12+). The dev database already had the refactor tables; the copy (old schema) did not.
+
+**Fix.** `DatabaseSnapshot::tableNames()` asks for `Schema::getCurrentSchemaListing()` only, and the preflight uses it too. Workaround on an old checkout: give the rehearsal user rights on the copy only.
