@@ -386,6 +386,9 @@ return [
         'intro' => 'Appearance, switching off in the evening and your Shortcut.',
         'back' => 'Back to the board',
         'old_app' => 'Open the old view',
+        'api_title' => 'API and automation',
+        'api_intro' => 'Control nothing-to-do from Shortcuts, scripts and other tools with the REST API.',
+        'api_open' => 'Open the API documentation',
         'version' => 'Version :version',
     ],
     // Step 4.4: the quiet Sunday review (/board/review).

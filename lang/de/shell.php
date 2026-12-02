@@ -387,6 +387,9 @@ return [
         'intro' => 'Aussehen, Abschalten am Abend und dein Kurzbefehl.',
         'back' => 'Zurück zum Board',
         'old_app' => 'Alte Ansicht öffnen',
+        'api_title' => 'API und Automatisierung',
+        'api_intro' => 'Mit der REST-API steuerst du nothing-to-do aus Kurzbefehlen, Skripten und anderen Tools.',
+        'api_open' => 'API-Dokumentation öffnen',
         'version' => 'Version :version',
     ],
     // Step 4.4: the quiet Sunday review (/board/review).
