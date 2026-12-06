@@ -2,6 +2,12 @@
 
 Notable changes per version. Format of the version number: `docs/VERSIONING.md`.
 
+## 2.0.0_3 (2026-12-02)
+
+- New: the API documentation (`/docs/api`) is rebuilt in the look of the new app: a short guide to the first request, a Shortcut
+  example for the inbox, and all 75 REST endpoints in one list with a filter and copy buttons (URL and curl per endpoint).
+  A test keeps the list in step with the routes. The settings link to it.
+
 ## 2.0.0_2 (2026-12-01)
 
 - Fixed: "Mitteilungen erlauben" failed silently. Both notification cards (new and old settings) now end in a plain German
