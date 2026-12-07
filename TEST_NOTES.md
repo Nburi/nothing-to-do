@@ -35,6 +35,10 @@ Status: `[ ]` offen · `[x]` umgesetzt
   - Offen: In welchem Listen-Konzept wurde getestet? Ist Bastelideen sichtbar? Mit "Ideen" ist vermutlich Bastelideen gemeint, nicht etwas Neues. Falls doch etwas anderes gemeint ist (z. B. eine Idee als Aufgabe-Typ), bitte klären.
   - Falls der Tester Simple/Kanban/Eisenhower nutzt und trotzdem To-Do/Task wählen will: Das widerspricht der Konzept-Idee (die Auswahl hätte dort keine sichtbare Wirkung im Board). Dann eher das Konzept wechseln als die Chips zurückbringen.
 
+- [ ] **7. Aufgabenkarte: Layout nicht sauber (Abstände zu gering, Elemente nicht mittig).** Screenshot: `docs/test-notes/07-task-card-layout.png` (Karte "Erklärvideo", Untertitel "Short", rechts drei runde Buttons: ..., Flagge, Play).
+  - Auf dem Screenshot sichtbar: (a) Der Drag-Griff (Punkte) sitzt unten links, nicht vertikal mittig, und klebt am farbigen linken Rand. (b) Die Checkbox ist oben ausgerichtet und nicht mittig zur Karte. (c) Der rechte Button liegt sehr nah am rechten Kartenrand, deutlich näher als die Lücke zwischen den Buttons. (d) Die Buttons sind gross im Verhältnis zur Kartenhöhe und drücken den Inhalt zusammen.
+  - Offen: Auf welcher Seite und Breite entstand der Screenshot (Board Desktop, Mobil, Projektseite)? Welche Karte genau? Es gibt `task-card`, `task-card-mobile` und `project-task-card`. Beim Umsetzen alle drei in denselben Breiten prüfen, nicht nur diese Karte, damit nicht eine Variante gefixt wird und die anderen schief bleiben. Das gilt auch für Punkt 2 (Platz auf Mobil): beides hängt an Karten- und Seitenabständen.
+
 ## Umgesetzt
 
 _(noch leer)_
