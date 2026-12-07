@@ -28,6 +28,11 @@ Status: `[ ]` offen · `[x]` umgesetzt
   - Offen: Desktop oder Mobil? Welches Listen-Konzept? Reagiert die Checkbox gar nicht, oder wird die Aufgabe erst nach einem Reload erledigt? Gilt es für alle Aufgaben?
   - Hypothese: gleiche Ursache wie Punkt 3 (Bearbeiten geht nicht). Beide betreffen Karten im Board, beide sind Livewire-Aktionen auf der Karte. Beim Umsetzen beide zusammen reproduzieren (Browser-Konsole und `/livewire/update`-Request prüfen), bevor einzeln gefixt wird. Falls das Board nach einer Änderung nicht mehr auf Klicks reagiert, ist eher ein JS-Fehler als zwei getrennte Bugs zu erwarten.
 
+- [ ] **6. Quick Capture: Ziele "Idee", "Task", "To-Do" usw. direkt wählbar (Wunsch / evtl. Missverständnis).** Der Tester will per Quick Capture direkt in Ideen, Tasks, To-Dos etc. erfassen.
+  - Befund im Code: Die Ziele gibt es schon (`QuickCapture::TARGETS` = Inbox, To-Dos, Tasks, Erinnerung, Gruppe, Projekt, Bastelidee, Agenda). Sie fehlen nur in zwei Fällen: (a) Das Listen-Konzept ist Simple/Kanban (nur noch "Aufgabe") oder Eisenhower (nur noch Inbox/"Aufgabe"). Das ist Absicht, weil diese Konzepte `list` nicht unterscheiden. (b) Das Modul Bastelideen ist in Settings → Module ausgeblendet.
+  - Offen: In welchem Listen-Konzept wurde getestet? Ist Bastelideen sichtbar? Mit "Ideen" ist vermutlich Bastelideen gemeint, nicht etwas Neues. Falls doch etwas anderes gemeint ist (z. B. eine Idee als Aufgabe-Typ), bitte klären.
+  - Falls der Tester Simple/Kanban/Eisenhower nutzt und trotzdem To-Do/Task wählen will: Das widerspricht der Konzept-Idee (die Auswahl hätte dort keine sichtbare Wirkung im Board). Dann eher das Konzept wechseln als die Chips zurückbringen.
+
 ## Umgesetzt
 
 _(noch leer)_
