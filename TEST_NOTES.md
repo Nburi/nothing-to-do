@@ -26,6 +26,8 @@ Status: `[ ]` offen · `[x]` umgesetzt
 
 - [ ] **5. Aufgaben lassen sich im Board nicht direkt abhaken (Bug, vermutlich hohe Priorität).**
   - Offen: Desktop oder Mobil? Welches Listen-Konzept? Reagiert die Checkbox gar nicht, oder wird die Aufgabe erst nach einem Reload erledigt? Gilt es für alle Aufgaben?
+  - Präzisierung vom Tester (Punkt 7): Abhaken soll auch "ohne aktive Session" normal im Board gehen. Das deutet darauf hin, dass es nur in bestimmten Situationen klappt. Unklar, was "Session" meint: eine laufende Fokus-/Pomodoro-Session oder die Login-Session (Zeitplan-Block, Fokus-Karte, abgelaufene Anmeldung)?
+  - Befund im Code: Die Checkbox auf der Karte (`task-card.blade.php`, `wire:click.stop="toggleComplete(...)"`) hängt an keiner Fokus-Session. Eine Fokus-Abhängigkeit ist dort nicht zu sehen. Bei abgelaufener Login-Session oder Seiten-Token (419) würde Livewire-Abhaken dagegen ohne sichtbaren Fehler scheitern. Beim Reproduzieren beides prüfen: mit und ohne laufende Fokus-Session, und auf einer Seite, die länger offen war.
   - Hypothese: gleiche Ursache wie Punkt 3 (Bearbeiten geht nicht). Beide betreffen Karten im Board, beide sind Livewire-Aktionen auf der Karte. Beim Umsetzen beide zusammen reproduzieren (Browser-Konsole und `/livewire/update`-Request prüfen), bevor einzeln gefixt wird. Falls das Board nach einer Änderung nicht mehr auf Klicks reagiert, ist eher ein JS-Fehler als zwei getrennte Bugs zu erwarten.
 
 - [ ] **6. Quick Capture: Ziele "Idee", "Task", "To-Do" usw. direkt wählbar (Wunsch / evtl. Missverständnis).** Der Tester will per Quick Capture direkt in Ideen, Tasks, To-Dos etc. erfassen.
