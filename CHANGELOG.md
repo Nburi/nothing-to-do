@@ -2,6 +2,19 @@
 
 Notable changes per version. Format of the version number: `docs/VERSIONING.md`.
 
+## 2.0.0_4 (2026-12-10)
+
+Fixes from the multi-day test (`TEST_NOTES.md`).
+
+- Fixed: confirmations and notices stayed on screen. All of them now share one clock: 6 s, or 10 s with "Rückgängig"
+  or after an error; it pauses on hover, focus and in a background tab.
+- Fixed: a task could not be ticked off on the board without a session. The circle on a row is now a button; the toast
+  offers "Rückgängig".
+- Changed: phone pages give the content more room (title in the top bar, no explanation sentence, collapsible
+  "Wichtig" band on the board). The task row is cleaned up: grip, circle and Start centred, even gaps to the edge.
+- New: swipe on phone rows. Inbox: right = To-do, left = Task. To-dos and Tasks: left = Bearbeiten, right = Starten.
+- New: optional targets when capturing: To-do, Task, Später, Erinnerung (with day chips). No target = Inbox as before.
+
 ## 2.0.0_3 (2026-12-02)
 
 - New: the API documentation (`/docs/api`) is rebuilt in the look of the new app: a short guide to the first request, a Shortcut
