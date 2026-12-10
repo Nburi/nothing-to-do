@@ -40,7 +40,7 @@
                     <h2 class="font-display text-[21px] leading-snug wrap-break-word text-ink" style="font-weight: var(--t-dw)" wire:key="sort-title-{{ $task->id }}">{{ $task->title }}</h2>
 
                     @if ($notice)
-                        <p class="rounded-card bg-accent-soft px-3 py-2 text-sm text-ink" role="status">{{ $notice }}</p>
+                        <p wire:key="sort-notice-{{ md5($notice) }}" x-data="autoDismiss({ clear: 'notice' })" x-show="show" x-transition.opacity class="rounded-card bg-accent-soft px-3 py-2 text-sm text-ink" role="status">{{ $notice }}</p>
                     @endif
 
                     <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="{{ __('sort.title') }}">
@@ -111,7 +111,7 @@
 
                 @if ($task)
                     @if ($notice)
-                        <p class="mx-4 mt-3 rounded-card bg-accent-soft px-3 py-2 text-sm text-ink" role="status">{{ $notice }}</p>
+                        <p wire:key="sort-notice-m-{{ md5($notice) }}" x-data="autoDismiss({ clear: 'notice' })" x-show="show" x-transition.opacity class="mx-4 mt-3 rounded-card bg-accent-soft px-3 py-2 text-sm text-ink" role="status">{{ $notice }}</p>
                     @endif
 
                     <div class="relative mx-5 mt-4 min-h-0 flex-1">
@@ -184,7 +184,7 @@
     @endif
 
     @if ($toast)
-        <div wire:key="sort-toast-{{ $placed }}" x-data="{ show: true }" x-init="setTimeout(() => show = false, 6000)" x-show="show" x-transition.opacity
+        <div wire:key="sort-toast-{{ $placed }}" x-data="autoDismiss({ undo: true })" x-show="show" x-transition.opacity
             class="fixed inset-x-0 top-[max(56px,calc(env(safe-area-inset-top)+44px))] z-[60] flex justify-center px-4 wb:top-auto wb:bottom-6" role="status">
             <p class="flex items-center gap-3 rounded-card bg-deep py-2 pr-2 pl-4 text-sm font-semibold text-on-deep shadow-card">
                 @include('shell.icon', ['name' => 'check', 'class' => 'size-4'])

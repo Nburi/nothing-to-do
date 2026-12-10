@@ -17,13 +17,7 @@
         wire:key="deadline-offer-{{ $offer['task'] }}-{{ $done ? 'set' : 'ask' }}"
         data-deadline-offer="{{ $done ? 'set' : 'ask' }}"
         role="group" aria-label="{{ $asking ? __('shell.important.when.label', ['title' => $offer['title']]) : __('shell.important.when.set', ['day' => $offer['label']]) }}"
-        x-data="{
-            timer: null,
-            arm() { clearTimeout(this.timer); this.timer = setTimeout(() => $wire.dismissDeadline(), {{ $done ? 9000 : 14000 }}); },
-            hold() { clearTimeout(this.timer); },
-        }"
-        x-init="arm()"
-        @mouseenter="hold()" @mouseleave="arm()" @focusin="hold()" @focusout="arm()"
+        x-data="autoDismiss({ ms: {{ $done ? 9000 : 14000 }}, call: 'dismissDeadline' })" x-show="show"
         @keydown.escape="$wire.dismissDeadline()"
         class="fixed inset-x-0 bottom-0 z-50 flex flex-col gap-2 rounded-t-panel bg-surface p-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-card wb:inset-x-auto wb:bottom-6 wb:left-1/2 wb:w-max wb:max-w-[min(34rem,calc(100vw-2rem))] wb:-translate-x-1/2 wb:rounded-card wb:pb-3"
         style="border: var(--t-bw) solid var(--t-line)">

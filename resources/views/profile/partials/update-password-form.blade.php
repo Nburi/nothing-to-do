@@ -30,7 +30,7 @@
             <x-primary-button>Speichern</x-primary-button>
 
             @if (session('status') === 'password-updated')
-                <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2000)" class="text-sm text-ink-faint">Gespeichert.</p>
+                <p x-data="autoDismiss()" x-show="show" x-transition class="text-sm text-ink-faint">Gespeichert.</p>
             @endif
         </div>
     </form>

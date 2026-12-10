@@ -16,6 +16,8 @@
  * pointers, previews the result with the plain rules of step-order.js and puts the step where it will be
  * while the request runs. If the request fails the step goes back and a short plain note says so.
  */
+
+import { dismissTimer, TOAST_MS } from './toast-timer';
 import { describe, fmt, hasStages, laneOf, moved, settle } from './step-order';
 
 const HOLD_MS = 350; // press and hold that lifts a step on a touch screen
@@ -54,7 +56,7 @@ document.addEventListener('alpine:init', () => {
         let wire = null;
         let S = null; // a drag with a pointer
         let K = null; // a lift with the keyboard
-        let noteTimer = 0;
+        let noteTimer = null;
         const ui = { live: null, effect: null, dock: null, note: null };
         const offs = [];
 
@@ -163,7 +165,7 @@ document.addEventListener('alpine:init', () => {
 
         /** A calm, plain note when a move could not be saved (never a stack trace, never a native dialog). */
         function note(text) {
-            clearTimeout(noteTimer);
+            noteTimer?.stop();
             ui.note?.remove();
             const bar = make('div', 'pointer-events-none fixed inset-x-0 top-3 z-[67] flex justify-center px-4', { role: 'status' });
             const body = make('p', 'pointer-events-auto flex max-w-md items-center gap-3 rounded-card bg-deep px-4 py-2.5 text-sm font-medium text-on-deep shadow-card');
@@ -171,12 +173,12 @@ document.addEventListener('alpine:init', () => {
             message.textContent = text;
             const close = make('button', 'shrink-0 rounded-full px-1 text-xs font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep', { type: 'button' });
             close.textContent = T.close;
-            close.addEventListener('click', () => { bar.remove(); ui.note = null; });
+            close.addEventListener('click', () => { noteTimer?.stop(); bar.remove(); ui.note = null; });
             body.append(message, close);
             bar.appendChild(body);
             document.body.appendChild(bar);
             ui.note = bar;
-            noteTimer = setTimeout(() => { bar.remove(); ui.note = null; }, 8000);
+            noteTimer = dismissTimer(bar, TOAST_MS.error, () => { bar.remove(); ui.note = null; });
             say(text);
         }
 
@@ -599,7 +601,7 @@ document.addEventListener('alpine:init', () => {
                 root?.removeEventListener('keydown', onKey);
                 root?.removeEventListener('focusout', onFocusOut);
                 window.removeEventListener('touchmove', onTouchMove);
-                clearTimeout(noteTimer);
+                noteTimer?.stop();
                 Object.values(ui).forEach((node) => node?.remove());
             },
         };

@@ -8,7 +8,7 @@
     @if ($appliedLabel !== null)
         {{-- The confirmation + undo. The move already happened; this is the
              way back, not a question. --}}
-        <div class="mx-auto max-w-[1400px] px-4 pt-4 sm:px-6" x-data x-init="setTimeout(() => $wire.acknowledge(), 9000)">
+        <div wire:key="overdue-applied" class="mx-auto max-w-[1400px] px-4 pt-4 sm:px-6" x-data="autoDismiss({ undo: true, call: 'acknowledge' })" x-show="show" x-transition.opacity>
             <div class="flex items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3 shadow-map" role="status">
                 <p class="min-w-0 text-sm text-ink-soft">{{ $appliedLabel }}</p>
                 <div class="flex flex-none items-center gap-1">

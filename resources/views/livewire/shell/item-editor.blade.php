@@ -83,7 +83,7 @@
     @endif
 
     @if ($toast)
-        <div wire:key="item-toast-{{ $toastSeq }}" x-data="{ show: true }" x-init="setTimeout(() => show = false, 10000)" x-show="show" x-transition.opacity data-item-toast
+        <div wire:key="item-toast-{{ $toastSeq }}" x-data="autoDismiss({ undo: @js((bool) $undo), call: 'dismiss' })" x-show="show" x-transition.opacity data-item-toast
             class="fixed inset-x-0 top-[max(56px,calc(env(safe-area-inset-top)+44px))] z-[60] flex justify-center px-4 wb:top-auto wb:bottom-6" role="status">
             <p class="flex max-w-md items-center gap-3 rounded-card bg-deep py-2 pr-2 pl-4 text-sm font-semibold text-on-deep shadow-card">
                 <span class="min-w-0 wrap-break-word">{{ $toast }}</span>

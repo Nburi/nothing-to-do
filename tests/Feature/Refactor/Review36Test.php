@@ -168,7 +168,8 @@ class Review36Test extends TestCase
     {
         $board = Livewire::actingAs($this->user)->test(Board::class)->set('notice', 'Kleiner geht nicht.');
 
-        $board->assertSeeHtml("setTimeout(() => \$wire.\$set('notice', null), 8000)");
+        // The shared clock (toast-timer.js, TEST_NOTES item 1) clears it; it waits while the notice is hovered or focused.
+        $board->assertSeeHtml("autoDismiss({ clear: 'notice' })");
     }
 
     /** Round finding: a failed action says so in plain words (the 500 used to show Livewire's raw frame, a dropped connection nothing). */

@@ -1,4 +1,5 @@
 import Sortable from 'sortablejs';
+import { dismissTimer, TOAST_MS } from './toast-timer';
 import './week-editor';
 import './step-drag';
 import './board-order';
@@ -2529,16 +2530,19 @@ document.addEventListener('alpine:init', () => {
         saved(message, id) {
             this.toast = message;
             this.lastId = id;
-            clearTimeout(this.timer);
-            this.timer = setTimeout(() => { this.toast = null; this.lastId = null; }, 6000);
+            this.hideAfter(TOAST_MS.undo);
             window.Livewire?.dispatch('capture-saved');
         },
         /** A Livewire action did not go through (step 3.6): one calm line, no raw error. */
         failed() {
             this.toast = config().messages?.failed || null;
             this.lastId = null;
-            clearTimeout(this.timer);
-            this.timer = setTimeout(() => { this.toast = null; }, 7000);
+            this.hideAfter(TOAST_MS.error);
+        },
+        /** The shared toast clock (toast-timer.js): stops while the toast is hovered, focused or the tab is hidden. */
+        hideAfter(ms) {
+            this.timer?.stop();
+            this.timer = dismissTimer(document.querySelector('[data-capture-toast]'), ms, () => { this.toast = null; this.lastId = null; });
         },
         async undo() {
             const id = this.lastId;
@@ -2555,8 +2559,7 @@ document.addEventListener('alpine:init', () => {
             } catch (e) {
                 this.toast = cfg.messages?.offline;
             }
-            clearTimeout(this.timer);
-            this.timer = setTimeout(() => { this.toast = null; }, 4000);
+            this.hideAfter(TOAST_MS.plain);
             window.Livewire?.dispatch('capture-saved');
         },
     });
