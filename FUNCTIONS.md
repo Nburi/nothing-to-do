@@ -39,8 +39,11 @@ the board order and grows with every step. The step notes in `docs/steps/` stay 
   Menu: **Bearbeiten**, **Verschieben nach** (every other list), **Löschen**.
 - **Bearbeiten** opens one sheet (card on the desktop, bottom sheet on the phone) with title, list, size, hard and soft
   date, area, first step and notes. Enter in the title saves, Esc closes. Later has no hard date.
-- **Every change leaves a toast with „Rückgängig"** (10 s): a save, a move and a delete. Undo puts the item back exactly,
+- **Every change leaves a toast with „Rückgängig"** (10 s): a save, a move, a delete and a check-off. Undo puts the item back exactly,
   also its place in the list. There is no confirm dialog.
+- **The circle** at the start of every row ticks the item off without a session (action `done`, event `item-done`): it
+  lands in „erledigt heute", with a toast and „Rückgängig". The task of a running session is finished from its session
+  card and refused here.
 - **Delete is a soft delete** (`tasks.deleted_at`): day plans and parts stay, so undo loses nothing. The task of a running
   session cannot be deleted. The REST API and MCP `delete_task` still delete for real.
 - **A deleted task is kept for 30 days, then removed for good.** The daily command `app:purge-deleted` (03:30) force-deletes

@@ -269,6 +269,7 @@ return [
         'edit' => 'Bearbeiten',
         'move' => 'In andere Liste',
         'delete' => 'Löschen',
+        'done' => 'Erledigt',
     ],
     // Step 4.2: the early warning and the crunch screen.
     'crunch' => [

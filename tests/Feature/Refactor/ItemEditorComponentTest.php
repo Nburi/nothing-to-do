@@ -271,6 +271,72 @@ class ItemEditorComponentTest extends TestCase
         }
     }
 
+    // ---- done from the board (TEST_NOTES 5: tick off without a running session) ----------------
+
+    public function test_done_from_a_row_completes_the_item_and_undo_reopens_it(): void
+    {
+        $task = $this->task('Abhaken', 'todos');
+
+        $component = Livewire::test(ItemEditor::class)
+            ->dispatch('item-done', id: $task->id)
+            ->assertSee('«Abhaken» erledigt.')
+            ->assertSee('Rückgängig')
+            ->assertDispatched('items-changed');
+
+        $task->refresh();
+        $this->assertTrue($task->is_completed);
+        $this->assertNotNull($task->completed_at);
+
+        $component->call('undoLast')->assertSee('«Abhaken» ist wieder offen.');
+
+        $task->refresh();
+        $this->assertFalse($task->is_completed);
+        $this->assertNull($task->completed_at);
+    }
+
+    public function test_done_lands_on_the_board_as_done_today(): void
+    {
+        $task = $this->task('Fertig heute', 'tasks');
+
+        Livewire::test(ItemEditor::class)->dispatch('item-done', id: $task->id);
+
+        $this->assertTrue(Livewire::test(Board::class)->instance()->doneToday->contains('id', $task->id));
+    }
+
+    public function test_done_refuses_the_task_of_a_running_session(): void
+    {
+        $task = $this->task('Läuft', 'tasks');
+        app(FocusSession::class)->start($this->user, $task->id);
+
+        Livewire::test(ItemEditor::class)
+            ->dispatch('item-done', id: $task->id)
+            ->assertSee('Das läuft gerade in deiner Session. Beende die Session zuerst.')
+            ->assertNotDispatched('items-changed');
+
+        $this->assertFalse($task->fresh()->is_completed);
+    }
+
+    public function test_done_on_a_foreign_or_gone_item_is_told_calmly(): void
+    {
+        $foreign = Task::forceCreate(['user_id' => User::factory()->create()->id, 'title' => 'Fremd', 'list' => 'todos']);
+
+        Livewire::test(ItemEditor::class)
+            ->dispatch('item-done', id: $foreign->id)
+            ->assertSee('Den Eintrag gibt es nicht mehr.');
+
+        $this->assertFalse($foreign->fresh()->is_completed);
+    }
+
+    public function test_every_board_row_has_a_done_button(): void
+    {
+        $task = $this->task('Mit Kreis', 'inbox');
+
+        $this->get('/board')->assertOk()
+            ->assertSee('data-action="done"', false)
+            ->assertSee("\$dispatch('item-done', { id: {$task->id} })", false)
+            ->assertSee('Erledigt: Mit Kreis');
+    }
+
     // ---- the pages around it ------------------------------------------------------------------
 
     public function test_every_board_row_has_the_menu_and_the_board_mounts_the_editor(): void

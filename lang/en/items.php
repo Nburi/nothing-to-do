@@ -9,6 +9,7 @@ return [
         'move' => 'Move to',
         'move_to' => 'To :list',
         'delete' => 'Delete',
+        'done' => 'Done: :title',
     ],
     'sheet' => [
         'title' => 'Edit',
@@ -33,6 +34,8 @@ return [
         'undo' => 'Undo',
         'edit_undone' => 'Change undone.',
         'delete_undone' => '“:title” is back.',
+        'done' => '“:title” done.',
+        'done_undone' => '“:title” is open again.',
         'dismiss' => 'Close',
     ],
     'errors' => [

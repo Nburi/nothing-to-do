@@ -38,6 +38,7 @@ final class ActionRegistry
         'edit' => ['4.9', true],
         'move' => ['4.9', true],
         'delete' => ['4.9', true],
+        'done' => ['4.9', true],
     ];
 
     /** @return list<Action> */

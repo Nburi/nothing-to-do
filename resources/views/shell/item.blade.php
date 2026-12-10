@@ -26,7 +26,16 @@
             :aria-label="__('shell.order.grip_named', ['title' => $task->title])" :title="__('shell.order.grip')"
             class="absolute left-0 top-1/2 z-10 grid h-9 w-4 -translate-y-1/2 place-items-center rounded-full text-ink-faint opacity-0 transition hover:text-ink focus:outline-hidden focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-accent wb:cursor-grab wb:group-hover:opacity-100">@include('shell.icon', ['name' => 'grip', 'class' => 'size-3.5'])</x-shell.action>
     @endif
-    <span class="mt-0.5 size-3.5 shrink-0 rounded-full border-2 border-ink-faint" aria-hidden="true"></span>
+    {{-- The circle ticks the item off without a session (TEST_NOTES 5); the toast offers "Rückgängig".
+         The button is larger than the circle it draws (negative margin), so the row keeps its layout. --}}
+    <x-shell.action key="done" :layout="$layout" :mode="$mode"
+        wire:click="$dispatch('item-done', { id: {{ $task->id }} })"
+        :title="__('items.menu.done', ['title' => $task->title])" :aria-label="__('items.menu.done', ['title' => $task->title])"
+        class="group/done -m-[7px] mt-[-5px] grid size-7 shrink-0 cursor-pointer place-items-center rounded-full focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">
+        <span class="grid size-3.5 place-items-center rounded-full border-2 border-ink-faint text-transparent transition group-hover/done:border-accent group-hover/done:text-accent" aria-hidden="true">
+            <svg class="size-2" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.4 4.8 8.7 9.5 3.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </span>
+    </x-shell.action>
     <div class="min-w-0 flex-1">
         <p data-fold-title @class(['leading-snug wrap-break-word text-ink', 'font-medium' => ! $marked, 'font-semibold' => $marked])>{{ $task->title }}</p>
         @if ($task->area || $meta)
