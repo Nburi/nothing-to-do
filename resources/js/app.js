@@ -3,6 +3,7 @@ import './week-editor';
 import './step-drag';
 import './board-order';
 import './popover';
+import './api-docs';
 
 // Alpine is intentionally NOT imported or started here — Livewire 4 ships and
 // boots its own Alpine. A second copy double-initialises every component.
@@ -66,37 +67,112 @@ function urlBase64ToUint8Array(base64String) {
     return outputArray;
 }
 
+/** True when two ArrayBuffers/Uint8Arrays hold the same bytes. */
+function sameBytes(a, b) {
+    const x = new Uint8Array(a);
+    const y = new Uint8Array(b);
+    return x.length === y.length && x.every((byte, i) => byte === y[i]);
+}
+
 /**
- * Requests notification permission, then subscribes this browser to real Web
- * Push and returns {endpoint, p256dh, auth} for the caller to persist
- * server-side — the server decides when to send, so this keeps working even
- * with every tab (and the whole browser) closed. Returns null if permission
- * was denied or the browser doesn't support it.
+ * The active service worker registration, or an Error('timeout') after `ms`.
+ * navigator.serviceWorker.ready never settles when the worker failed to install (a file the
+ * worker precaches is unreachable, the page is not a secure context, ...), so without this
+ * every push call would hang silently.
  */
-window.subscribeToPush = async function (vapidPublicKey) {
-    if (!('serviceWorker' in navigator) || typeof Notification === 'undefined') return null;
+function serviceWorkerReady(ms = 8000) {
+    return Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
+    ]);
+}
 
+/**
+ * Why this page cannot do Web Push at all, before anyone asks the user for anything:
+ * 'insecure' (plain http), 'ios_home' (iPhone/iPad Safari tab, push needs the Home Screen app),
+ * 'unsupported' (no service worker / push API), or null when the browser is able.
+ */
+window.pushUnsupportedReason = function () {
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const standalone = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
+
+    if (window.isSecureContext === false) return 'insecure';
+    if (ios && !standalone) return 'ios_home';
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || typeof Notification === 'undefined') return 'unsupported';
+    return null;
+};
+
+/**
+ * Requests notification permission, then subscribes this browser to real Web Push. Never throws:
+ * returns {ok: true, subscription: {endpoint, p256dh, auth}} or {ok: false, reason}, where reason is
+ * one of unsupported, insecure, ios_home, denied, dismissed, no_service_worker, bad_key, push_service,
+ * unknown. The caller persists the subscription server-side — the server decides when to send, so
+ * this keeps working even with every tab (and the whole browser) closed.
+ */
+window.pushEnable = async function (vapidPublicKey) {
+    const unsupported = window.pushUnsupportedReason();
+    if (unsupported) return { ok: false, reason: unsupported };
+
+    // First await in the click handler on purpose: Safari only shows the prompt inside the user gesture.
     const permission = await Notification.requestPermission();
-    if (permission !== 'granted') return null;
+    if (permission === 'denied') return { ok: false, reason: 'denied' };
+    if (permission !== 'granted') return { ok: false, reason: 'dismissed' };
 
-    const registration = await navigator.serviceWorker.ready;
-    let subscription = await registration.pushManager.getSubscription();
-    if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
-        });
+    let applicationServerKey;
+    try {
+        applicationServerKey = urlBase64ToUint8Array(vapidPublicKey || '');
+        if (applicationServerKey.length !== 65) throw new Error('bad key length');
+    } catch (error) {
+        return { ok: false, reason: 'bad_key' };
     }
 
-    const json = subscription.toJSON();
-    return { endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth };
+    let registration;
+    try {
+        // The worker registers on page load; register again if that never happened (it is idempotent).
+        if (!(await navigator.serviceWorker.getRegistration())) await navigator.serviceWorker.register('/sw.js');
+        registration = await serviceWorkerReady();
+    } catch (error) {
+        console.error('Service worker not ready for push:', error);
+        return { ok: false, reason: 'no_service_worker' };
+    }
+
+    try {
+        let subscription = await registration.pushManager.getSubscription();
+
+        // A subscription made with another VAPID key (the key was changed on the server) can never
+        // receive our pushes and subscribe() refuses to replace it, so drop it first.
+        if (subscription?.options?.applicationServerKey && !sameBytes(subscription.options.applicationServerKey, applicationServerKey)) {
+            await subscription.unsubscribe();
+            subscription = null;
+        }
+
+        if (!subscription) {
+            // subscribe() talks to the browser vendor's push service and can hang without ever settling
+            // (seen in Chromium); give up after 20 s so the card ends in a sentence, not in "One moment".
+            subscription = await Promise.race([
+                registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey }),
+                new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('push service timeout'), { name: 'AbortError' })), 20000)),
+            ]);
+        }
+
+        const json = subscription.toJSON();
+        return { ok: true, subscription: { endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth } };
+    } catch (error) {
+        console.error('Push subscribe failed:', error);
+        if (error?.name === 'NotAllowedError') return { ok: false, reason: 'denied' };
+        if (error?.name === 'InvalidAccessError') return { ok: false, reason: 'bad_key' };
+        if (error?.name === 'AbortError' || error?.name === 'NotSupportedError') return { ok: false, reason: 'push_service' };
+        return { ok: false, reason: 'unknown' };
+    }
 };
 
 /** Unsubscribes this browser from Web Push. Returns the removed endpoint, or null if it wasn't subscribed. */
 window.unsubscribeFromPush = async function () {
     if (!('serviceWorker' in navigator)) return null;
 
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await serviceWorkerReady().catch(() => null);
+    if (!registration) return null;
+
     const subscription = await registration.pushManager.getSubscription();
     if (!subscription) return null;
 
@@ -105,15 +181,101 @@ window.unsubscribeFromPush = async function () {
     return endpoint;
 };
 
-/** This browser's current push subscription endpoint, or null if not subscribed. */
+/** This browser's current push subscription endpoint, or null if not subscribed (or the worker is not ready). */
 window.currentPushSubscription = async function () {
     if (!('serviceWorker' in navigator)) return null;
 
-    const registration = await navigator.serviceWorker.ready.catch(() => null);
+    const registration = await serviceWorkerReady().catch(() => null);
     if (!registration) return null;
 
     const subscription = await registration.pushManager.getSubscription();
     return subscription ? subscription.endpoint : null;
+};
+
+/**
+ * The state machine behind both notification cards (new settings, old settings), so they can never
+ * disagree. `x-data="pushCard({...})"`. States: checking, on, off, enabling, denied, unsupported,
+ * failed. `message` is the plain German sentence for the current problem, picked from `reasons`
+ * (lang/de/push.php and lang/en/push.php), and `canRetry` says whether pressing the button again can help.
+ *
+ * @param {{vapidPublicKey: ?string, keyProblem: ?string, devices: number, reasons: Object<string,string>, save: function(string,string,string): Promise<*>, remove: function(string): Promise<*>}} config
+ */
+window.pushCard = function (config) {
+    return {
+        vapidPublicKey: config.vapidPublicKey,
+        devices: config.devices || 0,
+        state: 'checking',
+        reason: null,
+        get message() {
+            return config.reasons[this.reason] || config.reasons.unknown;
+        },
+        get canRetry() {
+            return !['no_key', 'bad_key_server', 'denied'].includes(this.reason) && this.state !== 'unsupported';
+        },
+        get others() {
+            return Math.max(0, this.devices - (this.state === 'on' ? 1 : 0));
+        },
+        fail(state, reason) {
+            this.state = state;
+            this.reason = reason;
+        },
+        async check() {
+            // A server without a usable key pair cannot work for anyone; say so before asking for anything.
+            if (config.keyProblem === 'missing') return this.fail('failed', 'no_key');
+            if (config.keyProblem) return this.fail('failed', 'bad_key_server');
+
+            const unsupported = window.pushUnsupportedReason();
+            if (unsupported) return this.fail('unsupported', unsupported);
+            if (Notification.permission === 'denied') return this.fail('denied', 'denied');
+
+            try {
+                this.state = (await window.currentPushSubscription()) ? 'on' : 'off';
+            } catch (error) {
+                this.state = 'off';
+            }
+        },
+        async enable() {
+            this.state = 'enabling';
+            this.reason = null;
+
+            const result = await window.pushEnable(this.vapidPublicKey);
+            if (!result.ok) {
+                const unsupported = ['unsupported', 'insecure', 'ios_home'].includes(result.reason);
+                return this.fail(result.reason === 'denied' ? 'denied' : (unsupported ? 'unsupported' : 'failed'), result.reason);
+            }
+
+            let saved = false;
+            try {
+                saved = (await config.save(result.subscription.endpoint, result.subscription.p256dh, result.subscription.auth)) === true;
+            } catch (error) {
+                console.error('Saving the push subscription failed:', error);
+            }
+
+            if (!saved) {
+                // Keep browser and server in step: no half-subscribed device that shows "on" but never gets a push.
+                await window.unsubscribeFromPush().catch(() => null);
+                return this.fail('failed', 'server');
+            }
+
+            this.devices++;
+            this.state = 'on';
+        },
+        async disable() {
+            this.state = 'enabling';
+
+            try {
+                const endpoint = await window.unsubscribeFromPush();
+                if (endpoint) {
+                    await config.remove(endpoint);
+                    this.devices = Math.max(0, this.devices - 1);
+                }
+                this.state = 'off';
+            } catch (error) {
+                console.error('Removing the push subscription failed:', error);
+                this.fail('failed', 'server');
+            }
+        },
+    };
 };
 
 /**

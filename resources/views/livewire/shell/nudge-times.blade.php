@@ -4,53 +4,34 @@
         <p class="mt-0.5 text-sm text-ink-soft">{{ __('shell.nudge.intro') }}</p>
     </div>
 
-    {{-- Does this device get the nudge? Checked in the browser; allowing reuses the old settings' subscription code. --}}
+    {{-- Does this device get the nudge? The state machine is window.pushCard (resources/js/app.js), shared with
+         the old settings page; every failure ends in a plain German sentence with what to do (lang/*/push.php). --}}
     <div
-        x-data="{
+        x-data="pushCard({
             vapidPublicKey: @js(config('webpush.vapid.public_key')),
-            state: 'checking',
+            keyProblem: @js($keyProblem),
             devices: {{ (int) $devices }},
-            async check() {
-                if (!('serviceWorker' in navigator) || !('PushManager' in window) || typeof Notification === 'undefined') { this.state = 'unsupported'; return; }
-                if (Notification.permission === 'denied') { this.state = 'denied'; return; }
-                try {
-                    this.state = (await window.currentPushSubscription()) ? 'on' : 'off';
-                } catch (e) {
-                    this.state = 'off';
-                }
-            },
-            async enable() {
-                this.state = 'enabling';
-                try {
-                    const sub = await window.subscribeToPush(this.vapidPublicKey);
-                    if (!sub) { this.state = Notification.permission === 'denied' ? 'denied' : 'off'; return; }
-                    await $wire.subscribeToPush(sub.endpoint, sub.p256dh, sub.auth);
-                    this.devices++;
-                    this.state = 'on';
-                } catch (e) {
-                    this.state = 'failed';
-                }
-            },
-            get others() { return Math.max(0, this.devices - (this.state === 'on' ? 1 : 0)); },
-        }"
+            reasons: @js(__('push.reasons')),
+            save: (endpoint, p256dh, auth) => $wire.subscribeToPush(endpoint, p256dh, auth),
+            remove: (endpoint) => $wire.unsubscribeFromPush(endpoint),
+        })"
         x-init="check()"
         class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-paper px-3 py-2.5"
         style="border: var(--t-bw) solid var(--t-line)"
         data-push-status
+        @if ($keyProblem) data-push-key-problem="{{ $keyProblem }}" @endif
     >
         <p class="min-w-0 flex-1 basis-56 text-sm text-ink" role="status" aria-live="polite">
             <span x-show="state === 'checking'">{{ __('shell.nudge.push.checking') }}</span>
             <span x-show="state === 'on'" x-cloak class="inline-flex items-center gap-1.5 font-semibold text-good">@include('shell.icon', ['name' => 'check', 'class' => 'size-4 shrink-0']){{ __('shell.nudge.push.on') }}</span>
             <span x-show="state === 'off'" x-cloak>{{ __('shell.nudge.push.off') }}</span>
             <span x-show="state === 'enabling'" x-cloak>{{ __('shell.nudge.push.enabling') }}</span>
-            <span x-show="state === 'denied'" x-cloak>{{ __('shell.nudge.push.denied') }}</span>
-            <span x-show="state === 'unsupported'" x-cloak>{{ __('shell.nudge.push.unsupported') }}</span>
-            <span x-show="state === 'failed'" x-cloak class="text-bad">{{ __('shell.nudge.push.failed') }}</span>
+            <span x-show="['denied', 'unsupported', 'failed'].includes(state)" x-cloak x-text="message" :class="state === 'failed' && 'text-bad'" data-push-message></span>
             <template x-if="others > 0 && state !== 'on'">
                 <span class="mt-0.5 block text-xs text-ink-faint" x-text="others === 1 ? @js(trans_choice('shell.nudge.push.other_devices', 1)) : @js(trans_choice('shell.nudge.push.other_devices', 2, ['count' => '#'])).replace('#', others)"></span>
             </template>
         </p>
-        <button type="button" x-show="state === 'off' || state === 'failed' || state === 'enabling'" x-cloak @click="enable()" :disabled="state === 'enabling'"
+        <button type="button" x-show="state === 'off' || state === 'enabling' || (state === 'failed' && canRetry)" x-cloak @click="enable()" :disabled="state === 'enabling'"
             class="inline-flex h-11 wb:h-9 shrink-0 items-center rounded-card border border-line bg-surface px-3 text-sm font-semibold text-ink hover:bg-paper focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-wait disabled:opacity-60">
             {{ __('shell.nudge.push.enable') }}
         </button>

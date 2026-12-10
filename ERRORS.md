@@ -2,6 +2,36 @@
 
 Errors and surprises worth remembering, with the fix. Newest first.
 
+## Push does not subscribe: the card does nothing or says it failed (2026-12-01)
+
+**Symptom.** On the dev server, "Mitteilungen erlauben" did nothing, on the phone and on the desktop alike. The old
+settings card had no `catch`; the new one ended in one generic "Das hat nicht geklappt". C2, C13 and C25 all need a subscription.
+
+**Most likely cause.** The dev server has no (or malformed) `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` in its `.env`
+(`.env.example` ships them empty; this server was set up after production, ERRORS.md 2026-11-16 already hit it). The browser
+needs the public key as `applicationServerKey`; Chromium answers an empty or short one with
+`InvalidAccessError: The provided applicationServerKey is not valid.` (reproduced), which the cards swallowed. It
+hits every browser and device alike, which is why phone and desktop failed together.
+
+**Other causes the cards now name** (each its own sentence in `lang/de/push.php`): the page is open over plain http
+(browsers hide push outside https and localhost); iPhone/iPad Safari tab instead of the Home Screen app; permission blocked;
+prompt closed; service worker never ready (it installs only when all its precached files load, and
+`navigator.serviceWorker.ready` then never settles); the browser vendor's push service refused or hung (20 s limit);
+the server did not save the subscription (the browser subscription is taken back so the card does not say "on").
+
+**Check.** On the server: `php artisan app:push-doctor` (read-only). It prints the three VAPID values, that the public key
+is a 65 byte P-256 point and the private key belongs to it, the subject, `APP_URL` over https, `public/sw.js`, the number
+of subscriptions, and one `Fix:` line per problem. `php artisan app:push-doctor --generate` prints a fresh pair and the
+three `.env` lines; it writes nothing.
+
+**Fix.** Put the three lines into the server's `.env`, run `php artisan config:clear` (a cached config keeps the old
+values), serve the site over https, reload, tap "Mitteilungen erlauben" again. Production keeps its own pair for good:
+a changed public key invalidates every existing subscription (the browser code drops a subscription made with another key
+and subscribes again on the next tap, but people have to tap). Never commit keys or `.env`.
+
+**Local note (Windows).** `--generate` and the key-pair check need PHP's openssl to find `openssl.cnf`; if it fails
+with "Unable to create the key", set `OPENSSL_CONF=C:\php\extras\ssl\openssl.cnf`.
+
 ## C8: tasks could not be created at first, then it worked (not reproduced, 2026-11-23)
 
 **Symptom.** In the C-tests of 2026-11-17 Niels could not create tasks on the first try; the second try worked
@@ -150,3 +180,11 @@ the `@tailwindcss/vite` plugin and needs no PostCSS config.
 **Cause.** Passport signs the MCP OAuth tokens with `storage/oauth-private.key` and `storage/oauth-public.key`. Both are gitignored, so a new checkout has none.
 
 **Fix.** Run `php artisan passport:keys --no-interaction` once per checkout. CI does it in the "Prepare environment" step of `.github/workflows/tests.yml`.
+
+## Preflight fails with `Table '<copy>.areas' doesn't exist` on MariaDB (2026-12-01)
+
+**Symptom.** `app:switch-preflight` or `app:rehearsal-snapshot` on a production copy next to the dev database stops with `SQLSTATE[42S02] ... 1146 Table 'nothing_to_do_rehearsal.areas' doesn't exist`, although `SHOW TABLES` of the copy has no such table.
+
+**Cause.** `Schema::getTables()` without a schema lists the tables of every database the DB user may see (Laravel 12+). The dev database already had the refactor tables; the copy (old schema) did not.
+
+**Fix.** `DatabaseSnapshot::tableNames()` asks for `Schema::getCurrentSchemaListing()` only, and the preflight uses it too. Workaround on an old checkout: give the rehearsal user rights on the copy only.
