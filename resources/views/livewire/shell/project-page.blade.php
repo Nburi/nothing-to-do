@@ -18,7 +18,7 @@
     $groups = $stages->map(fn ($s) => ['key' => 'stage-'.$s->id, 'stage' => $s, 'steps' => $steps->where('stage_id', $s->id)->values()]);
     $loose = $steps->filter(fn ($t) => $t->stage_id === null || ! $stages->contains('id', $t->stage_id))->values();
 @endphp
-<div id="content" class="min-h-dvh pb-[calc(88px+env(safe-area-inset-bottom))] wb:pb-0">
+<div id="content" class="min-h-dvh pb-[calc(152px+env(safe-area-inset-bottom))] wb:pb-0">
     @include('shell.projects-chrome', ['part' => 'head', 'title' => $project->name, 'back' => route('shell.projects'), 'backLabel' => __('projects.back')])
 
     <div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4" role="status" data-notice>

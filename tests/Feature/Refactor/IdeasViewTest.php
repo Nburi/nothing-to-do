@@ -71,7 +71,7 @@ class IdeasViewTest extends TestCase
         $this->actingAs($this->user)->get('/board/ideas')
             ->assertOk()
             ->assertSee('Noch keine Ideen.')
-            ->assertSee('Idee erfassen')
+            ->assertSee('Idee in die Inbox legen')
             ->assertSee('data-ideas-empty', false);
     }
 

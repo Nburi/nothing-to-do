@@ -52,11 +52,14 @@
 >
     {{-- Step 5.2: one heading for the page (the two layouts have no visible title), and the notice sits in a
          live region that is always there, so screen readers announce what is put into it. --}}
-    <h1 tabindex="-1" class="sr-only" data-page-title>{{ $inSession ? __('shell.session.running').($this->sessionTask ? ': '.$this->sessionTask->title : '') : __('shell.nav.board') }}</h1>
+    <h1 tabindex="-1" class="sr-only" data-page-title>{{ $inSession ? __($this->timer['paused'] ? 'shell.session.paused_page' : 'shell.session.running').($this->sessionTask ? ': '.$this->sessionTask->title : '') : __('shell.nav.board') }}</h1>
     <div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4" role="status" data-notice>
         @if ($notice)
             <p wire:key="notice-{{ md5($notice) }}" x-data="autoDismiss({ clear: 'notice' })" x-show="show" x-transition.opacity class="pointer-events-auto flex max-w-md items-center gap-3 rounded-card bg-deep px-4 py-2.5 text-sm font-medium text-on-deep shadow-card">
                 {{ $notice }}
+                @if ($undoDoneId && $notice === $undoNotice)
+                    <button type="button" wire:click="undoDone" wire:loading.attr="disabled" data-done-undo class="shrink-0 font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep disabled:opacity-60">{{ __('shell.undo') }}</button>
+                @endif
                 <button type="button" wire:click="$set('notice', null)" class="grid size-11 place-items-center rounded-full opacity-80 hover:opacity-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep -my-2 -mr-2.5" aria-label="{{ __('shell.close') }}">
                     @include('shell.icon', ['name' => 'close', 'class' => 'size-4'])
                 </button>
@@ -168,7 +171,7 @@
                             <span class="size-2 rounded-full bg-current" aria-hidden="true"></span>{{ __('shell.crunch.dot') }}
                         </x-shell.action>
                     @endif
-                    <button type="button" @click="peek = peek ? null : 'todos'" class="mt-auto text-center text-[11px] font-semibold leading-tight text-accent-ink hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent"
+                    <button type="button" @click="peek = peek ? null : @js($this->sessionTask?->list ?? 'todos')" class="mt-auto text-center text-[11px] font-semibold leading-tight text-accent-ink hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent"
                         x-text="peek ? @js(__('shell.session.close_board')) : @js(__('shell.session.open_board'))">{{ __('shell.session.open_board') }}</button>
                 </aside>
 

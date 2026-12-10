@@ -60,11 +60,8 @@
 
             <h2 id="reset-title" class="font-display text-[26px] leading-tight text-balance text-ink wb:text-[30px]" style="font-weight: var(--t-dw)">{{ __('shell.reset.title') }}</h2>
 
-            <ul class="flex flex-wrap justify-center gap-2" aria-label="{{ __('shell.reset.ideas_label') }}">
-                @foreach (__('shell.reset.ideas') as $idea)
-                    <li class="rounded-full bg-accent-soft px-3.5 py-1.5 text-sm font-semibold text-accent-ink">{{ $idea }}</li>
-                @endforeach
-            </ul>
+            {{-- Plain text, not chips: chips read as buttons and these do nothing (O10). --}}
+            <p class="text-sm text-ink-soft"><span class="text-ink-faint">{{ __('shell.reset.ideas_label') }}:</span> {{ implode(' · ', __('shell.reset.ideas')) }}</p>
 
             @if ($running)
                 <div class="flex min-h-24 flex-col items-center gap-2">{{-- same height as Los + Überspringen, so the timer never moves --}}

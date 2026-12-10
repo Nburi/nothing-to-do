@@ -30,7 +30,7 @@
         @include('shell.icon', ['name' => 'grip', 'class' => 'size-4'])
     </button>
     <div class="min-w-0 flex-1 pt-1 wb:basis-40 wb:py-1 {{ $dim }}">
-        <p class="font-medium leading-snug wrap-break-word text-ink">{{ $task->title }}</p>
+        <p title="{{ $task->title }}" class="line-clamp-3 font-medium leading-snug wrap-break-word text-ink">{{ $task->title }}</p>
         <p class="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-faint">
             <span>{{ __('projects.lists.'.$task->list) }}</span>
             @if ($meta)<span aria-hidden="true">·</span><span>{{ $meta }}</span>@endif

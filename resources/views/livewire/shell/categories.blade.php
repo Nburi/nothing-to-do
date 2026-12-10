@@ -18,7 +18,7 @@
     @if ($notice)
         <p wire:key="notice-{{ md5($notice) }}" x-data="autoDismiss({ undo: @js((bool) $undoId), call: 'dismiss' })" x-show="show" x-transition.opacity class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card bg-deep px-3 py-2 text-sm font-medium text-on-deep" role="status">
             <span class="min-w-0 flex-1 wrap-break-word">{{ $notice }}</span>
-            @if ($undoId)
+            @if ($undoId || $undoArea)
                 <button type="button" wire:click="undo" wire:loading.attr="disabled" class="font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep">{{ __('week.undo') }}</button>
             @endif
             <button type="button" wire:click="dismiss" class="-my-2 -mr-2.5 grid size-11 place-items-center rounded-full opacity-80 hover:opacity-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep" aria-label="{{ __('shell.close') }}">@include('shell.icon', ['name' => 'close', 'class' => 'size-4'])</button>
@@ -160,4 +160,33 @@
         </button>
         @error('newName')<p data-field-error role="alert" class="w-full text-sm text-bad">{{ $message }}</p>@enderror
     </form>
+
+    {{-- 4.5 #3: the areas themselves. Until now an area could be made and linked but never renamed or removed. --}}
+    @if ($areas->isNotEmpty())
+        <div class="flex flex-col gap-2" data-areas>
+            <div>
+                <h3 class="text-sm font-semibold text-ink">{{ __('week.categories.areas_title') }}</h3>
+                <p class="mt-0.5 max-w-[62ch] text-xs text-ink-soft">{{ __('week.categories.areas_intro') }}</p>
+            </div>
+            <ul class="flex flex-col gap-1.5">
+                @foreach ($areas as $area)
+                    <li wire:key="area-{{ $area->id }}" class="flex flex-col gap-1" data-area="{{ $area->id }}">
+                        <div class="flex items-center gap-2 rounded-card bg-paper px-3" style="border: var(--t-bw) solid var(--t-line)">
+                            <span class="size-2.5 shrink-0 rounded-full" style="background: {{ \App\Shell\TaskFace::areaColor($area->color) }}" aria-hidden="true"></span>
+                            <input type="text" value="{{ $area->name }}" maxlength="60"
+                                x-data x-on:keydown.enter.prevent="$el.blur()" x-on:blur="if ($el.value.trim() !== @js($area->name)) $wire.renameArea({{ $area->id }}, $el.value)"
+                                class="min-h-11 wb:min-h-9 min-w-0 flex-1 rounded-card border border-transparent bg-transparent px-2 py-1 text-sm font-semibold text-ink hover:border-line focus:border-line focus:bg-surface focus:outline-hidden"
+                                aria-label="{{ __('week.categories.area_name') }}" @error('renameArea.'.$area->id) aria-invalid="true" @enderror>
+                            <button type="button" wire:click="deleteArea({{ $area->id }})" wire:loading.attr="disabled" wire:target="deleteArea({{ $area->id }})"
+                                class="grid size-11 wb:size-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:bg-surface hover:text-bad focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
+                                aria-label="{{ __('week.categories.area_delete', ['name' => $area->name]) }}" title="{{ __('week.categories.area_delete', ['name' => $area->name]) }}">
+                                @include('shell.icon', ['name' => 'close', 'class' => 'size-4'])
+                            </button>
+                        </div>
+                        @error('renameArea.'.$area->id)<p data-field-error role="alert" class="text-sm text-bad">{{ $message }}</p>@enderror
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 </div>

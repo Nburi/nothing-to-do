@@ -70,7 +70,7 @@
         </span>
     </x-shell.action>
     <div class="min-w-0 flex-1">
-        <p data-fold-title @class(['leading-snug wrap-break-word text-ink', 'font-medium' => ! $marked, 'font-semibold' => $marked])>{{ $task->title }}</p>
+        <p data-fold-title title="{{ $task->title }}" @class(['line-clamp-3 leading-snug wrap-break-word text-ink', 'font-medium' => ! $marked, 'font-semibold' => $marked])>{{ $task->title }}</p>
         @if ($task->area || $meta)
             <p class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-ink-faint">
                 @if ($task->area)
@@ -107,7 +107,7 @@
     @php
         $menuClass = implode(' ', [
             'grid size-7 wb:size-9 shrink-0 cursor-pointer place-items-center rounded-full text-ink-faint transition hover:bg-paper hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent',
-            'wb:absolute wb:top-1.5 wb:m-0 wb:bg-surface wb:opacity-0 wb:shadow-card wb:group-hover:opacity-100 wb:focus-visible:opacity-100',
+            'wb:absolute wb:top-1.5 wb:m-0 wb:bg-surface wb:opacity-0 wb:shadow-card wb:group-hover:opacity-100 wb:group-focus-within:opacity-100 wb:focus-visible:opacity-100',
             $canStart ? 'wb:right-[5.875rem]' : 'wb:right-[3.125rem]',
         ]);
     @endphp

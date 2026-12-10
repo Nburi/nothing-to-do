@@ -107,7 +107,7 @@ class CrunchScreenTest extends TestCase
         $both = $this->task('Zahnarzt', ['size' => Size::Long, 'hard_deadline' => '2026-11-11', 'soft_deadline' => '2026-11-10']);
 
         Livewire::actingAs($this->user)->test(Crunch::class)->call('openScreen')
-            ->assertSee('Weiche Frist streichen');
+            ->assertSee('„Wäre schön“ streichen');
 
         $this->assertNotNull($both->fresh()->soft_deadline);
     }
@@ -314,7 +314,7 @@ class CrunchScreenTest extends TestCase
             ->assertSet('open', true)
             ->assertSee('Bis Mittwoch')
             ->assertSee('Fehlt: 5 Sessions')
-            ->assertSeeInOrder(['Zuerst lockern', 'Lesen', 'Auf 17.11.', 'Harte Fristen', 'Bericht', 'Auf Donnerstag …'])
+            ->assertSeeInOrder(['Zuerst lockern', 'Lesen', 'Auf 17.11.', '„Muss“-Fristen', 'Bericht', 'Auf Donnerstag …'])
             ->assertSee('Mehr Zeit: heute 17:30–19:30 (+3 Sessions)');
     }
 
@@ -466,7 +466,7 @@ class CrunchScreenTest extends TestCase
         $html = $this->board();
 
         $this->assertSame(2, substr_count($html, 'data-crunch-line="soft"'));
-        $this->assertStringContainsString('Weiche Fristen passen nicht ganz', $html);
+        $this->assertStringContainsString('„Wäre schön“-Fristen passen nicht ganz', $html);
         preg_match_all('/<p [^>]*data-crunch-line="soft"[^>]*>/', $html, $tags);
         $this->assertCount(2, $tags[0]);
         foreach ($tags[0] as $tag) {

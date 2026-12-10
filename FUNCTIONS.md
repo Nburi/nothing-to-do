@@ -125,6 +125,16 @@ What the app can do is possible over REST and MCP too; `docs/steps/api-parity.md
   capture token, API and MCP tokens, support requests, session and error log. It is a **draft** until Niels has had
   it reviewed (marker `ENTWURF` in the page source).
 
+## Review findings pass (feature/review-findings, 2026-12-01)
+- **Start button = timer.** „Start · 25 min“ (and „Session starten · 25 min“): the number is the session length. The size estimate stays on the card's size chip and in the „why“ line.
+- **Fertig is undoable.** The notice „Erledigt: …“ carries „Rückgängig“, which brings the task back open. At battery „Leer“ a big task that is late does not roll in after Fertig (`Suggestions::nextInSession`): the session ends, the board shows the suggestion, the notice says so. Okay and Voll are unchanged (R9.4).
+- **Free-time card.** „Doch eine Idee zeigen“ only appears when it would show an idea. The Stapel pile says „Heute“; „Heute Abend kommt keine Idee mehr“ only from 17:00; no „Meins behalten“ before 06:00.
+- **Areas page.** Settings → Kategorien has a „Bereiche“ section: rename (Enter or blur; empty and duplicate names are refused), delete with „Rückgängig“ (tasks lose only the area; undo restores area, tasks and category links).
+- **Week.** The block chips add up to the day chip when blocks of one category overlap. A block of one hour or less is one line. The week summary says „10 Sessions“. The copy says „Änderungen gelten ab jetzt“ (the template is read live; rows changed on purpose stay).
+- **Board.** The column count has a tooltip about the „Wichtig“ band; „+ N weitere“ in the Inbox opens the sort; long titles are clamped (the full title is the tooltip); the phone lists say once how to move a card; the block plan shows only the minutes that fit into the block.
+- **Wording (German).** Hard deadline = „Muss bis“, soft = „Wäre schön bis“, also in the crunch screen. The reset question uses the board's battery words.
+- **Failed action.** After a server error a Livewire component is re-rendered once (the button no longer stays disabled); the calm toast stays.
+
 ## Push subscription and `app:push-doctor` (feature/push-subscribe)
 
 - **The card.** "Mitteilungen erlauben" (new settings, `/board/settings`) and "Aktivieren" (old settings) run the same

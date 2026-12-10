@@ -224,7 +224,7 @@ class TerminColorTest extends TestCase
             ->assertSet('form.color', 'signal')
             ->set('form.color', 'ink')
             ->call('save')
-            ->assertSee('Im Wochenplan, ab morgen jede Woche')
+            ->assertSee('Im Wochenplan, jede Woche')
             ->call('undoLast');
 
         $this->assertSame('signal', $template->fresh()->termin_color);

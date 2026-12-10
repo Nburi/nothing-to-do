@@ -9,7 +9,7 @@
     $resting = $bundles->filter(fn ($b) => $b->open === 0);
     $btn = 'inline-flex min-h-11 wb:min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-card px-3 text-sm font-semibold transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50';
 @endphp
-<div id="content" class="min-h-dvh pb-[calc(88px+env(safe-area-inset-bottom))] wb:pb-0">
+<div id="content" class="min-h-dvh pb-[calc(152px+env(safe-area-inset-bottom))] wb:pb-0">
     <div class="hidden wb:block">@include('shell.topbar', ['active' => 'projects'])</div>
     {{-- Stapel: title and the two "new" buttons share the header row (TEST_NOTES item 2). --}}
     <x-shell.stapel-head :title="__('projects.title')">

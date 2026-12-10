@@ -33,6 +33,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -59,6 +60,13 @@ class Board extends Component
 
     /** A calm one-line message after an action (shown inline, never an alert). */
     public ?string $notice = null;
+
+    /** The task "Fertig" just finished, while its notice offers "Rückgängig" (O11). */
+    #[Locked]
+    public ?int $undoDoneId = null;
+
+    /** The exact notice the undo belongs to: any other notice replaces it and the button goes. */
+    public ?string $undoNotice = null;
 
     /** The nudge links to /board?reset=1 (step 3.3): offer the reset even before the nudge time (EveningNudge::offerFrom). */
     #[Locked]
@@ -724,7 +732,38 @@ class Board extends Component
             return;
         }
 
+        $title = $this->sessionTask?->title;
         $this->guard(fn () => app(FocusSession::class)->done($this->user, $taskId, CarbonImmutable::now()));
+
+        if ($this->notice !== null || $title === null) {
+            return;
+        }
+
+        // O11: Fertig is undoable like everything else (CONVENTIONS 7).
+        $this->undoDoneId = $taskId;
+        $this->notice = __('shell.done_notice', ['title' => Str::limit($title, 60)]);
+
+        // Battery "Leer": a big next task does not start by itself (O15); say why the session ended.
+        if ($this->session->phase === Phase::Idle && $this->suggestion->battery === Battery::Low && $this->suggestion->hasPick()) {
+            $this->notice .= ' '.__('shell.battery_held');
+        }
+        $this->undoNotice = $this->notice;
+    }
+
+    /** "Rückgängig" on the Fertig notice: the task comes back open, in the list it came from. */
+    public function undoDone(): void
+    {
+        $task = $this->undoDoneId === null ? null : Task::forUser($this->user)->where('is_completed', true)->whereKey($this->undoDoneId)->first();
+        $this->undoDoneId = null;
+
+        if ($task === null) {
+            $this->notice = __('shell.errors.task_gone');
+        } else {
+            TaskMutator::applyUpdate($task, $this->user, ['is_completed' => false]);
+            $this->notice = __('shell.done_undone', ['title' => Str::limit($task->title, 60)]);
+        }
+
+        $this->fresh();
     }
 
     public function pause(): void

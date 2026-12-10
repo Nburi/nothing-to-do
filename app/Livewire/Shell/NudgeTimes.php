@@ -109,8 +109,14 @@ class NudgeTimes extends Component
         }
 
         $this->times = $this->stored();
-        $today = app(EveningNudge::class)->timeFor($user, UserClock::now($user, CarbonImmutable::now()));
-        $this->savedNote = $today !== null ? __('shell.nudge.saved_tonight', ['time' => $today]) : __('shell.nudge.saved_quiet');
+        $local = UserClock::now($user, CarbonImmutable::now());
+        $today = app(EveningNudge::class)->timeFor($user, $local);
+        // O12: a time that has already passed today is not "Heute ab"; the next one that counts is tomorrow's.
+        $this->savedNote = match (true) {
+            $today === null => __('shell.nudge.saved_quiet'),
+            $today <= $local->format('H:i') => __('shell.nudge.saved_passed', ['time' => $today]),
+            default => __('shell.nudge.saved_tonight', ['time' => $today]),
+        };
         $this->status = 'saved';
         unset($this->configured);
     }

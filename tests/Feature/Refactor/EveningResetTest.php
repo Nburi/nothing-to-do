@@ -100,7 +100,7 @@ class EveningResetTest extends TestCase
 
         $this->board()
             ->assertSee('data-reset="battery"', false)
-            ->assertSee(['Wie viel Akku hast du heute?', 'Leer', '2 kleine Sachen', 'Okay', 'normal', 'Voll', 'das Grosse zuerst', 'Später'])
+            ->assertSee(['Wie viel Akku hast du heute?', 'Leer', 'Klein anfangen', 'Okay', 'Ein normaler Abend', 'Voll', 'Da geht mehr', 'Später'])
             ->call('answerBattery', 'low')
             ->assertSee('data-reset="hidden"', false)
             ->assertSee('Akku: Leer');

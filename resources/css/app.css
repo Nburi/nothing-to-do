@@ -1450,6 +1450,6 @@ body[data-step-lift] [data-notice] {
   .task-action {
     /* Sizes live on the row (shell/item.blade.php): 28 px flag and ⋯, 40 px Start on touch (the 44 px hit area
        comes from the [data-shell] rule), 36 px on the Werkbank. TEST_NOTES item 7. */
-    @apply grid shrink-0 place-items-center rounded-full transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40 wb:absolute wb:top-1.5 wb:m-0 wb:opacity-0 wb:shadow-card wb:group-hover:opacity-100 wb:focus-visible:opacity-100;
+    @apply grid shrink-0 place-items-center rounded-full transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40 wb:absolute wb:top-1.5 wb:m-0 wb:opacity-0 wb:shadow-card wb:group-hover:opacity-100 wb:group-focus-within:opacity-100 wb:focus-visible:opacity-100;
   }
 }

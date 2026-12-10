@@ -153,7 +153,7 @@ class DeadlineOfferTest extends TestCase
             ->assertSet('deadlineOffer.set', '2026-11-10')
             ->assertSet('deadlineOffer.label', 'morgen')
             ->assertSee('data-deadline-offer="set"', false)
-            ->assertSee('Weiche Frist: morgen.')
+            ->assertSee('Wäre schön bis morgen.')
             ->assertSee('Rückgängig');
 
         $task->refresh();

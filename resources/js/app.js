@@ -927,6 +927,14 @@ document.addEventListener('livewire:init', () => {
             if (response?.status === 419) return;
             preventDefault();
             window.Alpine?.store('capture')?.failed();
+
+            // O2: after a server error Livewire restores the loading state to a stale "disabled" copy, so the
+            // Save button stayed dead until a reload. Re-render the component once from the server's truth.
+            // Never for a refresh that failed itself, so a persistent 500 cannot loop.
+            const stale = [...request.messages]
+                .filter((message) => ![...message.actions].some((action) => action.name === '$refresh'))
+                .map((message) => message.component);
+            setTimeout(() => stale.forEach((component) => component.$wire?.$refresh()), 0);
         });
         onFailure(() => window.Alpine?.store('capture')?.failed());
     });
