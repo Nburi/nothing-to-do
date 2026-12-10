@@ -16,7 +16,7 @@
 
     <div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4" role="status">
             @if ($notice)
-            <p class="pointer-events-auto flex max-w-md items-center gap-3 rounded-card bg-deep px-4 py-2.5 text-sm font-medium text-on-deep shadow-card">
+            <p wire:key="notice-{{ md5($notice) }}" x-data="autoDismiss({ undo: @js((bool) $undoId), call: 'dismiss' })" x-show="show" x-transition.opacity class="pointer-events-auto flex max-w-md items-center gap-3 rounded-card bg-deep px-4 py-2.5 text-sm font-medium text-on-deep shadow-card">
                 <span class="min-w-0 wrap-break-word">{{ $notice }}</span>
                 @if ($undoId)
                     <button type="button" wire:click="undoDone" wire:loading.attr="disabled" class="shrink-0 font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep">{{ __('shell.ideas.undo') }}</button>

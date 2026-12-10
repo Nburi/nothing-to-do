@@ -16,7 +16,7 @@
     </div>
 
     @if ($notice)
-        <p wire:key="notice-{{ md5($notice) }}" x-data x-init="setTimeout(() => $wire.dismiss(), 10000)" class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card bg-deep px-3 py-2 text-sm font-medium text-on-deep" role="status">
+        <p wire:key="notice-{{ md5($notice) }}" x-data="autoDismiss({ undo: @js((bool) $undoId), call: 'dismiss' })" x-show="show" x-transition.opacity class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card bg-deep px-3 py-2 text-sm font-medium text-on-deep" role="status">
             <span class="min-w-0 flex-1 wrap-break-word">{{ $notice }}</span>
             @if ($undoId)
                 <button type="button" wire:click="undo" wire:loading.attr="disabled" class="font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep">{{ __('week.undo') }}</button>

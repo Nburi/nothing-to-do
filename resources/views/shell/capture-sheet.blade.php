@@ -41,7 +41,7 @@
     </div>
 </div>
 
-<div x-data x-show="$store.capture.toast" x-cloak x-transition.opacity
+<div x-data x-show="$store.capture.toast" x-cloak x-transition.opacity data-capture-toast
     class="pointer-events-none fixed inset-x-0 top-[max(12px,env(safe-area-inset-top))] z-[60] flex justify-center px-4 wb:top-16" role="status">
     <p class="pointer-events-auto flex items-center gap-3 rounded-card bg-deep py-2 pr-2 pl-4 text-sm font-semibold text-on-deep shadow-card">
         @include('shell.icon', ['name' => 'check', 'class' => 'size-4'])
