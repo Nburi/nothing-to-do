@@ -24,7 +24,7 @@ use Throwable;
  * Editing, moving and deleting single items (refactor step 4.9, actions `edit`, `move`, `delete`).
  *
  * One component per page (the board and the Ideen page mount it), driven by events from the ⋯ menu
- * of an item row or card: `item-edit`, `item-move`, `item-delete`. The edit sheet reuses the fields
+ * of an item row or card: `item-edit`, `item-move`, `item-delete`, plus `item-done` from the circle of a row. The edit sheet reuses the fields
  * of the daily sort (CONVENTIONS 6: editing reuses the creation form). Every change leaves a toast
  * with "Rückgängig" instead of a confirm dialog (CONVENTIONS 7); a delete is a soft delete. The
  * writing and the rules live in App\Services\Planning\ItemEditor. When something changed it
@@ -54,7 +54,7 @@ class ItemEditor extends Component
 
     public ?string $notes = null;
 
-    /** What the toast's "Rückgängig" takes back: ['kind' => 'edit'|'delete', 'id' => int, 'before' => array]. */
+    /** What the toast's "Rückgängig" takes back: ['kind' => 'edit'|'delete'|'done','id' => int, 'before' => array]. */
     #[Locked]
     public ?array $undo = null;
 
@@ -224,6 +224,32 @@ class ItemEditor extends Component
         $this->dispatch('items-changed');
     }
 
+    /** "Erledigt" from the circle of a row, without a session (TEST_NOTES 5); undoable like the rest. */
+    #[On('item-done')]
+    public function done(int $id, ItemEditorService $items): void
+    {
+        try {
+            $task = $items->complete($this->user, $id);
+        } catch (ItemLocked) {
+            $this->say(__('items.errors.locked'));
+
+            return;
+        } catch (ModelNotFoundException) {
+            $this->gone();
+
+            return;
+        } catch (Throwable $e) {
+            report($e);
+            $this->say(__('items.errors.failed'));
+
+            return;
+        }
+
+        $this->undo = ['kind' => 'done', 'id' => $task->id, 'before' => []];
+        $this->say(__('items.toast.done', ['title' => Str::limit($task->title, 60)]), keepUndo: true);
+        $this->dispatch('items-changed');
+    }
+
     public function undoLast(ItemEditorService $items): void
     {
         $undo = $this->undo;
@@ -234,7 +260,10 @@ class ItemEditor extends Component
         }
 
         try {
-            if ($undo['kind'] === 'delete') {
+            if ($undo['kind'] === 'done') {
+                $task = $items->reopen($this->user, (int) $undo['id']);
+                $this->say(__('items.toast.done_undone', ['title' => Str::limit($task->title, 60)]));
+            } elseif ($undo['kind'] === 'delete') {
                 $task = $items->restore($this->user, (int) $undo['id']);
                 $this->say(__('items.toast.delete_undone', ['title' => Str::limit($task->title, 60)]));
             } else {

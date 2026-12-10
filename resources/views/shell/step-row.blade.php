@@ -13,21 +13,23 @@
             ?Collection $stages (project), ?Collection $others (open steps of the project) --}}
 @php
     $dim = $waiting ? 'opacity-60' : '';
-    $icon = 'grid size-11 wb:size-9 shrink-0 place-items-center rounded-full text-ink-soft transition hover:bg-paper hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-30 disabled:hover:bg-transparent '.$dim;
+    $icon = 'grid size-7 wb:size-9 shrink-0 place-items-center rounded-full text-ink-soft transition hover:bg-paper hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-30 disabled:hover:bg-transparent '.$dim;
     $canStart = in_array($task->list, \App\Models\Task::WORK_LISTS, true);
     $meta = \App\Shell\TaskFace::meta($task);
     $blocker = $task->waitsOn && ! $task->waitsOn->is_completed ? $task->waitsOn : null;
 @endphp
 <li wire:key="step-{{ $task->id }}" data-step="{{ $task->id }}" data-title="{{ $task->title }}" data-list="{{ $task->list }}"
     @if ($blocker) data-waits-on="{{ $blocker->id }}" @endif @if ($waiting) data-waiting @endif
-    @class(['flex flex-wrap items-start gap-x-2 gap-y-1 rounded-card px-3 py-2 text-sm', 'bg-surface ring-3 ring-accent-soft' => $next, 'bg-surface' => ! $next])
+    {{-- TEST_NOTES item 7, Stapel: a grid of grip | text with ✓ and ⋯ small under it | Start centred on the right,
+         so the title keeps the width. The Werkbank keeps the one-line flex row. --}}
+    @class(['grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-card py-2 pl-1 pr-3 text-sm wb:flex wb:flex-wrap wb:items-start wb:gap-x-2 wb:gap-y-1 wb:px-3', 'bg-surface ring-3 ring-accent-soft' => $next, 'bg-surface' => ! $next])
     style="border: var(--t-bw) solid {{ $next ? 'var(--t-accent)' : 'var(--t-line)' }}">
     <button type="button" data-grip aria-pressed="false" aria-describedby="step-drag-hint"
         aria-label="{{ __('projects.move.grip', ['title' => $task->title]) }}" title="{{ __('projects.move.grip_title') }}"
-        class="-ml-1.5 grid size-11 wb:size-9 shrink-0 cursor-grab place-items-center rounded-full text-ink-faint transition hover:bg-paper hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">
+        class="row-span-2 grid h-11 w-8 shrink-0 cursor-grab wb:-ml-1.5 wb:size-9 place-items-center rounded-full text-ink-faint transition hover:bg-paper hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">
         @include('shell.icon', ['name' => 'grip', 'class' => 'size-4'])
     </button>
-    <div class="min-w-0 flex-1 basis-40 py-1 {{ $dim }}">
+    <div class="min-w-0 flex-1 pt-1 wb:basis-40 wb:py-1 {{ $dim }}">
         <p title="{{ $task->title }}" class="line-clamp-3 font-medium leading-snug wrap-break-word text-ink">{{ $task->title }}</p>
         <p class="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-faint">
             <span>{{ __('projects.lists.'.$task->list) }}</span>
@@ -40,17 +42,17 @@
             <p class="mt-1 font-mono text-[10.5px] font-medium uppercase tracking-wider text-accent-ink">{{ __('projects.next') }}</p>
         @endif
     </div>
-    <div class="ml-auto flex items-center gap-0.5">
+    <div class="col-start-2 -ml-1 flex items-center gap-4 pb-0.5 wb:ml-auto wb:gap-0.5 wb:p-0">
         <button type="button" wire:click="done({{ $task->id }})" wire:loading.attr="disabled" class="{{ $icon }}" aria-label="{{ __('projects.done') }}: {{ $task->title }}" title="{{ __('projects.done') }}">
             @include('shell.icon', ['name' => 'check', 'class' => 'size-4'])
         </button>
         @include('shell.step-menu', ['task' => $task, 'lane' => $lane, 'first' => $first, 'last' => $last, 'icon' => $icon, 'blocker' => $blocker, 'stages' => $stages ?? null, 'others' => $others ?? null])
-        @if ($canStart)
-            <button type="button" wire:click="start({{ $task->id }})" wire:loading.attr="disabled" @disabled($locked)
-                title="{{ $locked ? __('projects.not_now') : __('projects.start') }}" aria-label="{{ __('projects.start') }}: {{ $task->title }}"
-                class="ml-1 grid size-11 wb:size-9 shrink-0 place-items-center rounded-full bg-accent text-accent-fg transition hover:brightness-110 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-40 {{ $dim }}">
-                @include('shell.icon', ['name' => 'play', 'class' => 'size-4'])
-            </button>
-        @endif
     </div>
+    @if ($canStart)
+        <button type="button" wire:click="start({{ $task->id }})" wire:loading.attr="disabled" @disabled($locked)
+            title="{{ $locked ? __('projects.not_now') : __('projects.start') }}" aria-label="{{ __('projects.start') }}: {{ $task->title }}"
+            class="col-start-3 row-span-2 row-start-1 grid size-10 wb:size-9 shrink-0 place-items-center rounded-full bg-accent text-accent-fg transition hover:brightness-110 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-40 {{ $dim }}">
+            @include('shell.icon', ['name' => 'play', 'class' => 'size-4'])
+        </button>
+    @endif
 </li>

@@ -49,7 +49,7 @@
                     </div>
                     <p class="truncate text-[15px] font-medium text-ink">{{ $nextLabel }}</p>
                     @if ($linkedNotice)
-                        <p x-data x-init="setTimeout(() => $wire.dismissLinkedSourceNotice(), 4000)" class="truncate text-xs font-medium text-forest">{{ $linkedNotice }}</p>
+                        <p x-data="autoDismiss({ call: 'dismissLinkedSourceNotice' })" x-show="show" class="truncate text-xs font-medium text-forest">{{ $linkedNotice }}</p>
                     @elseif ($suggestion)
                         @include('livewire.partials.schedule-strip-suggestion')
                     @endif
@@ -103,7 +103,7 @@
                         default => $focus->displayTitle(),
                     } }}</p>
                     @if ($linkedNotice)
-                        <p x-data x-init="setTimeout(() => $wire.dismissLinkedSourceNotice(), 4000)" class="truncate text-xs font-medium text-forest">{{ $linkedNotice }}</p>
+                        <p x-data="autoDismiss({ call: 'dismissLinkedSourceNotice' })" x-show="show" class="truncate text-xs font-medium text-forest">{{ $linkedNotice }}</p>
                     @elseif ($suggestion)
                         @include('livewire.partials.schedule-strip-suggestion')
                     @endif

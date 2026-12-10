@@ -39,8 +39,11 @@ the board order and grows with every step. The step notes in `docs/steps/` stay 
   Menu: **Bearbeiten**, **Verschieben nach** (every other list), **Löschen**.
 - **Bearbeiten** opens one sheet (card on the desktop, bottom sheet on the phone) with title, list, size, hard and soft
   date, area, first step and notes. Enter in the title saves, Esc closes. Later has no hard date.
-- **Every change leaves a toast with „Rückgängig"** (10 s): a save, a move and a delete. Undo puts the item back exactly,
+- **Every change leaves a toast with „Rückgängig"** (10 s): a save, a move, a delete and a check-off. Undo puts the item back exactly,
   also its place in the list. There is no confirm dialog.
+- **The circle** at the start of every row ticks the item off without a session (action `done`, event `item-done`): it
+  lands in „erledigt heute", with a toast and „Rückgängig". The task of a running session is finished from its session
+  card and refused here.
 - **Delete is a soft delete** (`tasks.deleted_at`): day plans and parts stay, so undo loses nothing. The task of a running
   session cannot be deleted. The REST API and MCP `delete_task` still delete for real.
 - **A deleted task is kept for 30 days, then removed for good.** The daily command `app:purge-deleted` (03:30) force-deletes
@@ -50,6 +53,27 @@ the board order and grows with every step. The step notes in `docs/steps/` stay 
 - A move goes to the bottom of the new list; an edit that keeps the list keeps the place. A date already in the past is
   only refused when it is changed.
 - Rules live in `App\Services\Planning\ItemEditor`; the sheet and the toast in `App\Livewire\Shell\ItemEditor`.
+
+## Swipe on the phone's rows and capture targets (TEST_NOTES items 4 and 6, mockup approved 2026-12-10)
+
+- **Swipe a row on the phone** (Stapel list sheets and the „Wichtig" tab; not the desktop, not a mouse):
+  - Inbox row: **right = To-do, left = Task.** The same move as „Verschieben nach" in the ⋯ menu, with its toast and
+    „Rückgängig". The Inbox tab says it once: „← Task · wischen zum Sortieren · To-do →". The sort deck stays.
+  - To-do or Task row: **left = Bearbeiten** (the item editor), **right = Starten** (presses the row's own start button,
+    so a running session blocks it the same way).
+  - Later rows have no swipe.
+- **Gestures do not fight:** a vertical move first is a scroll; the long press that lifts a row (350 ms, cancelled after
+  9 px) wins while the finger has not moved, the swipe only locks after 12 px and stops once a row is lifted; a press on
+  a button (flag, ⋯, start) belongs to the button. It commits at 40 % of the row width and springs back otherwise.
+  Code: `resources/js/item-swipe.js`, the row is `resources/views/shell/item.blade.php`.
+- **Capture with a target:** the capture sheet (phone, and `C` on the desktop while a session runs) has optional chips
+  **To-do, Task, Später, Erinnerung**. None picked = the Inbox, as before; tapping a picked chip again clears it, and the
+  chip stays picked for the next capture. Erinnerung shows day chips (Morgen, Übermorgen, then weekday names) and makes
+  a reminder, not a task. The desktop top-bar line, the REST API and MCP still capture into the Inbox only.
+- The server validates the target (`ShellCaptureController::TARGETS`, a reminder needs `remind_on`); filing into a list
+  is a capture plus a move in one transaction (`Capture::into`), so it lands where a move would put it.
+- **„Rückgängig" uses a signed URL** from the capture's answer, valid 10 minutes, for exactly the item or reminder it
+  made. The unsigned undo still only takes back an untouched Inbox item.
 
 ## Board follow-ups (step 5.4)
 

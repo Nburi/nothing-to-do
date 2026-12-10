@@ -39,6 +39,17 @@ return [
         'block' => 'Block',
     ],
     // Step 4.6: the „Wichtig" marker (R5), the only priority.
+    // TEST_NOTES item 4: swiping a row on the phone.
+    'swipe' => [
+        'todos' => 'To-do',
+        'tasks' => 'Task',
+        'start' => 'Start',
+        'edit' => 'Edit',
+        'hint_left' => 'Task',
+        'hint_middle' => 'swipe to sort',
+        'hint_right' => 'To-do',
+        'hint_label' => 'Swipe right to put an item into To-dos, left into Tasks.',
+    ],
     'important' => [
         'label' => 'Important',
         'mark' => 'Mark as important',
@@ -275,6 +286,7 @@ return [
         'edit' => 'Edit',
         'move' => 'To another list',
         'delete' => 'Delete',
+        'done' => 'Done',
     ],
     // Step 4.2: the early warning and the crunch screen.
     'crunch' => [

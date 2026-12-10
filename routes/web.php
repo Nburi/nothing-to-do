@@ -141,6 +141,12 @@ Route::delete('/board/capture/{task}', [ShellCaptureController::class, 'destroy'
     ->whereNumber('task')
     ->name('shell.capture.undo');
 
+// Undo for a reminder made by the capture line (TEST_NOTES item 6). Signed: only the one just made.
+Route::delete('/board/capture/reminder/{reminder}', [ShellCaptureController::class, 'destroyReminder'])
+    ->middleware(['auth', 'signed:relative', 'throttle:60,1'])
+    ->whereNumber('reminder')
+    ->name('shell.capture.undo_reminder');
+
 // Public, guest-readable mirror of the Hilfe-Center — see App\Livewire\
 // PublicHelp for why this is a separate route/component from /app/help
 // rather than that one made guest-safe. Deliberately outside /app, so

@@ -115,6 +115,33 @@ final class ItemEditor
         return $task;
     }
 
+    /**
+     * "Erledigt" straight from a row of the board, without a session (TEST_NOTES 5). The task of a
+     * running session is finished from its session card, so it is refused here like a delete.
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException
+     * @throws ItemLocked when the task is the one of the running session
+     */
+    public function complete(User $user, int $taskId, ?CarbonImmutable $now = null): Task
+    {
+        $task = $this->find($user, $taskId);
+
+        $session = app(FocusSession::class)->current($user, $now ?? CarbonImmutable::now());
+        if ($session->phase !== Phase::Idle && $session->taskId === $task->id) {
+            throw new ItemLocked;
+        }
+
+        return TaskMutator::applyUpdate($task, $user, ['is_completed' => true]);
+    }
+
+    /** Open a task again that was just ticked off (the toast's "Rückgängig"). */
+    public function reopen(User $user, int $taskId): Task
+    {
+        $task = Task::forUser($user)->where('is_completed', true)->findOrFail($taskId);
+
+        return TaskMutator::applyUpdate($task, $user, ['is_completed' => false]);
+    }
+
     /** Take a deleted item back, exactly where it was (the toast's "Rückgängig"). */
     public function restore(User $user, int $taskId): Task
     {

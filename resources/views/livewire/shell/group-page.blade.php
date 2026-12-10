@@ -10,11 +10,11 @@
     $input = 'min-h-11 wb:min-h-10 rounded-card border bg-paper px-3 text-sm text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent';
 @endphp
 <div id="content" class="min-h-dvh pb-[calc(152px+env(safe-area-inset-bottom))] wb:pb-0">
-    @include('shell.projects-chrome', ['part' => 'head', 'back' => route('shell.projects'), 'backLabel' => __('projects.back')])
+    @include('shell.projects-chrome', ['part' => 'head', 'title' => $group->name, 'back' => route('shell.projects'), 'backLabel' => __('projects.back')])
 
     <div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4" role="status" data-notice>
             @if ($notice)
-            <p wire:key="notice-{{ md5($notice) }}" x-data x-init="setTimeout(() => $wire.dismiss(), 10000)" class="pointer-events-auto flex max-w-md items-center gap-3 rounded-card bg-deep px-4 py-2.5 text-sm font-medium text-on-deep shadow-card">
+            <p wire:key="notice-{{ md5($notice) }}" x-data="autoDismiss({ undo: @js((bool) $undo), call: 'dismiss' })" x-show="show" x-transition.opacity class="pointer-events-auto flex max-w-md items-center gap-3 rounded-card bg-deep px-4 py-2.5 text-sm font-medium text-on-deep shadow-card">
                 <span class="min-w-0 wrap-break-word">{{ $notice }}</span>
                 @if ($undo)
                     <button type="button" wire:click="undoLast" wire:loading.attr="disabled" class="shrink-0 font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep">{{ __('projects.undo') }}</button>
@@ -42,7 +42,7 @@
             </form>
         @else
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h1 class="min-w-0 wrap-break-word font-display text-2xl text-ink" style="font-weight: var(--t-dw)">{{ $group->name }}</h1>
+                <h1 class="hidden min-w-0 wrap-break-word font-display text-2xl text-ink wb:block" style="font-weight: var(--t-dw)">{{ $group->name }}</h1>
                 <span class="text-sm text-ink-soft">{{ __('projects.group_holds', ['list' => __('projects.lists.'.$list)]) }} · {{ $doneCount }}/{{ $total }}</span>
                 <button type="button" wire:click="editName" class="text-sm font-semibold text-accent-ink hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">{{ __('projects.rename') }}</button>
                 @include('shell.owner-menu', ['kind' => 'group', 'name' => $group->name])

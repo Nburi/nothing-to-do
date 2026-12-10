@@ -33,24 +33,27 @@
 
     <div class="hidden wb:block">@include('shell.topbar', ['active' => 'week'])</div>
 
-    {{-- Stapel header: back, title, Zeitplan / Wochenplan, week and day. --}}
-    <header class="sticky top-0 z-20 flex flex-col gap-2.5 bg-paper px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))] wb:hidden">
-        <div class="flex items-center gap-2">
+    {{-- Stapel header: back, title with the week range under it, Zeitplan / Wochenplan, then the day
+         strip flanked by the week arrows (TEST_NOTES item 2: one row less than before). --}}
+    <header class="sticky top-0 z-20 flex flex-col gap-1 bg-paper pl-1 pr-4 pb-1.5 pt-[max(4px,env(safe-area-inset-top))] wb:hidden">
+        <div class="flex items-center gap-1">
             <a href="{{ route('shell.board') }}" wire:navigate class="grid size-11 wb:size-9 place-items-center rounded-full text-ink-soft hover:bg-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent" aria-label="{{ __('week.back') }}">@include('shell.icon', ['name' => 'back', 'class' => 'size-5'])</a>
-            <h1 class="min-w-0 flex-1 truncate font-display text-xl text-ink" style="font-weight: var(--t-dw)">{{ $isPlan ? __('week.plan.title') : __('week.zeit.title') }}</h1>
+            <div class="flex min-w-0 flex-1 flex-col">
+                <h1 class="truncate font-display text-xl leading-tight text-ink" style="font-weight: var(--t-dw)" data-stapel-title>{{ $isPlan ? __('week.plan.title') : __('week.zeit.title') }}</h1>
+                @unless ($isPlan)
+                    <p class="truncate font-mono text-[11.5px] text-ink-soft" data-week-range>{{ $short($dates[0]) }} – {{ $short($dates[6]) }}@if ($todayIndex === false) <button type="button" wire:click="goWeek(0)" class="ml-1 font-sans text-xs font-semibold text-accent-ink underline underline-offset-4">{{ __('week.zeit.today') }}</button>@endif</p>
+                @endunless
+            </div>
             <nav class="flex rounded-full bg-surface p-0.5" style="border: var(--t-bw) solid var(--t-line)" aria-label="{{ __('week.switch') }}">
                 <a href="{{ route('shell.week') }}" wire:navigate class="{{ $seg(! $isPlan) }} !px-2.5 !py-1 !text-xs" @if (! $isPlan) aria-current="page" @endif>{{ __('week.zeit.title') }}</a>
                 <a href="{{ route('shell.week', ['view' => 'plan']) }}" wire:navigate class="{{ $seg($isPlan) }} !px-2.5 !py-1 !text-xs" @if ($isPlan) aria-current="page" @endif>{{ __('week.plan.title') }}</a>
             </nav>
         </div>
+        <div class="flex items-center gap-1 pl-3">
         @unless ($isPlan)
-            <div class="flex items-center gap-2">
-                <button type="button" wire:click="goWeek(-1)" class="{{ $iconBtn }}" aria-label="{{ __('week.zeit.previous') }}">@include('shell.icon', ['name' => 'back', 'class' => 'size-4'])</button>
-                <p class="flex-1 text-center font-mono text-[13px] text-ink">{{ $short($dates[0]) }} – {{ $short($dates[6]) }}@if ($todayIndex === false) <button type="button" wire:click="goWeek(0)" class="ml-1 text-xs font-semibold text-accent-ink underline underline-offset-4">{{ __('week.zeit.today') }}</button>@endif</p>
-                <button type="button" wire:click="goWeek(1)" class="{{ $iconBtn }}" aria-label="{{ __('week.zeit.next') }}">@include('shell.icon', ['name' => 'back', 'class' => 'size-4 rotate-180'])</button>
-            </div>
+            <button type="button" wire:click="goWeek(-1)" class="grid h-11 w-6 shrink-0 place-items-center rounded-full text-ink-soft hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent" aria-label="{{ __('week.zeit.previous') }}">@include('shell.icon', ['name' => 'back', 'class' => 'size-4'])</button>
         @endunless
-        <div class="grid grid-cols-7 gap-1" role="tablist" aria-label="{{ __('week.grid.days') }}">
+        <div class="grid min-w-0 flex-1 grid-cols-7 gap-1" role="tablist" aria-label="{{ __('week.grid.days') }}">
             @foreach ($columns as $i => $col)
                 <button type="button" role="tab" @click="day = {{ $i }}" :aria-selected="day === {{ $i }}"
                     :class="day === {{ $i }} ? '!bg-ink !text-surface !border-ink' : ''"
@@ -61,6 +64,10 @@
                     <span class="font-mono text-[9.5px] opacity-75">{{ $col['paused'] ? __('week.grid.paused_short') : $col['sessions'].'×' }}</span>
                 </button>
             @endforeach
+        </div>
+        @unless ($isPlan)
+            <button type="button" wire:click="goWeek(1)" class="grid h-11 w-6 shrink-0 place-items-center rounded-full text-ink-soft hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent" aria-label="{{ __('week.zeit.next') }}">@include('shell.icon', ['name' => 'back', 'class' => 'size-4 rotate-180'])</button>
+        @endunless
         </div>
     </header>
 
@@ -109,7 +116,7 @@
             @endif
 
             {{-- The time grid. --ph is one hour in pixels; blocks are placed with it, so both layouts share the markup. --}}
-            <div x-ref="scroller" class="relative overflow-y-auto overscroll-contain rounded-panel bg-surface [--ph:48px] wb:[--ph:40px] max-wb:h-[calc(100dvh-230px-env(safe-area-inset-bottom))] wb:max-h-[calc(100dvh-190px)]"
+            <div x-ref="scroller" class="relative overflow-y-auto overscroll-contain rounded-panel bg-surface [--ph:48px] wb:[--ph:40px] max-wb:h-[calc(100dvh-254px-env(safe-area-inset-bottom))] wb:max-h-[calc(100dvh-190px)]"
                 style="border: var(--t-bw) solid var(--t-line)" data-week-grid>
                 <div class="sticky top-0 z-20 hidden grid-cols-[44px_repeat(7,minmax(0,1fr))] bg-surface wb:grid" style="border-bottom: var(--t-bw) solid var(--t-line)">
                     <span></span>
@@ -315,7 +322,7 @@
 
     {{-- A calm line after every change, with "Rückgängig" (never a confirm). --}}
     @if ($notice)
-        <div class="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 bottom-[calc(96px+env(safe-area-inset-bottom))] wb:bottom-6" role="status" wire:key="notice-{{ md5($notice) }}" x-data x-init="setTimeout(() => $wire.dismiss(), 10000)">
+        <div class="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 bottom-[calc(96px+env(safe-area-inset-bottom))] wb:bottom-6" role="status" wire:key="notice-{{ md5($notice) }}" x-data="autoDismiss({ undo: @js((bool) $undo), call: 'dismiss' })" x-show="show" x-transition.opacity>
             <p class="pointer-events-auto flex max-w-xl items-center gap-3 rounded-card bg-deep px-4 py-2.5 text-sm font-medium text-on-deep shadow-card">
                 <span class="min-w-0 wrap-break-word">{{ $notice }}</span>
                 @if ($undo)

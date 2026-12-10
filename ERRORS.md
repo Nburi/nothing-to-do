@@ -2,6 +2,24 @@
 
 Errors and surprises worth remembering, with the fix. Newest first.
 
+## "Bearbeiten does nothing" was a measurement artefact; board check-off was missing (2026-12-10)
+
+**Symptom.** A multi-day test reported that tasks on the desktop board could neither be edited nor ticked off.
+The first reproduction attempt was made against `main`, where both work (the notes' code pointers were written
+against `main`, but the tester used `refactor/refactor`). On `refactor/refactor`, a Playwright check also seemed to
+confirm "Bearbeiten" in the ⋯ menu doing nothing: no dialog after 1.5 s, and later 3 to 7 s until it appeared.
+
+**Cause.** No bug in editing. Playwright's `locator.click()` waits until the menu item is stable after the popover
+animation, which made the delay look like the app's. Measured inside the page (click via `element.click()`, poll for
+`[data-item-editor]`), the request goes out after 6 ms and the sheet shows after ~300 ms. Check-off, however, was
+really missing: the circle on a board row (`shell/item.blade.php`) was a decorative `<span aria-hidden>`; tasks
+could only be finished from the session card.
+
+**Fix.** The circle is now the `done` action (`ActionRegistry`), sending `item-done` to `ItemEditor`, which ticks
+the task off through `TaskMutator` (streak, Agenda sync as everywhere) with a "Rückgängig" toast. The task of a
+running session is refused like a delete. **Lessons:** check which branch a tester used before reproducing (the
+screenshots show it), and time UI latency in the page, not through Playwright's actionability waits.
+
 ## Push does not subscribe: the card does nothing or says it failed (2026-12-01)
 
 **Symptom.** On the dev server, "Mitteilungen erlauben" did nothing, on the phone and on the desktop alike. The old

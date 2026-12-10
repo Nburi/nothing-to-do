@@ -9,6 +9,10 @@ return [
     'undo_gone' => 'That can no longer be taken back. It is in the Inbox.',
     'undone' => 'Taken back.',
     'request_failed' => 'That did not work just now. Check your connection and try again.',
+    'saved_to' => ['todos' => 'In your To-dos.', 'tasks' => 'In your Tasks.', 'later' => 'In Later.'],
+    'saved_reminder' => 'Reminder for :day.',
+    'undo_gone_reminder' => 'That can no longer be taken back. The reminder stays.',
+    'days' => ['today' => 'today', 'tomorrow' => 'tomorrow', 'after_tomorrow' => 'the day after tomorrow'],
     'line' => [
         'label' => 'Capture',
         'placeholder' => 'What is on your mind?',
@@ -20,6 +24,16 @@ return [
         'undo' => 'Undo',
         'close' => 'Close',
         'shortcut' => 'C',
+        'target_label' => 'Where to',
+        'day_label' => 'Day of the reminder',
+        'day_missing' => 'Pick a day for the reminder.',
+        'targets' => ['todos' => 'To-do', 'tasks' => 'Task', 'later' => 'Later', 'reminder' => 'Reminder'],
+        'hints' => [
+            'todos' => 'Goes straight to your To-dos. Enter saves.',
+            'tasks' => 'Goes straight to your Tasks. Enter saves.',
+            'later' => 'Goes to Later. Enter saves.',
+            'reminder' => 'Reminder for the chosen day. Enter saves.',
+        ],
     ],
     'tokens' => [
         'title' => 'Shortcut for capturing',

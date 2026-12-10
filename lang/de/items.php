@@ -9,6 +9,7 @@ return [
         'move' => 'Verschieben nach',
         'move_to' => 'Nach :list',
         'delete' => 'Löschen',
+        'done' => 'Erledigt: :title',
     ],
     'sheet' => [
         'title' => 'Bearbeiten',
@@ -33,6 +34,8 @@ return [
         'undo' => 'Rückgängig',
         'edit_undone' => 'Änderung zurückgenommen.',
         'delete_undone' => '«:title» ist wieder da.',
+        'done' => '«:title» erledigt.',
+        'done_undone' => '«:title» ist wieder offen.',
         'dismiss' => 'Schliessen',
     ],
     'errors' => [

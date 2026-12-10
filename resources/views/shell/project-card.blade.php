@@ -32,7 +32,7 @@
     @else
         <ul class="flex flex-col gap-1.5">
             @foreach ($bundle->visible as $task)
-                <li wire:key="card-step-{{ $task->id }}" class="flex items-start gap-2.5 rounded-card bg-paper px-3 py-2 text-sm" style="border: var(--t-bw) solid var(--t-line)">
+                <li wire:key="card-step-{{ $task->id }}" class="flex items-center gap-3 rounded-card bg-paper px-3 py-2 text-sm" style="border: var(--t-bw) solid var(--t-line)">
                     <div class="min-w-0 flex-1">
                         <p title="{{ $task->title }}" class="line-clamp-3 font-medium leading-snug wrap-break-word text-ink">{{ $task->title }}</p>
                         @if ($meta = \App\Shell\TaskFace::meta($task))<p class="mt-0.5 text-xs text-ink-faint">{{ __('projects.lists.'.$task->list) }} · {{ $meta }}</p>@endif
@@ -40,7 +40,7 @@
                     @if (in_array($task->list, \App\Models\Task::WORK_LISTS, true))
                         <button type="button" wire:click="start({{ $task->id }})" wire:loading.attr="disabled" @disabled($locked)
                             title="{{ $locked ? __('projects.not_now') : __('projects.start') }}" aria-label="{{ __('projects.start') }}: {{ $task->title }}"
-                            class="-my-1 grid size-11 wb:size-9 shrink-0 place-items-center rounded-full bg-accent text-accent-fg transition hover:brightness-110 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-40">
+                            class="grid size-10 wb:size-9 shrink-0 place-items-center rounded-full bg-accent text-accent-fg transition hover:brightness-110 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-40">
                             @include('shell.icon', ['name' => 'play', 'class' => 'size-4'])
                         </button>
                     @endif

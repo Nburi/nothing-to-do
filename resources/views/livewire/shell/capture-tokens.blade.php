@@ -5,7 +5,7 @@
     </div>
 
     @if ($notice)
-        <p class="rounded-card bg-accent-soft px-3 py-2 text-sm text-ink" role="status">{{ $notice }}</p>
+        <p wire:key="tokens-notice-{{ md5($notice) }}" x-data="autoDismiss({ call: 'dismiss' })" x-show="show" x-transition.opacity class="rounded-card bg-accent-soft px-3 py-2 text-sm text-ink" role="status">{{ $notice }}</p>
     @endif
 
     @if ($plain)

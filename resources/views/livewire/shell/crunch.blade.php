@@ -50,7 +50,7 @@
 
                 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain" wire:loading.class="opacity-70" wire:target="shrink,moveSoft,moveHard,drop,addTime,undoAt">
                     @if ($notice)
-                        <p wire:key="crunch-notice-{{ md5($notice) }}" x-data x-init="setTimeout(() => $wire.dismissNotice(), 10000)" class="mx-5 mt-3 rounded-card bg-accent-soft px-3 py-2 text-sm text-ink" role="status">{{ $notice }}</p>
+                        <p wire:key="crunch-notice-{{ md5($notice) }}" x-data="autoDismiss({ clear: 'notice' })" x-show="show" x-transition.opacity class="mx-5 mt-3 rounded-card bg-accent-soft px-3 py-2 text-sm text-ink" role="status">{{ $notice }}</p>
                     @endif
 
                     {{-- Day bars: sessions free against the work planned, the overflow hatched. --}}

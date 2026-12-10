@@ -59,9 +59,8 @@
              through here, so no ring and nothing to click. --}}
         <div
             wire:key="welcome-only"
-            x-data="{ show: true }"
+            x-data="autoDismiss()"
             x-show="show"
-            x-init="setTimeout(() => show = false, 5000)"
             x-transition:enter="transition duration-200 ease-out"
             x-transition:enter-start="opacity-0 translate-y-2"
             x-transition:enter-end="opacity-100 translate-y-0"
