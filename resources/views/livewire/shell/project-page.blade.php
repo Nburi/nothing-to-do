@@ -19,7 +19,7 @@
     $loose = $steps->filter(fn ($t) => $t->stage_id === null || ! $stages->contains('id', $t->stage_id))->values();
 @endphp
 <div id="content" class="min-h-dvh pb-[calc(88px+env(safe-area-inset-bottom))] wb:pb-0">
-    @include('shell.projects-chrome', ['part' => 'head', 'back' => route('shell.projects'), 'backLabel' => __('projects.back')])
+    @include('shell.projects-chrome', ['part' => 'head', 'title' => $project->name, 'back' => route('shell.projects'), 'backLabel' => __('projects.back')])
 
     <div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4" role="status" data-notice>
             @if ($notice)
@@ -52,7 +52,7 @@
             </form>
         @else
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h1 class="min-w-0 wrap-break-word font-display text-2xl text-ink" style="font-weight: var(--t-dw)">{{ $project->name }}</h1>
+                <h1 class="hidden min-w-0 wrap-break-word font-display text-2xl text-ink wb:block" style="font-weight: var(--t-dw)">{{ $project->name }}</h1>
                 <span class="text-sm text-ink-soft">{{ __('projects.kind_project') }}@if ($stages->isNotEmpty() && $bundle->stage) · {{ __('projects.card.stage', ['number' => $bundle->stageNumber, 'count' => $bundle->stageCount]) }}@endif</span>
                 <button type="button" wire:click="editName" class="text-sm font-semibold text-accent-ink hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">{{ __('projects.rename') }}</button>
                 @include('shell.owner-menu', ['kind' => 'project', 'name' => $project->name])

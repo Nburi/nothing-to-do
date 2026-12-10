@@ -9,10 +9,7 @@
 @endphp
 <div id="content" class="min-h-dvh pb-[calc(88px+env(safe-area-inset-bottom))] wb:pb-0">
     <div class="hidden wb:block">@include('shell.topbar', ['active' => 'ideas'])</div>
-    <header class="sticky top-0 z-20 flex items-center gap-2 bg-paper px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))] wb:hidden">
-        <a href="{{ route('shell.board') }}" wire:navigate class="grid size-11 wb:size-9 place-items-center rounded-full text-ink-soft hover:bg-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent" aria-label="{{ __('shell.ideas.back') }}">@include('shell.icon', ['name' => 'back', 'class' => 'size-5'])</a>
-        <span class="font-display text-[15px] text-ink" style="font-weight: var(--t-dw)">nothing-to-do</span>
-    </header>
+    <x-shell.stapel-head :title="__('shell.ideas.title')" :back-label="__('shell.ideas.back')" />
 
     <div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4" role="status">
             @if ($notice)
@@ -30,7 +27,7 @@
 
     <main class="mx-auto flex max-w-6xl flex-col gap-5 px-4 pt-4 wb:px-6 wb:py-8">
         <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-            <div class="min-w-0">
+            <div class="hidden min-w-0 wb:block">
                 <h1 class="font-display text-2xl text-ink" style="font-weight: var(--t-dw)">{{ __('shell.ideas.title') }}</h1>
                 <p class="mt-1 max-w-[62ch] text-sm text-ink-soft">{{ __('shell.ideas.intro') }}</p>
             </div>

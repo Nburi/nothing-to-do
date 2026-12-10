@@ -163,6 +163,19 @@ class ImportantMarkerTest extends TestCase
             ->assertDontSee('Hier starten');
     }
 
+    public function test_on_the_phone_the_band_folds_into_one_line_and_the_desk_keeps_it_open(): void
+    {
+        // TEST_NOTES item 2: the Stapel band starts closed (count and first title), so the list piles fit
+        // on the first screen; the Werkbank band has no toggle.
+        $this->block('21:00', '22:00');
+        $this->task('Zahnarzt anrufen', 'tasks', ['is_important' => true]);
+
+        $html = $this->board()->html();
+        $this->assertSame(1, substr_count($html, 'data-important-toggle'));
+        $this->assertStringContainsString('x-data="{ open: false }"', $html);
+        $this->assertStringContainsString('· Zahnarzt anrufen', $html);
+    }
+
     public function test_the_reminder_can_start_a_marked_task_by_hand(): void
     {
         $this->block('21:00', '22:00');

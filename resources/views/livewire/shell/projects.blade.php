@@ -10,7 +10,12 @@
     $btn = 'inline-flex min-h-11 wb:min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-card px-3 text-sm font-semibold transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50';
 @endphp
 <div id="content" class="min-h-dvh pb-[calc(88px+env(safe-area-inset-bottom))] wb:pb-0">
-    @include('shell.projects-chrome', ['part' => 'head'])
+    <div class="hidden wb:block">@include('shell.topbar', ['active' => 'projects'])</div>
+    {{-- Stapel: title and the two "new" buttons share the header row (TEST_NOTES item 2). --}}
+    <x-shell.stapel-head :title="__('projects.title')">
+        <button type="button" wire:click="open('project')" class="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-card bg-accent px-2.5 text-sm font-semibold text-accent-fg hover:brightness-110 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">@include('shell.icon', ['name' => 'plus', 'class' => 'size-4']) {{ __('projects.new_project') }}</button>
+        <button type="button" wire:click="open('group')" class="ml-1.5 inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-card border border-line bg-surface px-2.5 text-sm font-semibold text-ink hover:bg-paper focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">@include('shell.icon', ['name' => 'plus', 'class' => 'size-4']) {{ __('projects.new_group') }}</button>
+    </x-shell.stapel-head>
 
     <div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4" role="status">
             @if ($notice)
@@ -22,7 +27,7 @@
     </div>
 
     <main class="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-2 pb-10 wb:px-6 wb:pt-6">
-        <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="hidden flex-wrap items-end justify-between gap-3 wb:flex">
             <div class="flex min-w-0 flex-col gap-1">
                 <h1 class="font-display text-2xl text-ink" style="font-weight: var(--t-dw)">{{ __('projects.title') }}</h1>
                 <p class="text-sm text-ink-soft">{{ __('projects.intro') }}</p>

@@ -21,16 +21,13 @@
 @endphp
 <div id="content" class="min-h-dvh pb-[calc(88px+env(safe-area-inset-bottom))] wb:pb-0">
     <div class="hidden wb:block">@include('shell.topbar', ['active' => 'review'])</div>
-    <header class="sticky top-0 z-20 flex items-center gap-2 bg-paper px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))] wb:hidden">
-        <a href="{{ route('shell.board') }}" wire:navigate class="grid size-11 wb:size-9 place-items-center rounded-full text-ink-soft hover:bg-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent" aria-label="{{ __('shell.review.back') }}">@include('shell.icon', ['name' => 'back', 'class' => 'size-5'])</a>
-        <span class="font-display text-[15px] text-ink" style="font-weight: var(--t-dw)">nothing-to-do</span>
-    </header>
+    <x-shell.stapel-head :title="__($r['isSunday'] ? 'shell.review.title' : 'shell.review.title_last')" :back-label="__('shell.review.back')" />
 
     <main class="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-2 wb:px-6 wb:py-8" data-review>
         <div class="flex flex-col gap-3">
             <div>
-                <h1 class="font-display text-2xl text-ink" style="font-weight: var(--t-dw)">{{ __($r['isSunday'] ? 'shell.review.title' : 'shell.review.title_last') }}</h1>
-                <p class="mt-1 text-sm text-ink-soft">{{ __('shell.review.subtitle', ['today' => $day($r['today'], 'day_long'), 'range' => $range]) }}</p>
+                <h1 class="hidden font-display text-2xl text-ink wb:block" style="font-weight: var(--t-dw)">{{ __($r['isSunday'] ? 'shell.review.title' : 'shell.review.title_last') }}</h1>
+                <p class="text-sm text-ink-soft wb:mt-1">{{ __('shell.review.subtitle', ['today' => $day($r['today'], 'day_long'), 'range' => $range]) }}</p>
             </div>
             <p class="max-w-[46ch] text-[17px] font-medium leading-snug text-ink wb:text-[19px]" data-review-sentence style="text-wrap: pretty">
                 {{ __('shell.review.sentence.'.$past['kind'], ['total' => $past['total'], 'average' => $past['average']]) }}
