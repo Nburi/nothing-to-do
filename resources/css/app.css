@@ -1448,6 +1448,6 @@ body[data-step-lift] [data-notice] {
 */
 @layer components {
   .task-action {
-    @apply -my-1 grid size-11 shrink-0 place-items-center rounded-full transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40 wb:absolute wb:top-1.5 wb:m-0 wb:size-9 wb:opacity-0 wb:shadow-card wb:group-hover:opacity-100 wb:focus-visible:opacity-100;
+    @apply -my-1 grid size-11 shrink-0 place-items-center rounded-full transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40 wb:absolute wb:top-1.5 wb:m-0 wb:size-9 wb:opacity-0 wb:shadow-card wb:group-hover:opacity-100 wb:group-focus-within:opacity-100 wb:focus-visible:opacity-100;
   }
 }

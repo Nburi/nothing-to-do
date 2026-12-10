@@ -22,6 +22,8 @@ final readonly class IdeaOffer
         public int $alternatives = 0,
         /** For Deadlines: the task whose deadline does not fit. */
         public ?Task $blocking = null,
+        /** For Mine: taking it back would show an idea (else "Doch eine Idee zeigen" leads nowhere, O6). */
+        public bool $revealable = false,
     ) {}
 
     public function hasIdea(): bool
@@ -29,9 +31,16 @@ final readonly class IdeaOffer
         return $this->status === IdeaStatus::Offer && $this->task !== null;
     }
 
-    /** "Meins behalten" makes sense: there is a free slot now or later today that is not kept yet. */
+    /**
+     * "Meins behalten" makes sense: there is a free slot now or later today that is not kept yet. In the
+     * night, before the day's free time starts (06:00), there is nothing to keep yet (O7).
+     */
     public function canKeepMine(): bool
     {
-        return $this->slot !== null && ! $this->mine;
+        if ($this->slot === null || $this->mine) {
+            return false;
+        }
+
+        return $this->slotIsNow || $this->slot->from->format('H:i') !== sprintf('%02d:00', FreeTimeIdeas::DAY_STARTS);
     }
 }

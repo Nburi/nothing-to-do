@@ -580,7 +580,7 @@ class Week extends Component
                 'paused' => $pauses->has($date),
                 'note' => $pauses->get($date) ?: null,
                 'sessions' => count($slots),
-                'blocks' => $this->lanes(array_map(fn (Block $b) => $this->blockArray($b, $slots, $b->templateId !== null ? 'occ' : 'once'), $blocks[$date])),
+                'blocks' => $this->lanes(array_map(fn (Block $b) => $this->blockArray($b, $slots, $b->templateId !== null ? 'occ' : 'once', $blocks[$date]), $blocks[$date])),
                 // What a paused day would have had: shown pale, never counted (B6).
                 'ghosts' => $this->lanes(array_map(fn (Block $b) => $this->blockArray($b, [], 'ghost'), $ghosts[$date] ?? [])),
             ];
@@ -614,15 +614,18 @@ class Week extends Component
                 'note' => null,
                 'sessions' => count($slots),
                 'ghosts' => [],
-                'blocks' => $this->lanes(array_map(fn (Block $b) => ['date' => (string) $weekday] + $this->blockArray($b, $slots, 'tpl'), $blocks)),
+                'blocks' => $this->lanes(array_map(fn (Block $b) => ['date' => (string) $weekday] + $this->blockArray($b, $slots, 'tpl', $blocks), $blocks)),
             ];
         }
 
         return $columns;
     }
 
-    /** @param  list<SessionSlot>  $slots */
-    private function blockArray(Block $block, array $slots, string $kind): array
+    /**
+     * @param  list<SessionSlot>  $slots
+     * @param  list<Block>  $siblings  the blocks of the same day, so overlapping blocks do not count a session twice
+     */
+    private function blockArray(Block $block, array $slots, string $kind, array $siblings = []): array
     {
         $category = $block->categoryId === null ? null : $this->categories->get($block->categoryId);
         $start = $block->start->format('H:i');
@@ -646,10 +649,37 @@ class Week extends Component
             'color' => $category?->color,
             'tint' => $category === null ? $block->tint : null,
             'pomodoro' => (bool) $category?->pomodoro_enabled,
-            'sessions' => count(array_filter($slots, fn (SessionSlot $s) => $s->categoryId === $block->categoryId
-                && $s->start->gte($block->start) && $s->start->lt($block->end))),
+            'sessions' => $this->sessionsOf($block, $slots, $siblings),
             'changed' => $block->changed,
         ];
+    }
+
+    /**
+     * The sessions of one block. Blocks of one category may overlap and the engine merges them, so a
+     * session starting inside the overlap belongs to the block that starts first (4.5 #4): the
+     * block chips then add up to the day chip.
+     *
+     * @param  list<SessionSlot>  $slots
+     * @param  list<Block>  $siblings
+     */
+    private function sessionsOf(Block $block, array $slots, array $siblings): int
+    {
+        usort($siblings, fn (Block $a, Block $b) => $a->start <=> $b->start);
+
+        $count = 0;
+        foreach ($slots as $slot) {
+            if ($slot->categoryId !== $block->categoryId) {
+                continue;
+            }
+            foreach ($siblings ?: [$block] as $candidate) {
+                if ($candidate->categoryId === $slot->categoryId && $slot->start->gte($candidate->start) && $slot->start->lt($candidate->end)) {
+                    $count += $candidate === $block ? 1 : 0;
+                    break;
+                }
+            }
+        }
+
+        return $count;
     }
 
     /**

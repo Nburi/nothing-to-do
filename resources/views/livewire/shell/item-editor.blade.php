@@ -21,6 +21,7 @@
                 <label class="flex min-w-0 flex-col gap-1">
                     <span class="{{ $label }}">{{ __('items.sheet.title_label') }}</span>
                     <input type="text" wire:model="title" maxlength="{{ \App\Services\Planning\Capture::MAX_LENGTH }}" autocomplete="off" autofocus
+                        x-data x-on:input="document.getElementById('item-editor-title-error')?.setAttribute('hidden', ''); $el.removeAttribute('aria-invalid')"
                         @class(['h-11 min-w-0 rounded-card bg-paper px-3 text-base text-ink focus:outline-hidden focus:ring-2 focus:ring-accent', 'border-bad' => $errors->has('title'), 'border-line' => ! $errors->has('title')])
                         style="border-width: var(--t-bw)" @error('title') aria-invalid="true" aria-describedby="item-editor-title-error" @enderror>
                     @error('title') <span data-field-error role="alert" id="item-editor-title-error" class="text-xs font-semibold text-bad">{{ $message }}</span> @enderror

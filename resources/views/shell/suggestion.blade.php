@@ -35,7 +35,7 @@
                 <span class="rounded-[5px] border border-dashed border-ink-faint px-1.5 py-px font-mono text-[11px] text-ink-soft">{{ $soft }}</span>
             @endif
         </div>
-        <h2 data-fold-title class="font-display text-[22px] leading-tight text-balance wrap-break-word text-ink" style="font-weight: var(--t-dw)">{{ $task->title }}</h2>
+        <h2 data-fold-title title="{{ $task->title }}" class="line-clamp-4 font-display text-[22px] leading-tight text-balance wrap-break-word text-ink" style="font-weight: var(--t-dw)">{{ $task->title }}</h2>
         @if ($s->startWith)
             <p data-fold-start class="text-sm text-ink-soft"><span class="mr-1.5 font-mono text-[10.5px] font-medium uppercase tracking-wider text-accent-ink">{{ __('shell.start_with') }}</span>{{ $s->startWith }}</p>
         @endif
@@ -49,7 +49,7 @@
                 class="inline-flex min-h-11 flex-1 basis-36 items-center justify-center gap-2 whitespace-nowrap rounded-card bg-accent px-3 font-semibold text-accent-fg transition hover:brightness-110 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60"
             >
                 @include('shell.icon', ['name' => 'play', 'class' => 'size-4'])
-                {{ __('shell.start', ['minutes' => $s->pick?->minutes ?? 25]) }}
+                {{ __('shell.start', ['minutes' => (new \App\Planning\Rhythm)->workMinutes]) }}
             </x-shell.action>
             <x-shell.action
                 key="swap" :layout="$layout" mode="board"

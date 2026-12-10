@@ -12,7 +12,9 @@ use App\Planning\Pick\Pick;
 use App\Planning\Pick\PickCandidate;
 use App\Planning\Pick\PickEngine;
 use App\Planning\Pick\TodoBundler;
+use App\Planning\Rhythm;
 use App\Planning\SessionSlot;
+use App\Planning\Size;
 use App\Services\Projects\NextSteps;
 use App\Support\UserClock;
 use Carbon\CarbonImmutable;
@@ -119,9 +121,12 @@ final class Suggestions
         for ($i = 0; $remaining !== [] && $i < count($slots);) {
             $bundle = $this->bundler->bundle($remaining);
             $ids = array_map(fn (Pick $p) => $p->taskId, $bundle);
+            // A long task is shown with the minutes that fit into this block, not its whole size (round 4:
+            // "2 Aufgaben · 100 min" under a one hour block).
+            $room = (count($slots) - $i) * (new Rhythm)->workMinutes;
             $sessions[] = [
                 'start' => $slots[$i]->start,
-                'rows' => array_map(fn (Pick $p) => ['task' => $context->tasks[$p->taskId], 'minutes' => $p->minutes], $bundle),
+                'rows' => array_map(fn (Pick $p) => ['task' => $context->tasks[$p->taskId], 'minutes' => min($p->minutes, $room)], $bundle),
             ];
             $i += $this->bundler->slotsOf($bundle);
             $remaining = array_values(array_filter($remaining, fn (Pick $p) => ! in_array($p->taskId, $ids, true)));
@@ -197,7 +202,15 @@ final class Suggestions
         $picks = $this->rank($context, $battery, $exclude);
         $picks = $picks === [] ? $this->rank($context, $battery, [$afterTaskId]) : $picks;
 
-        return $picks[0]->taskId ?? null;
+        $next = $picks[0] ?? null;
+
+        // A tired evening (battery "Leer") must not roll into the big thing by itself (O15, R1 to R3):
+        // only a small step carries on inside the session, the big one waits on the board for a tap.
+        if ($next !== null && $battery === Battery::Low && ! $next->shrunk && in_array($context->tasks[$next->taskId]->effectiveSize(), [Size::Long, Size::Block], true)) {
+            return null;
+        }
+
+        return $next?->taskId;
     }
 
     /**

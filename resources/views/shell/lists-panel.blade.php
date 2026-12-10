@@ -24,9 +24,17 @@
             class="{{ $tabClass }}">{{ __('shell.important.label') }} <span class="font-mono text-xs font-normal">{{ $important->count() }}</span></button>
     </div>
     <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+        @if ($locked)
+            {{-- O8: the start buttons are disabled while a session runs; say why in plain sight, not only in a tooltip. --}}
+            <p class="mb-2 px-1 text-xs text-ink-faint" data-locked-hint>{{ __('shell.session.not_now') }}</p>
+        @endif
         @foreach (\App\Models\Task::LISTS as $list)
             <div x-show="peek === '{{ $list }}'" x-cloak class="flex flex-col gap-2" role="tabpanel" aria-label="{{ __('shell.lists.'.$list) }}">
             <ul @if (in_array($list, \App\Models\Task::WORK_LISTS, true)) data-order-list x-data="boardOrder(@js(['text' => __('shell.order')]))" @endif class="flex flex-col gap-2">
+                @if (in_array($list, \App\Models\Task::WORK_LISTS, true) && $mode === 'board' && $layout === 'stapel' && $entries[$list]->count() > 1)
+                    {{-- 4.5 #2: the long press that lifts a card is invisible, so say it once, quietly (touch only). --}}
+                    <li class="px-1 text-xs text-ink-faint" data-order-hint>{{ __('shell.order.touch_hint') }}</li>
+                @endif
                 @if ($list === 'inbox' && $counts['inbox'] > 0)
                     <li>
                         <x-shell.action key="sort" :layout="$layout" :mode="$mode" wire:click="$dispatch('open-sort')" @click="peek = null"
@@ -54,7 +62,11 @@
                     <li class="rounded-card border border-dashed border-line p-4 text-sm text-ink-faint">{{ __('shell.empty.'.$list) }}</li>
                 @endif
                 @if ($lists[$list]->count() > \App\Livewire\Shell\Board::LIST_LIMIT)
-                    <li class="px-1 text-xs text-ink-faint">{{ __('shell.more_items', ['count' => $lists[$list]->count() - \App\Livewire\Shell\Board::LIST_LIMIT]) }}</li>
+                    @if ($list === 'inbox')
+                        <li><x-shell.action key="sort" :layout="$layout" :mode="$mode" wire:click="$dispatch('open-sort')" @click="peek = null" class="px-1 text-xs text-ink-soft underline decoration-line underline-offset-4 hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">{{ __('shell.more_items', ['count' => $lists[$list]->count() - \App\Livewire\Shell\Board::LIST_LIMIT]) }}</x-shell.action></li>
+                    @else
+                        <li class="px-1 text-xs text-ink-faint">{{ __('shell.more_items', ['count' => $lists[$list]->count() - \App\Livewire\Shell\Board::LIST_LIMIT]) }}</li>
+                    @endif
                 @endif
             </ul>
             @if ($resting[$list]->isNotEmpty())

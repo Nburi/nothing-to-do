@@ -6,6 +6,8 @@ return [
     'weekdays_required' => 'Pick at least one weekday.',
     'category_name_required' => 'Give the category a name.',
     'area_name_required' => 'Give the area a name.',
+    'area_name_long' => 'The area name is too long (60 characters at most).',
+    'area_name_taken' => 'This area already exists.',
     'end_after_start' => 'The end must be after the start.',
     'title_or_category' => 'Give the block a name or pick a category.',
     'too_short' => 'A block lasts at least :minutes minutes.',

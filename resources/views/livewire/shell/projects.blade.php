@@ -9,7 +9,7 @@
     $resting = $bundles->filter(fn ($b) => $b->open === 0);
     $btn = 'inline-flex min-h-11 wb:min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-card px-3 text-sm font-semibold transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50';
 @endphp
-<div id="content" class="min-h-dvh pb-[calc(88px+env(safe-area-inset-bottom))] wb:pb-0">
+<div id="content" class="min-h-dvh pb-[calc(152px+env(safe-area-inset-bottom))] wb:pb-0">
     @include('shell.projects-chrome', ['part' => 'head'])
 
     <div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4" role="status">
