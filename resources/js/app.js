@@ -2,6 +2,7 @@ import Sortable from 'sortablejs';
 import './week-editor';
 import './step-drag';
 import './board-order';
+import './item-swipe';
 import './popover';
 import './api-docs';
 

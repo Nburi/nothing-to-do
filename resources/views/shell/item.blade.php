@@ -9,6 +9,19 @@
     // Step 4.6 (R5): „Wichtig" is shown by shape and word as well as colour: a solid flag, the word, a thicker edge.
     $marked = (bool) $task->is_important;
     $key = $layout.'-'.$mode.'-'.(isset($keyScope) ? $keyScope.'-' : '').'item-'.$task->id;
+    // TEST_NOTES item 4: on the phone a row can be swiped (resources/js/item-swipe.js).
+    // Inbox: right = To-do, left = Task. To-do / Task: right = Starten, left = Bearbeiten.
+    $swipe = $layout === 'stapel' ? match (true) {
+        $task->list === 'inbox' => ['right' => 'todos', 'left' => 'tasks'],
+        $canStart => ['right' => 'start', 'left' => 'edit'],
+        default => null,
+    } : null;
+    $swipeLook = [
+        'todos' => ['bg' => 'var(--t-area-2)', 'fg' => '#fff'],
+        'tasks' => ['bg' => 'var(--t-area-1)', 'fg' => '#fff'],
+        'start' => ['bg' => 'var(--t-accent)', 'fg' => 'var(--t-accent-fg)'],
+        'edit' => ['bg' => 'var(--t-soft)', 'fg' => 'var(--t-bg)'],
+    ];
 @endphp
 <li
     wire:key="{{ $key }}"
@@ -18,9 +31,26 @@
         'group relative flex items-start gap-2.5 rounded-card bg-surface px-3 py-2.5 text-sm',
         'ring-3 ring-accent-soft' => $suggested ?? false,
         'shadow-[inset_4px_0_0_var(--t-warn)]' => $marked,
+        'touch-pan-y' => $swipe !== null,
     ])
     style="border: var(--t-bw) solid {{ ($suggested ?? false) ? 'var(--t-accent)' : 'var(--t-line)' }}"
+    @if ($swipe)
+        x-data="itemSwipe(@js(['id' => $task->id] + $swipe))" data-swipe="{{ $swipe['right'] }}|{{ $swipe['left'] }}"
+        @pointerdown="down($event)" @pointermove="move($event)" @pointerup="up($event)" @pointercancel="reset()"
+        x-bind:style="rowStyle"
+    @endif
 >
+    @if ($swipe)
+        {{-- The gap the moving row opens, in the colour of the action; inside the row so it moves with it. --}}
+        @foreach (['right' => $swipe['right'], 'left' => $swipe['left']] as $side => $action)
+            <span aria-hidden="true" x-show="dir === '{{ $side }}'" x-cloak
+                @class(['pointer-events-none absolute -inset-y-px flex items-center gap-1.5 px-4 text-sm font-semibold', 'right-full justify-end rounded-l-card' => $side === 'right', 'left-full justify-start rounded-r-card' => $side === 'left'])
+                x-bind:style="panelStyle"
+                style="background: {{ $swipeLook[$action]['bg'] }}; color: {{ $swipeLook[$action]['fg'] }}">
+                <span class="whitespace-nowrap" x-bind:class="progress >= 1 ? 'scale-105' : ''" style="transition: transform 120ms">{{ $side === 'left' ? '← ' : '' }}{{ __('shell.swipe.'.$action) }}{{ $side === 'right' ? ' →' : '' }}</span>
+            </span>
+        @endforeach
+    @endif
     @if ($sortable ?? false)
         <x-shell.action key="reorder" :layout="$layout" :mode="$mode" data-grip aria-pressed="false"
             :aria-label="__('shell.order.grip_named', ['title' => $task->title])" :title="__('shell.order.grip')"
