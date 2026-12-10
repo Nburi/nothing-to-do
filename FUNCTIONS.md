@@ -54,6 +54,27 @@ the board order and grows with every step. The step notes in `docs/steps/` stay 
   only refused when it is changed.
 - Rules live in `App\Services\Planning\ItemEditor`; the sheet and the toast in `App\Livewire\Shell\ItemEditor`.
 
+## Swipe on the phone's rows and capture targets (TEST_NOTES items 4 and 6, mockup approved 2026-12-10)
+
+- **Swipe a row on the phone** (Stapel list sheets and the „Wichtig" tab; not the desktop, not a mouse):
+  - Inbox row: **right = To-do, left = Task.** The same move as „Verschieben nach" in the ⋯ menu, with its toast and
+    „Rückgängig". The Inbox tab says it once: „← Task · wischen zum Sortieren · To-do →". The sort deck stays.
+  - To-do or Task row: **left = Bearbeiten** (the item editor), **right = Starten** (presses the row's own start button,
+    so a running session blocks it the same way).
+  - Later rows have no swipe.
+- **Gestures do not fight:** a vertical move first is a scroll; the long press that lifts a row (350 ms, cancelled after
+  9 px) wins while the finger has not moved, the swipe only locks after 12 px and stops once a row is lifted; a press on
+  a button (flag, ⋯, start) belongs to the button. It commits at 40 % of the row width and springs back otherwise.
+  Code: `resources/js/item-swipe.js`, the row is `resources/views/shell/item.blade.php`.
+- **Capture with a target:** the capture sheet (phone, and `C` on the desktop while a session runs) has optional chips
+  **To-do, Task, Später, Erinnerung**. None picked = the Inbox, as before; tapping a picked chip again clears it, and the
+  chip stays picked for the next capture. Erinnerung shows day chips (Morgen, Übermorgen, then weekday names) and makes
+  a reminder, not a task. The desktop top-bar line, the REST API and MCP still capture into the Inbox only.
+- The server validates the target (`ShellCaptureController::TARGETS`, a reminder needs `remind_on`); filing into a list
+  is a capture plus a move in one transaction (`Capture::into`), so it lands where a move would put it.
+- **„Rückgängig" uses a signed URL** from the capture's answer, valid 10 minutes, for exactly the item or reminder it
+  made. The unsigned undo still only takes back an untouched Inbox item.
+
 ## Board follow-ups (step 5.4)
 
 - **The work block under the To-do session card.** Below the card the board lists what the engine plans for the rest of

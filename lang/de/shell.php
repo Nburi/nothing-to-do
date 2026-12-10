@@ -40,6 +40,17 @@ return [
         'block' => 'Block',
     ],
     // Step 4.6: the „Wichtig" marker (R5), the only priority.
+    // TEST_NOTES item 4: swiping a row on the phone.
+    'swipe' => [
+        'todos' => 'To-do',
+        'tasks' => 'Task',
+        'start' => 'Starten',
+        'edit' => 'Bearbeiten',
+        'hint_left' => 'Task',
+        'hint_middle' => 'wischen zum Sortieren',
+        'hint_right' => 'To-do',
+        'hint_label' => 'Nach rechts wischen legt ein Ding zu den To-dos, nach links zu den Tasks.',
+    ],
     'important' => [
         'label' => 'Wichtig',
         'mark' => 'Als wichtig markieren',

@@ -3,6 +3,7 @@ import { dismissTimer, TOAST_MS } from './toast-timer';
 import './week-editor';
 import './step-drag';
 import './board-order';
+import './item-swipe';
 import './popover';
 import './api-docs';
 
@@ -2514,7 +2515,7 @@ document.addEventListener('alpine:init', () => {
     window.Alpine.store('capture', {
         sheetOpen: false,
         toast: null,
-        lastId: null,
+        undoUrl: null,
         timer: null,
         open() {
             // The folded board keeps its top bar in the page (inert, invisible), so a field with a box is not
@@ -2527,30 +2528,31 @@ document.addEventListener('alpine:init', () => {
                 this.sheetOpen = true;
             }
         },
-        saved(message, id) {
+        saved(message, undoUrl) {
             this.toast = message;
-            this.lastId = id;
+            this.undoUrl = undoUrl || null;
             this.hideAfter(TOAST_MS.undo);
             window.Livewire?.dispatch('capture-saved');
         },
         /** A Livewire action did not go through (step 3.6): one calm line, no raw error. */
         failed() {
             this.toast = config().messages?.failed || null;
-            this.lastId = null;
+            this.undoUrl = null;
             this.hideAfter(TOAST_MS.error);
         },
         /** The shared toast clock (toast-timer.js): stops while the toast is hovered, focused or the tab is hidden. */
         hideAfter(ms) {
             this.timer?.stop();
-            this.timer = dismissTimer(document.querySelector('[data-capture-toast]'), ms, () => { this.toast = null; this.lastId = null; });
+            this.timer = dismissTimer(document.querySelector('[data-capture-toast]'), ms, () => { this.toast = null; this.undoUrl = null; });
         },
         async undo() {
-            const id = this.lastId;
-            if (!id) return;
+            const url = this.undoUrl;
+            if (!url) return;
             const cfg = config();
-            this.lastId = null;
+            this.undoUrl = null;
             try {
-                const response = await fetch(`${cfg.url}/${id}`, {
+                // The signed URL the capture answered with: it takes back exactly what was just made.
+                const response = await fetch(url, {
                     method: 'DELETE',
                     headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf() },
                 });
@@ -2570,6 +2572,21 @@ document.addEventListener('alpine:init', () => {
         error: '',
         offline: false,
         active: variant === 'sheet',
+        // TEST_NOTES item 6: optional target of the sheet (null = Inbox) and the day of a reminder.
+        target: null,
+        day: null,
+        get hint() {
+            const hints = config().hints || {};
+            return hints[this.target || ''] || hints[''] || '';
+        },
+        pick(target) {
+            this.target = this.target === target ? null : target;
+            this.error = '';
+            if (this.target === 'reminder' && !this.day) {
+                this.day = this.$root.querySelector('[data-capture-day]')?.dataset.captureDay || null;
+            }
+            this.$refs.input?.focus();
+        },
         focus() {
             this.active = true;
             this.$nextTick(() => this.$refs.input?.focus());
@@ -2597,11 +2614,13 @@ document.addEventListener('alpine:init', () => {
                 const response = await fetch(cfg.url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf() },
-                    body: JSON.stringify({ text: this.text }),
+                    body: JSON.stringify(this.target
+                        ? { text: this.text, target: this.target, remind_on: this.target === 'reminder' ? this.day : null }
+                        : { text: this.text }),
                 });
                 const body = await response.json().catch(() => ({}));
                 if (response.status === 422) {
-                    this.error = body.errors?.text?.[0] || body.message || cfg.messages?.empty;
+                    this.error = Object.values(body.errors || {})[0]?.[0] || body.message || cfg.messages?.empty;
                 } else if (response.status === 429) {
                     // Too many saves in a minute: not a broken connection, and the text is still in the field (4.5).
                     this.offline = true;
@@ -2610,7 +2629,7 @@ document.addEventListener('alpine:init', () => {
                     throw new Error(String(response.status));
                 } else {
                     this.text = '';
-                    window.Alpine.store('capture').saved(body.message, body.id);
+                    window.Alpine.store('capture').saved(body.message, body.undo_url);
                     this.$nextTick(() => this.$refs.input?.focus());
                 }
             } catch (e) {

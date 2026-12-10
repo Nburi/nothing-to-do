@@ -23,7 +23,7 @@
             x-bind:class="peek === 'important' ? 'bg-ink text-paper' : 'text-ink-soft hover:text-ink'"
             class="{{ $tabClass }}">{{ __('shell.important.label') }} <span class="font-mono text-xs font-normal">{{ $important->count() }}</span></button>
     </div>
-    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+    <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3">
         @foreach (\App\Models\Task::LISTS as $list)
             <div x-show="peek === '{{ $list }}'" x-cloak class="flex flex-col gap-2" role="tabpanel" aria-label="{{ __('shell.lists.'.$list) }}">
             <ul @if (in_array($list, \App\Models\Task::WORK_LISTS, true)) data-order-list x-data="boardOrder(@js(['text' => __('shell.order')]))" @endif class="flex flex-col gap-2">
@@ -34,6 +34,15 @@
                             {{ __('shell.sort_inbox', ['count' => $counts['inbox']]) }}
                         </x-shell.action>
                     </li>
+                    @if ($layout === 'stapel')
+                        {{-- TEST_NOTES item 4: a row gives no sign it can be swiped, so the list says it once. --}}
+                        <li data-swipe-hint class="flex items-center justify-between px-1 text-xs text-ink-faint">
+                            <span class="sr-only">{{ __('shell.swipe.hint_label') }}</span>
+                            <span aria-hidden="true">← {{ __('shell.swipe.hint_left') }}</span>
+                            <span aria-hidden="true">{{ __('shell.swipe.hint_middle') }}</span>
+                            <span aria-hidden="true">{{ __('shell.swipe.hint_right') }} →</span>
+                        </li>
+                    @endif
                 @endif
                 @if ($list === 'later' && $counts['later'] > 0 && $mode === 'board')
                     <li>

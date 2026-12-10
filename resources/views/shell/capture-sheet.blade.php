@@ -5,7 +5,11 @@
     $captureConfig = [
         'url' => route('shell.capture'),
         'messages' => ['empty' => __('capture.empty'), 'offline' => __('capture.line.offline'), 'limit' => __('capture.line.limit'), 'failed' => __('capture.request_failed')],
+        'hints' => ['' => __('capture.line.hint')] + __('capture.line.hints'),
     ];
+    // TEST_NOTES item 6: optional targets; none picked = the Inbox. A reminder needs a day.
+    $captureDays = auth()->check() ? \App\Http\Controllers\ShellCaptureController::reminderDays(auth()->user()) : [];
+    $chipClass = 'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent';
 @endphp
 <script type="application/json" id="capture-config">{!! json_encode($captureConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
 
@@ -31,11 +35,30 @@
                 </button>
             </label>
         </form>
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="{{ __('capture.line.target_label') }}" data-capture-targets>
+            @foreach (\App\Http\Controllers\ShellCaptureController::TARGETS as $target)
+                <button type="button" data-capture-target="{{ $target }}" @click="pick('{{ $target }}')"
+                    x-bind:aria-pressed="target === '{{ $target }}' ? 'true' : 'false'"
+                    x-bind:class="target === '{{ $target }}' ? 'border-accent bg-accent text-accent-fg' : 'border-line bg-paper text-ink-soft hover:text-ink'"
+                    class="{{ $chipClass }}">
+                    <span class="size-2 rounded-full" style="--dot: {{ ['todos' => 'var(--t-area-2)', 'tasks' => 'var(--t-area-1)', 'later' => 'var(--t-area-3)', 'reminder' => 'var(--t-warn)'][$target] }}" x-bind:class="target === '{{ $target }}' ? 'bg-accent-fg' : 'bg-(--dot)'" aria-hidden="true"></span>
+                    {{ __('capture.line.targets.'.$target) }}
+                </button>
+            @endforeach
+        </div>
+        <div x-show="target === 'reminder'" x-cloak class="flex flex-wrap gap-1.5" role="group" aria-label="{{ __('capture.line.day_label') }}" data-capture-days>
+            @foreach ($captureDays as $day)
+                <button type="button" data-capture-day="{{ $day['date'] }}" @click="day = '{{ $day['date'] }}'"
+                    x-bind:aria-pressed="day === '{{ $day['date'] }}' ? 'true' : 'false'"
+                    x-bind:class="day === '{{ $day['date'] }}' ? 'border-accent bg-accent text-accent-fg' : 'border-line bg-paper text-ink-soft hover:text-ink'"
+                    class="{{ $chipClass }}">{{ \Illuminate\Support\Str::ucfirst($day['label']) }}</button>
+            @endforeach
+        </div>
         <p class="flex items-center gap-2 text-sm" role="status">
             <span x-show="saving" class="text-ink-faint">{{ __('capture.line.saving') }}</span>
             <span x-show="! saving && error" class="font-semibold text-bad" x-text="error"></span>
             <button type="button" x-show="! saving && offline" @click="save()" class="inline-flex min-h-11 items-center font-semibold text-accent-ink underline underline-offset-2 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">{{ __('capture.line.retry') }}</button>
-            <span x-show="! saving && ! error" class="text-ink-faint">{{ __('capture.line.hint') }}</span>
+            <span x-show="! saving && ! error" class="text-ink-faint" x-text="hint">{{ __('capture.line.hint') }}</span>
             <button type="button" @click="close()" class="ml-auto inline-flex min-h-11 items-center rounded-card px-3 font-semibold text-ink-soft hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">{{ __('capture.line.close') }}</button>
         </p>
     </div>
@@ -46,6 +69,6 @@
     <p class="pointer-events-auto flex items-center gap-3 rounded-card bg-deep py-2 pr-2 pl-4 text-sm font-semibold text-on-deep shadow-card">
         @include('shell.icon', ['name' => 'check', 'class' => 'size-4'])
         <span x-text="$store.capture.toast"></span>
-        <button type="button" x-show="$store.capture.lastId" @click="$store.capture.undo()" class="inline-flex min-h-11 items-center rounded-card px-3 underline underline-offset-2 hover:bg-white/10 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep">{{ __('capture.line.undo') }}</button>
+        <button type="button" x-show="$store.capture.undoUrl" @click="$store.capture.undo()" class="inline-flex min-h-11 items-center rounded-card px-3 underline underline-offset-2 hover:bg-white/10 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep">{{ __('capture.line.undo') }}</button>
     </p>
 </div>

@@ -9,6 +9,10 @@ return [
     'undo_gone' => 'Das lässt sich nicht mehr zurücknehmen. Es liegt in der Inbox.',
     'undone' => 'Zurückgenommen.',
     'request_failed' => 'Das hat gerade nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.',
+    'saved_to' => ['todos' => 'Bei den To-dos.', 'tasks' => 'Bei den Tasks.', 'later' => 'Bei Später.'],
+    'saved_reminder' => 'Erinnerung für :day.',
+    'undo_gone_reminder' => 'Das lässt sich nicht mehr zurücknehmen. Die Erinnerung bleibt.',
+    'days' => ['today' => 'heute', 'tomorrow' => 'morgen', 'after_tomorrow' => 'übermorgen'],
     'line' => [
         'label' => 'Erfassen',
         'placeholder' => 'Was geht dir durch den Kopf?',
@@ -20,6 +24,16 @@ return [
         'undo' => 'Rückgängig',
         'close' => 'Schliessen',
         'shortcut' => 'C',
+        'target_label' => 'Wohin',
+        'day_label' => 'Tag der Erinnerung',
+        'day_missing' => 'Wähl einen Tag für die Erinnerung.',
+        'targets' => ['todos' => 'To-do', 'tasks' => 'Task', 'later' => 'Später', 'reminder' => 'Erinnerung'],
+        'hints' => [
+            'todos' => 'Landet direkt bei den To-dos. Enter speichert.',
+            'tasks' => 'Landet direkt bei den Tasks. Enter speichert.',
+            'later' => 'Landet bei Später. Enter speichert.',
+            'reminder' => 'Erinnerung für den gewählten Tag. Enter speichert.',
+        ],
     ],
     'tokens' => [
         'title' => 'Kurzbefehl fürs Erfassen',
