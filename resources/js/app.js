@@ -2346,9 +2346,9 @@ document.addEventListener('alpine:init', () => {
             root.style.width = `${width}px`;
             root.hidden = false;
             const height = root.offsetHeight;
-            // Step focus-flex: from 1200 px the session's plan stands right of the card (340 px + a 32 px gap),
+            // Step focus-flex: from 1200 px the session's plan stands right of the card (380 px + a 32 px gap),
             // so the card sits half of that left of the middle. Narrower, the plan goes below the card.
-            const beside = werkbank && viewWidth >= 1200 ? (340 + 32) / 2 : 0;
+            const beside = werkbank && viewWidth >= 1200 ? (380 + 32) / 2 : 0;
             const left = (werkbank ? 92 + (viewWidth - 92) / 2 - beside : viewWidth / 2) - width / 2;
             const top = Math.max(8, (werkbank ? window.innerHeight / 2 + 17 : window.innerHeight / 2 - 38) - height / 2);
             root.style.left = `${left}px`;

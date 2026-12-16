@@ -241,6 +241,22 @@ final class FocusSession
         });
     }
 
+    /** Free mode: the session ends with the pomodoro block running now again (after a length was chosen). */
+    public function untilBlockEnd(User $user, ?CarbonImmutable $now = null): SessionState
+    {
+        $now ??= CarbonImmutable::now();
+        $end = PlanningContext::for($user, $now)->runningBlockEnd();
+
+        return $this->mutate($user, $now, function (SessionEngine $e, SessionState $s, CarbonImmutable $t) use ($user, $end) {
+            $s = $e->at($s, $t);
+            if ($end === null || $s->phase === Phase::Idle || ! $s->isFree()) {
+                return $s;
+            }
+
+            return $this->toppedUp($user, $e, $s->with(targetMinutes: null, blockEndsAt: $end->getTimestamp()), $t);
+        });
+    }
+
     /** Free mode: the timer reads the time worked (true) or the time left (false). Remembered per user. */
     public function setCountsUp(User $user, bool $up): void
     {

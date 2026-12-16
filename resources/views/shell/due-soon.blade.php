@@ -29,7 +29,7 @@
             @else
             @forelse ($groups as $group)
                 <section class="flex flex-col pt-3" aria-labelledby="due-{{ $group['key'] }}" wire:key="due-group-{{ $group['key'] }}">
-                    <h3 id="due-{{ $group['key'] }}" class="pb-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider {{ $group['overdue'] ? 'text-bad' : 'text-ink-faint' }}">{{ $group['label'] }}</h3>
+                    <h3 id="due-{{ $group['key'] }}" class="pb-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider {{ $group['overdue'] ? 'text-bad' : 'text-ink-faint' }}">{{ $group['label'] }}@unless ($group['overdue']) · {{ \App\Support\Dates::short($group['key']) }}@endunless</h3>
                     <ul class="flex flex-col">
                         @foreach ($group['tasks'] as $row)
                             @php
@@ -46,6 +46,9 @@
                                         <span>{{ __('shell.lists.'.$task->list) }}</span>
                                         @if ($task->area)<span class="inline-flex items-center gap-1"><span class="size-1.5 rounded-full" style="background: {{ \App\Shell\TaskFace::areaColor($task->area->color) }}" aria-hidden="true"></span>{{ $task->area->name }}</span>@endif
                                     </span>
+                                    @if ($aside = \App\Shell\TaskFace::aside($task))
+                                        <span class="mt-0.5 block text-[11px] italic text-ink-faint" data-due-aside>{{ $aside }}</span>
+                                    @endif
                                 </span>
                                 @if ($running)
                                     <span class="shrink-0 text-xs font-semibold text-good">{{ __('focus.due.running') }}</span>

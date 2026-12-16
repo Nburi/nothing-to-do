@@ -105,11 +105,13 @@ return [
     'start_here' => 'Start here',
     'start_with' => 'Start with',
     'start' => 'Start · :minutes min',
+    'start_free' => 'Start',
     // To-do session: the day's To-dos bundled into one card (2026-11-24).
     'todo_session' => [
         'title' => 'To-do session',
         'meta' => ':count · :minutes min',
         'start' => 'Start session · :minutes min',
+        'start_free' => 'Start session',
         'waiting' => '+ :count more To-do waits for the next session|+ :count more To-dos wait for the next session',
         // Under the card: what the engine plans for the rest of today's work block (BlockPlan).
         'block' => [

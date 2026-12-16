@@ -14,7 +14,7 @@
     $over = ! $up && $toEnd < 0;
     $endLabel = $focus['blockEnd'] !== null
         ? __('focus.timer.until', ['time' => $focus['blockEnd']])
-        : ($focus['target'] !== null ? __('focus.timer.of', ['minutes' => $focus['target']]) : null);
+        : ($focus['target'] !== null ? __('focus.timer.of', ['length' => \App\Livewire\Shell\Board::lengthLabel($focus['target'])]) : null);
     $labels = [
         'worked' => $endLabel !== null && $focus['since']
             ? __('focus.timer.since', ['time' => $focus['since']]).' · '.$endLabel

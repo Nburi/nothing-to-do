@@ -59,7 +59,7 @@ final readonly class SessionPlan
             $currentLeft,
             $upcoming,
             $currentLeft + (int) $upcoming->sum('minutes'),
-            $left === null ? null : intdiv($left + 59, 60),
+            $left === null ? null : intdiv($left, 60), // floor, like the timer's mm:ss
         );
     }
 

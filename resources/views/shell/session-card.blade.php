@@ -80,7 +80,7 @@
                 {{ $timer['paused'] ? __('shell.session.resume') : __('shell.session.pause') }}
             </button>
         </div>
-        <p class="text-center text-sm text-ink-faint">{{ $next ? __('shell.session.then', ['title' => $next->title]) : __('shell.session.then_free') }}</p>
+        <p class="line-clamp-2 text-center text-sm text-ink-faint" @if ($next) title="{{ $next->title }}" @endif>{{ $next ? __('shell.session.then', ['title' => $next->title]) : __('shell.session.then_free') }}</p>
     @else
         <p class="text-sm text-ink-soft">{{ $isReady ? __('shell.session.ready_body') : __('shell.session.break_body') }}</p>
         @if ($isBreak)

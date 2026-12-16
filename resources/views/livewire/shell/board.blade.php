@@ -194,10 +194,10 @@
                     </div>
                     {{-- Step focus-flex: the plan stands next to the card from 1200 px (the card keeps the middle the
                          card flight aims at, shellFold), below it on narrower screens. --}}
-                    <div class="flex flex-1 flex-col items-center justify-center gap-5 pb-10 min-[75rem]:grid min-[75rem]:grid-cols-[minmax(0,520px)_340px] min-[75rem]:content-center min-[75rem]:items-center min-[75rem]:justify-center min-[75rem]:gap-8">
+                    <div class="flex flex-1 flex-col items-center justify-center gap-5 pb-10 min-[75rem]:grid min-[75rem]:grid-cols-[minmax(0,520px)_380px] min-[75rem]:content-center min-[75rem]:items-center min-[75rem]:justify-center min-[75rem]:gap-8">
                         @include('shell.session-card', ['layout' => 'werkbank', 'session' => $session, 'task' => $this->sessionTask, 'next' => $this->nextInSession, 'timer' => $this->timer, 'focus' => $focus])
                         <div class="w-full max-w-[520px] min-[75rem]:max-h-[calc(100dvh-140px)] min-[75rem]:overflow-y-auto min-[75rem]:self-center">
-                            @include('shell.session-plan', ['layout' => 'werkbank', 'next' => $this->nextInSession, 'plan' => $plan, 'session' => $session, 'pickable' => $this->planPickable, 'blockers' => $this->blockerOptions, 'planSearch' => $planSearch, 'blockerSearch' => $blockerSearch, 'blockerFor' => $blockerFor])
+                            @include('shell.session-plan', ['layout' => 'werkbank', 'next' => $this->nextInSession, 'until' => $focus['until'] ?? null, 'plan' => $plan, 'session' => $session, 'pickable' => $this->planPickable, 'blockers' => $this->blockerOptions, 'planSearch' => $planSearch, 'blockerSearch' => $blockerSearch, 'blockerFor' => $blockerFor])
                         </div>
                     </div>
                 </div>
@@ -288,6 +288,11 @@
                 <header class="fold-arrive flex items-center gap-2 px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))]">
                     <p class="font-mono text-[11px] uppercase tracking-widest text-ink-faint">{{ __('shell.session.running') }}</p>
                     <div class="ml-auto flex items-center gap-2">
+                        {{-- Step focus-flex: one tap from the focus screen, also when the plan below is long. --}}
+                        <x-shell.action key="due_soon" layout="stapel" mode="session" @click="$dispatch('due-open')" :aria-label="__('focus.due.title')" :title="__('focus.due.title')"
+                            class="grid size-11 place-items-center rounded-full border border-line bg-surface text-ink-soft transition hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">
+                            @include('shell.icon', ['name' => 'hourglass', 'class' => 'size-4'])
+                        </x-shell.action>
                         @include('shell.reset-button', ['layout' => 'stapel', 'mode' => 'session'])
                         @include('shell.battery', ['layout' => 'stapel', 'mode' => 'session', 'battery' => $suggestion->battery])
                     </div>
@@ -295,7 +300,7 @@
                 <div class="flex flex-1 flex-col items-center justify-center gap-3 px-4 pb-6">
                     @include('shell.session-card', ['layout' => 'stapel', 'session' => $session, 'task' => $this->sessionTask, 'next' => $this->nextInSession, 'timer' => $this->timer, 'focus' => $focus])
                     <div class="w-full max-w-[520px]">
-                        @include('shell.session-plan', ['layout' => 'stapel', 'next' => $this->nextInSession, 'plan' => $plan, 'session' => $session, 'pickable' => $this->planPickable, 'blockers' => $this->blockerOptions, 'planSearch' => $planSearch, 'blockerSearch' => $blockerSearch, 'blockerFor' => $blockerFor])
+                        @include('shell.session-plan', ['layout' => 'stapel', 'next' => $this->nextInSession, 'until' => $focus['until'] ?? null, 'plan' => $plan, 'session' => $session, 'pickable' => $this->planPickable, 'blockers' => $this->blockerOptions, 'planSearch' => $planSearch, 'blockerSearch' => $blockerSearch, 'blockerFor' => $blockerFor])
                     </div>
                     @include('shell.free-line', ['layout' => 'stapel', 'mode' => 'session', 'idea' => $idea, 'free' => $timeline['free'], 'class' => 'justify-center text-center'])
                     @include('shell.week-links', ['layout' => 'stapel', 'mode' => 'session', 'keys' => ['week_plan', 'move_event', 'pause_days', 'due_soon'], 'class' => 'justify-center'])

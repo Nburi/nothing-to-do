@@ -49,7 +49,7 @@
                 class="inline-flex min-h-11 flex-1 basis-36 items-center justify-center gap-2 whitespace-nowrap rounded-card bg-accent px-3 font-semibold text-accent-fg transition hover:brightness-110 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60"
             >
                 @include('shell.icon', ['name' => 'play', 'class' => 'size-4'])
-                {{ __('shell.start', ['minutes' => (new \App\Planning\Rhythm)->workMinutes]) }}
+                {{ auth()->user()?->focus_pomodoro === false ? __('shell.start_free') : __('shell.start', ['minutes' => (new \App\Planning\Rhythm)->workMinutes]) }}
             </x-shell.action>
             <x-shell.action
                 key="swap" :layout="$layout" mode="board"

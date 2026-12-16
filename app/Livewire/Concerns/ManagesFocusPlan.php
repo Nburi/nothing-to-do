@@ -5,12 +5,12 @@ namespace App\Livewire\Concerns;
 use App\Models\Task;
 use App\Planning\Session\Phase;
 use App\Services\FocusSession;
-use App\Services\PaletteSearch;
 use App\Services\Planning\Capture;
 use App\Services\Planning\DayLabel;
 use App\Services\Planning\DueSoon;
 use App\Services\Planning\SessionPlan;
 use App\Services\Planning\TakeOut;
+use App\Shell\TaskFace;
 use App\Support\UserClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -82,36 +82,57 @@ trait ManagesFocusPlan
             'running' => $state->phase === Phase::Work && ! $state->isPaused(),
             'up' => (bool) $this->user->focus_timer_up || $clock['to_end'] === null,
             'blockEnd' => $state->blockEndsAt === null ? null : CarbonImmutable::createFromTimestamp($state->blockEndsAt)->setTimezone($tz)->format('H:i'),
+            // When the work time ends, if it is a clock time (the block's end), for "noch … min Arbeitszeit bis 21:30".
+            'until' => $state->blockEndsAt === null ? null : CarbonImmutable::createFromTimestamp($state->blockEndsAt)->setTimezone($tz)->format('H:i'),
+            // A free session that left its block for a length can go back to it while the block runs.
+            'blockNow' => $state->isFree() && $state->blockEndsAt === null ? $this->planning->runningBlockEnd()?->setTimezone($tz)->format('H:i') : null,
             'target' => $state->targetMinutes,
             'since' => $state->startedAt === null ? null : CarbonImmutable::createFromTimestamp($state->startedAt)->setTimezone($tz)->format('H:i'),
             'key' => implode('-', ['free', $state->taskId, $state->phaseStartedAt, $state->pausedAt, $state->pausedSeconds, $state->targetMinutes, $state->blockEndsAt]),
         ];
     }
 
-    /** Open tasks to plan in: To-dos and Tasks first, then Inbox and Later, matching the search. */
+    /**
+     * "Hinzufügen": open tasks matching the search, To-dos and Tasks first, set-aside ones last; tasks already in the
+     * plan come back separately (shown as „Im Plan“, so a search never claims "nothing found" for them).
+     *
+     * @return array{tasks: Collection<int, Task>, planned: Collection<int, Task>, more: int, exact: bool}
+     */
     #[Computed]
-    public function planPickable(): Collection
+    public function planPickable(): array
     {
+        $found = $this->searchOpen($this->planSearch);
         $taken = $this->sessionPlan->ids();
+        [$planned, $free] = $found['tasks']->partition(fn (Task $t) => in_array($t->id, $taken, true));
 
-        return $this->openTasks($this->planSearch)
-            ->whereNotIn('id', $taken)
-            ->limit(self::PLAN_PICK_LIMIT)
-            ->get();
+        return [
+            'tasks' => $free->take(self::PLAN_PICK_LIMIT)->values(),
+            'planned' => $this->planSearch === '' ? collect() : $planned->take(3)->values(),
+            'more' => max(0, $free->count() - self::PLAN_PICK_LIMIT),
+            'exact' => $found['exact'],
+        ];
     }
 
-    /** Candidates for "Blockiert durch …": any other open task, matching the search. */
+    /**
+     * Candidates for "Blockiert durch …": any other open task, matching the search.
+     *
+     * @return array{tasks: Collection<int, Task>, planned: Collection<int, Task>, more: int, exact: bool}
+     */
     #[Computed]
-    public function blockerOptions(): Collection
+    public function blockerOptions(): array
     {
         if ($this->blockerFor === null) {
-            return collect(); // no "Blockiert durch …" open: nothing to search
+            return ['tasks' => collect(), 'planned' => collect(), 'more' => 0, 'exact' => false]; // nothing to search yet
         }
 
-        return $this->openTasks($this->blockerSearch)
-            ->when($this->blockerFor !== null, fn ($q) => $q->whereKeyNot($this->blockerFor))
-            ->limit(self::PLAN_PICK_LIMIT)
-            ->get();
+        $found = $this->searchOpen($this->blockerSearch, [$this->blockerFor]);
+
+        return [
+            'tasks' => $found['tasks']->take(self::PLAN_PICK_LIMIT)->values(),
+            'planned' => collect(),
+            'more' => max(0, $found['tasks']->count() - self::PLAN_PICK_LIMIT),
+            'exact' => $found['exact'],
+        ];
     }
 
     #[Computed]
@@ -131,10 +152,14 @@ trait ManagesFocusPlan
         }
 
         $this->guard(function () use ($taskId) {
-            $title = Task::forUser($this->user)->active()->findOrFail($taskId)->title;
+            $task = Task::forUser($this->user)->active()->findOrFail($taskId);
             $before = $this->sessionPlan->ids();
             app(FocusSession::class)->addToPlan($this->user, $taskId, now: CarbonImmutable::now());
-            $this->notice = __(in_array($taskId, $before, true) ? 'focus.plan.already' : 'focus.plan.added', ['title' => Str::limit($title, 60)]);
+            $this->notice = __(in_array($taskId, $before, true) ? 'focus.plan.already' : 'focus.plan.added', ['title' => Str::limit($task->title, 60)]);
+            // Planned by hand although it is set aside: that is fine, but say why it was not suggested.
+            if (! in_array($taskId, $before, true) && ($aside = TaskFace::aside($task)) !== null) {
+                $this->notice .= ' ('.$aside.')';
+            }
         });
         $this->planSearch = '';
     }
@@ -236,9 +261,15 @@ trait ManagesFocusPlan
             'not_needed' => __('focus.notice.not_needed', ['title' => $title]),
             default => __('focus.notice.removed', ['title' => $title]),
         };
+        $this->notice = preg_replace('/\.\.$/u', '.', $this->notice);
+        $state = app(FocusSession::class)->current($this->user);
         if ($taken['ended']) {
             $this->notice .= ' '.__('focus.plan.session_over');
+        } elseif ($taken['current'] && $state->taskId !== null && $state->taskId !== $taken['added']) {
+            $nextTitle = Task::forUser($this->user)->whereKey($state->taskId)->value('title');
+            $this->notice .= ' '.__('focus.plan.continues', ['title' => Str::limit((string) $nextTitle, 60)]);
         }
+        $this->dispatch('plan-removed');
 
         $this->planUndo = [...$taken, 'notice' => $this->notice];
         $this->blockerSearch = '';
@@ -270,8 +301,27 @@ trait ManagesFocusPlan
             return;
         }
 
-        app(FocusSession::class)->setLength($this->user, $minutes, CarbonImmutable::now());
+        $before = count($this->session->plan);
+        $after = count(app(FocusSession::class)->setLength($this->user, $minutes, CarbonImmutable::now())->plan);
         $this->notice = $minutes === null ? __('focus.length.set_open') : __('focus.length.set', ['length' => self::lengthLabel($minutes)]);
+        if ($after > $before) {
+            $this->notice .= ' '.trans_choice('focus.length.topped_up', $after - $before, ['count' => $after - $before]);
+        }
+        $this->fresh();
+    }
+
+    /** Free mode: back to "until the block ends" after a length was chosen (only while that block runs). */
+    public function setLengthToBlock(): void
+    {
+        $this->notice = null;
+        if ($this->planSessionGone()) {
+            return;
+        }
+
+        $state = app(FocusSession::class)->untilBlockEnd($this->user, CarbonImmutable::now());
+        $this->notice = $state->blockEndsAt === null
+            ? __('focus.length.no_block')
+            : __('focus.length.set_block', ['time' => CarbonImmutable::createFromTimestamp($state->blockEndsAt)->setTimezone(UserClock::timezone($this->user, $this->now))->format('H:i')]);
         $this->fresh();
     }
 
@@ -304,20 +354,43 @@ trait ManagesFocusPlan
 
     // ---- internals ---------------------------------------------------------------------------
 
-    /** Open tasks of the board lists (and Later), To-dos first, optionally narrowed by a title search. */
-    private function openTasks(string $search)
+    /**
+     * Open tasks of the four lists, To-dos first, then Tasks, Inbox and Later, set-aside ones last; narrowed by a
+     * title search that ignores case, accents and ß („äpfel“ finds „Äpfel“, „cafe“ finds „Café“, „strasse“ finds
+     * „Straße“). Matched in PHP: SQLite's LIKE folds ASCII only. The user's open tasks are a few hundred at most.
+     *
+     * @param  list<int>  $exclude
+     * @return array{tasks: Collection<int, Task>, exact: bool}
+     */
+    private function searchOpen(string $search, array $exclude = []): array
     {
-        $search = trim($search);
-        $order = "CASE list WHEN 'todos' THEN 0 WHEN 'tasks' THEN 1 WHEN 'inbox' THEN 2 ELSE 3 END";
+        $needle = self::fold(mb_substr(trim($search), 0, 100));
+        $today = UserClock::now($this->user, $this->now)->toDateString();
+        $rank = ['todos' => 0, 'tasks' => 1, 'inbox' => 2, 'later' => 3];
 
-        return Task::forUser($this->user)->active()
-            ->whereIn('list', Task::LISTS)
-            ->when($search !== '', fn ($q) => $q->whereRaw("title LIKE ? ESCAPE '!'", [PaletteSearch::like(mb_substr($search, 0, 100))]))
-            ->orderByRaw($order)
-            ->orderByRaw('board_position IS NULL')
-            ->orderBy('board_position')
-            ->orderBy('sort_order')
-            ->orderBy('id');
+        $tasks = Task::forUser($this->user)->active()->whereIn('list', Task::LISTS)
+            ->when($exclude !== [], fn ($q) => $q->whereNotIn('id', $exclude))
+            ->with('waitsOn:id,title,is_completed')
+            ->limit(2000)
+            ->get()
+            ->filter(fn (Task $t) => $needle === '' || str_contains(self::fold($t->title), $needle));
+
+        return [
+            'tasks' => $tasks->sortBy(fn (Task $t) => [
+                ($t->waits_on_id !== null && $t->waitsOn !== null && ! $t->waitsOn->is_completed) || $t->isSnoozed($today) ? 1 : 0,
+                $rank[$t->list] ?? 4,
+                $t->board_position ?? PHP_INT_MAX,
+                $t->sort_order,
+                $t->id,
+            ])->values(),
+            'exact' => $needle !== '' && $tasks->contains(fn (Task $t) => self::fold($t->title) === $needle),
+        ];
+    }
+
+    /** Lower case without accents (ä → a, ß → ss), for searching titles the way people type them. */
+    private static function fold(string $text): string
+    {
+        return Str::lower(Str::ascii($text));
     }
 
     /** The session ended on another device: say so instead of acting on a plan that is gone. */

@@ -89,6 +89,38 @@ class FocusScreenTest extends TestCase
         $this->assertSame($new->id, $state->plan[count($state->plan) - 1]);
     }
 
+    public function test_the_search_ignores_case_accents_and_sharp_s_and_never_offers_a_duplicate(): void
+    {
+        $a = $this->task('Läuft', 'tasks', sort: 0);
+        $this->task('Äpfel kaufen', 'todos', sort: 1);
+        $this->task('Straße fegen', 'todos', sort: 2);
+        $this->task('Café reservieren', 'inbox', sort: 3);
+        app(FocusSession::class)->start($this->user, $a->id);
+
+        $board = Livewire::test(Board::class);
+        $board->set('planSearch', 'äpfel')->assertSee('Äpfel kaufen');
+        $board->set('planSearch', 'strasse')->assertSee('Straße fegen');
+        $board->set('planSearch', 'cafe')->assertSee('Café reservieren');
+
+        // An exact title: no "plan it as a new To-do" (that would be a duplicate).
+        $board->set('planSearch', 'äpfel kaufen')->assertDontSee(__('focus.plan.add_new', ['title' => 'äpfel kaufen']));
+        $this->assertTrue($board->instance()->planPickable['exact']);
+
+        // The running task is in the plan: found, marked „Im Plan“, not "nothing found".
+        $board->set('planSearch', 'läuft')->assertSee('data-plan-already', false)->assertDontSee(__('focus.plan.nothing_found'));
+    }
+
+    public function test_more_results_than_shown_say_so(): void
+    {
+        $a = $this->task('Läuft', 'tasks', sort: 0);
+        foreach (range(1, 12) as $i) {
+            $this->task("Notiz {$i}", 'inbox', sort: $i);
+        }
+        app(FocusSession::class)->start($this->user, $a->id);
+
+        Livewire::test(Board::class)->set('planSearch', 'notiz')->assertSee(__('focus.plan.more', ['count' => 4]));
+    }
+
     public function test_planning_an_empty_title_says_so_at_the_field(): void
     {
         app(FocusSession::class)->start($this->user, $this->task('A', 'tasks')->id);
@@ -156,6 +188,47 @@ class FocusScreenTest extends TestCase
         $this->assertNull($b->fresh()->snoozed_until);
     }
 
+    public function test_a_longer_length_says_what_it_planned_in(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-09 22:00', 'Europe/Zurich'));
+        $this->user->forceFill(['focus_pomodoro' => false])->save();
+        $a = $this->task('A', 'tasks', Size::Short, sort: 0);
+        foreach (range(1, 4) as $i) {
+            $this->task("T{$i}", 'tasks', Size::Short, sort: $i);
+        }
+        app(FocusSession::class)->start($this->user, $a->id);
+        $before = count(app(FocusSession::class)->current($this->user)->plan);
+
+        $board = Livewire::test(Board::class)->call('setLength', 120);
+
+        $added = count(app(FocusSession::class)->current($this->user)->plan) - $before;
+        $this->assertGreaterThan(0, $added);
+        $board->assertSet('notice', __('focus.length.set', ['length' => '2 h']).' '.trans_choice('focus.length.topped_up', $added, ['count' => $added]));
+    }
+
+    public function test_taking_out_the_current_task_names_what_comes_next(): void
+    {
+        $a = $this->task('Erstes', 'tasks', sort: 0);
+        $b = $this->task('Zweites', 'tasks', sort: 1);
+        app(FocusSession::class)->start($this->user, $a->id);
+
+        Livewire::test(Board::class)
+            ->call('removeFromPlan', $a->id)
+            ->assertSet('notice', __('focus.notice.removed', ['title' => 'Erstes']).' '.__('focus.plan.continues', ['title' => 'Zweites']))
+            ->assertDispatched('plan-removed');
+    }
+
+    public function test_a_wait_of_a_week_has_no_double_period(): void
+    {
+        $a = $this->task('A', 'tasks', sort: 0);
+        $b = $this->task('Offerte', 'tasks', sort: 1);
+        app(FocusSession::class)->start($this->user, $a->id);
+
+        $board = Livewire::test(Board::class)->call('removeFromPlan', $b->id, 'waiting', ['days' => 7]);
+
+        $this->assertStringNotContainsString('..', $board->get('notice'));
+    }
+
     public function test_taking_out_the_last_task_ends_the_session_and_says_so(): void
     {
         $a = $this->task('Allein', 'tasks', sort: 0);
@@ -191,8 +264,20 @@ class FocusScreenTest extends TestCase
             ->assertSet('notice', __('focus.length.set', ['length' => '1 h']))
             ->call('setCountsUp', true);
 
-        $this->assertTrue($this->user->fresh()->focus_timer_up);
         $this->assertSame(60, app(FocusSession::class)->current($this->user)->targetMinutes);
+
+        // Back into the block (19:30–21:30): only while it runs.
+        $this->travelTo(CarbonImmutable::parse('2026-11-09 21:00', 'Europe/Zurich'));
+        Livewire::test(Board::class)
+            ->assertSee(__('focus.length.until_block', ['time' => '21:30']))
+            ->call('setLengthToBlock')
+            ->assertSet('notice', __('focus.length.set_block', ['time' => '21:30']));
+        $state = app(FocusSession::class)->current($this->user);
+        $this->assertNull($state->targetMinutes);
+        $this->assertSame(CarbonImmutable::parse('2026-11-09 21:30', 'Europe/Zurich')->getTimestamp(), $state->blockEndsAt);
+        $this->travelTo(CarbonImmutable::parse('2026-11-09 22:00', 'Europe/Zurich'));
+
+        $this->assertTrue($this->user->fresh()->focus_timer_up);
     }
 
     public function test_due_soon_starts_from_the_board_and_plans_in_during_a_session(): void
