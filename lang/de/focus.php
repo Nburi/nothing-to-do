@@ -5,7 +5,7 @@
 return [
     'settings' => [
         'title' => 'Fokus-Sitzungen',
-        'intro' => 'Wie eine Arbeitssitzung läuft. Gilt ab der nächsten Sitzung, auf allen Geräten.',
+        'intro' => 'Wie eine Arbeitssitzung läuft, auf allen Geräten. Der Rhythmus gilt ab der nächsten Sitzung, die Timer-Anzeige sofort.',
         'pomodoro_label' => 'Pomodoro-Rhythmus',
         'pomodoro_on' => '25 Minuten Arbeit, dann 5 Minuten Pause, jede vierte Pause 15 Minuten.',
         'pomodoro_off' => 'Ohne feste Pausen. Der Timer zählt deine Sitzung hoch oder bis zu ihrem Ende herunter; Pause machst du, wann du willst.',
@@ -57,8 +57,13 @@ return [
         'left' => 'noch :minutes min Arbeitszeit',
         'left_until' => 'noch :minutes min Arbeitszeit bis :time',
         'current_left' => 'noch :minutes',
+        'current_over' => '+:minutes darüber',
+        'left_pomodoros' => 'noch :minutes min Arbeit in Pomodoros bis :time',
+        'left_pomodoro' => 'noch :minutes min in diesem Pomodoro',
+        'add_label' => '„:title“ einplanen',
         'more' => ':count weitere – tippe genauer.',
         'open_left' => 'ohne Ende',
+        'time_up' => 'Zeit um seit :time',
         'over' => ':minutes min mehr geplant, als Zeit bleibt.',
         'fits' => 'Passt in die Zeit.',
         'empty_after' => 'Danach ist nichts geplant. Fertig schlägt die nächste Aufgabe vor.',
@@ -121,7 +126,7 @@ return [
         'days_7' => 'In einer Woche',
         'days_required' => 'Wähle, wann ich sie wieder vorschlagen soll.',
         'set_aside' => 'Beiseitelegen',
-        'piece_label' => 'Erstes kleines Stück, das jetzt passt (optional)',
+        'piece_label' => 'Erstes kleines Stück, das jetzt passt',
         'piece_placeholder' => 'z. B. Gliederung skizzieren',
         'piece_submit' => 'Stück einplanen',
         'just_remove' => 'Nur rausnehmen',
@@ -131,7 +136,9 @@ return [
 
     'notice' => [
         'removed' => '„:title“ ist raus aus dieser Sitzung.',
-        'blocked' => '„:title“ wartet auf „:blocker“. Das kommt zuerst.',
+        'blocked' => '„:title“ wartet jetzt auf „:blocker“.',
+        'blocker_planned' => 'Es steht an seiner Stelle im Plan.',
+        'blocker_first' => 'Es wird zuerst vorgeschlagen.',
         'waiting' => '„:title“ ruht bis :day.',
         'not_today' => '„:title“ kommt morgen wieder.',
         'too_big' => '„:title“ wartet auf das erste Stück „:piece“. Es ist eingeplant.',

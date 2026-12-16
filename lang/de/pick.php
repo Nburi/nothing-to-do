@@ -15,6 +15,7 @@ return [
         'no_deadline' => 'Kein Termin. Als Nächstes auf deiner Liste.',
         'unblocks' => 'Eine andere Aufgabe wartet darauf. Darum zuerst.',
         'unblocks_deadline' => 'Davon hängt etwas ab, das bis :deadline fertig sein muss.',
+        'unblocks_soft' => 'Davon hängt etwas ab, das bis :deadline fertig sein sollte.',
     ],
     'day' => [
         'today' => 'heute',

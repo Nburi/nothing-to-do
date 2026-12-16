@@ -212,7 +212,18 @@ final class FocusSession
     {
         $task = $this->activeTask($user, $taskId);
 
-        return $this->mutate($user, $now, fn (SessionEngine $e, SessionState $s, CarbonImmutable $t) => $e->switchTask($s, $task->id, $t, keepCurrent: $keepCurrent));
+        return $this->mutate($user, $now, function (SessionEngine $e, SessionState $s, CarbonImmutable $t) use ($user, $task, $keepCurrent) {
+            $s = $e->at($s, $t);
+            // The task that steps back keeps only what it still needs, so the plan's sum does not jump.
+            if ($keepCurrent && $s->taskId !== null && $s->taskId !== $task->id && $s->phase === Phase::Work) {
+                $planned = $s->minutesFor($s->taskId)
+                    ?? Task::forUser($user)->find($s->taskId)?->toPlannedTask()->remainingMinutes()
+                    ?? $this->rhythm->workMinutes;
+                $s = $e->setMinutes($s, $s->taskId, $planned - intdiv($e->taskWorkedSeconds($s, $t), 60));
+            }
+
+            return $e->switchTask($s, $task->id, $t, keepCurrent: $keepCurrent);
+        });
     }
 
     public function setPlanMinutes(User $user, int $taskId, int $minutes, ?CarbonImmutable $now = null): SessionState

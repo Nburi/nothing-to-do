@@ -27,6 +27,7 @@ final readonly class SessionPlan
         public Collection $upcoming,
         public int $plannedMinutes,
         public ?int $workMinutesLeft,
+        public int $currentOverMinutes = 0,
     ) {}
 
     public static function of(User $user, SessionState $state, SessionEngine $engine, CarbonImmutable $now): self
@@ -44,6 +45,7 @@ final readonly class SessionPlan
         $currentMinutes = $current === null ? 0 : $minutes($current);
         $worked = $state->phase === Phase::Work ? intdiv($engine->taskWorkedSeconds($state, $now), 60) : 0;
         $currentLeft = max(0, $currentMinutes - $worked);
+        $currentOver = $current === null ? 0 : max(0, $worked - $currentMinutes);
 
         $upcoming = collect($state->plan)
             ->map(fn (int $id) => $tasks->get($id))
@@ -60,6 +62,7 @@ final readonly class SessionPlan
             $upcoming,
             $currentLeft + (int) $upcoming->sum('minutes'),
             $left === null ? null : intdiv($left, 60), // floor, like the timer's mm:ss
+            $currentOver,
         );
     }
 

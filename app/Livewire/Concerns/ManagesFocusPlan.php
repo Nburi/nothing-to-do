@@ -252,7 +252,8 @@ trait ManagesFocusPlan
         $record = $taken['record'];
         $title = Str::limit($task->title, 60);
         $this->notice = match ($reason) {
-            'blocked' => __('focus.notice.blocked', ['title' => $title, 'blocker' => Str::limit((string) ($record['title'] ?? ''), 60)]),
+            'blocked' => __('focus.notice.blocked', ['title' => $title, 'blocker' => Str::limit((string) ($record['title'] ?? ''), 60)])
+                .' '.__($taken['added'] !== null ? 'focus.notice.blocker_planned' : 'focus.notice.blocker_first'),
             'waiting' => __('focus.notice.waiting', ['title' => $title, 'day' => DayLabel::for((string) $record['title'], UserClock::now($this->user))]),
             'not_today' => __('focus.notice.not_today', ['title' => $title]),
             'too_big' => ($record['created'] ?? null) !== null

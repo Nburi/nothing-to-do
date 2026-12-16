@@ -329,7 +329,10 @@ final class Suggestions
 
     private function why(Pick $pick, CarbonImmutable $now): string
     {
-        $key = $pick->reason === Reason::Unblocks && $pick->deadline !== null ? 'unblocks_deadline' : $pick->reason->value;
+        $key = match (true) {
+            $pick->reason === Reason::Unblocks && $pick->deadline !== null => $pick->deadlineIsHard ? 'unblocks_deadline' : 'unblocks_soft',
+            default => $pick->reason->value,
+        };
 
         return __('pick.why.'.$key, [
             'deadline' => $pick->deadline === null ? '' : DayLabel::for($pick->deadline, $now),

@@ -28,7 +28,7 @@
     $fill = $left === null || $left === 0 ? null : min(100, (int) round($plan->plannedMinutes / max(1, $left) * 100));
     $inBreak = $session->phase->isBreak() || $session->phase === Phase::Ready;
 @endphp
-<section data-session-plan aria-labelledby="{{ $p }}-title" class="flex w-full flex-col gap-3 rounded-panel bg-surface p-4 shadow-card wb:p-5" style="border: var(--t-bw) solid var(--t-line)"
+<section data-session-plan wire:poll.60s.visible aria-labelledby="{{ $p }}-title" class="flex w-full flex-col gap-3 rounded-panel bg-surface p-4 shadow-card wb:p-5" style="border: var(--t-bw) solid var(--t-line)"
     x-data="{ adding: false, removing: null, reason: null, note: '', days: null, piece: '' }"
     @plan-removed.window="removing = null; reason = null; note = ''; days = null; piece = ''"
     @keydown.escape.stop="if (removing) { removing = null; reason = null } else if (adding) { adding = false }">
@@ -36,7 +36,14 @@
         <h2 id="{{ $p }}-title" class="font-display text-[17px] text-ink" style="font-weight: var(--t-dw)">{{ __('focus.plan.title') }}</h2>
         <p class="mt-0.5 text-xs text-ink-soft tabular-nums" data-plan-summary>
             {{ __('focus.plan.planned', ['minutes' => $plan->plannedMinutes]) }} ·
-            {{ $left === null ? __('focus.plan.open_left') : ($until ? __('focus.plan.left_until', ['minutes' => $left, 'time' => $until]) : __('focus.plan.left', ['minutes' => $left])) }}
+            {{ match (true) {
+                $left === null => __('focus.plan.open_left'),
+                $left === 0 && $until !== null => __('focus.plan.time_up', ['time' => $until]),
+                ! $session->isFree() && $until !== null => __('focus.plan.left_pomodoros', ['minutes' => $left, 'time' => $until]),
+                ! $session->isFree() => __('focus.plan.left_pomodoro', ['minutes' => $left]),
+                $until !== null => __('focus.plan.left_until', ['minutes' => $left, 'time' => $until]),
+                default => __('focus.plan.left', ['minutes' => $left]),
+            } }}
         </p>
     </div>
 
@@ -64,16 +71,21 @@
                 <div class="flex items-center gap-2 py-2">
                     <span class="w-11 shrink-0 font-mono text-[10.5px] font-semibold uppercase tracking-wider {{ $row['current'] ? 'text-good' : 'text-ink-faint' }}">{{ $row['current'] ? __('focus.plan.now') : $index + 1 }}</span>
                     <span class="min-w-0 flex-1">
-                        <span class="line-clamp-2 text-sm {{ $row['current'] ? 'font-semibold text-ink' : 'text-ink' }}" title="{{ $task->title }}">
+                        <span class="line-clamp-2 text-sm wrap-break-word {{ $row['current'] ? 'font-semibold text-ink' : 'text-ink' }}" title="{{ $task->title }}">
                             @if ($task->area)<span class="mr-1 inline-block size-2 rounded-full align-middle" style="background: {{ \App\Shell\TaskFace::areaColor($task->area->color) }}" aria-hidden="true"></span>@endif{{ $title }}
                         </span>
+                        @if ($aside = \App\Shell\TaskFace::aside($task))
+                            <span class="block text-[11px] italic text-ink-faint" data-plan-aside>{{ $aside }}</span>
+                        @endif
                     </span>
                     {{-- Minutes: − / + change the number at once, the server gets it after a short pause. --}}
                     <span x-data="planMinutes({{ $id }}, {{ $row['minutes'] }})" class="flex shrink-0 items-center">
                         <button type="button" @click="change(-5)" :disabled="m <= 5" class="{{ $btn }}" aria-label="{{ __('focus.plan.minutes_less', ['title' => $title]) }}">@include('shell.icon', ['name' => 'minus', 'class' => 'size-3.5'])</button>
                         <span class="flex w-16 flex-col items-center leading-tight">
                             <span class="font-mono text-xs tabular-nums text-ink" aria-live="polite" x-text="m + ' min'">{{ __('focus.plan.minutes_value', ['minutes' => $row['minutes']]) }}</span>
-                            @if ($row['current'] && $plan->currentLeftMinutes < $row['minutes'])
+                            @if ($row['current'] && $plan->currentOverMinutes > 0)
+                                <span class="text-[10.5px] font-semibold tabular-nums text-warn" data-plan-current-over>{{ __('focus.plan.current_over', ['minutes' => $plan->currentOverMinutes]) }}</span>
+                            @elseif ($row['current'] && $plan->currentLeftMinutes < $row['minutes'])
                                 <span class="text-[10.5px] tabular-nums text-ink-faint" data-plan-current-left>{{ __('focus.plan.current_left', ['minutes' => $plan->currentLeftMinutes]) }}</span>
                             @endif
                         </span>
@@ -113,13 +125,13 @@
                         <label for="{{ $p }}-blocker-{{ $id }}" class="text-xs font-semibold text-ink-soft">{{ __('focus.reasons.blocker_label') }}</label>
                         <input id="{{ $p }}-blocker-{{ $id }}" x-ref="blocker{{ $id }}" type="search" wire:model.live.debounce.250ms="blockerSearch" maxlength="200" autocomplete="off"
                             placeholder="{{ __('focus.reasons.blocker_placeholder') }}" class="{{ $input }}" aria-describedby="{{ $p }}-blocker-{{ $id }}-hint"
-                            @keydown.enter.prevent="if ($wire.blockerSearch.trim() !== '' && {{ $blockers['exact'] ? 'false' : 'true' }}) $wire.removeFromPlan({{ $id }}, 'blocked', { title: $wire.blockerSearch })">
+                            @keydown.enter.prevent="{{ $blockerFor === $id && $blockers['tasks']->count() === 1 ? '$wire.removeFromPlan('.$id.", 'blocked', { blocker_id: ".$blockers['tasks']->first()->id.' })' : ($blockerFor === $id && $blockers['tasks']->isEmpty() ? "if (\$wire.blockerSearch.trim() !== '') \$wire.removeFromPlan(".$id.", 'blocked', { title: \$wire.blockerSearch })" : '') }}">
                         @error('reason.blocker')<p data-field-error role="alert" class="text-xs font-semibold text-signal">{{ $message }}</p>@enderror
                         @if ($blockerFor === $id)
                             <ul class="flex flex-col gap-1" wire:loading.class="opacity-60" wire:target="blockerSearch">
                                 @forelse ($blockers['tasks'] as $b)
                                     <li wire:key="{{ $p }}-blocker-{{ $id }}-{{ $b->id }}">
-                                        <button type="button" wire:click="removeFromPlan({{ $id }}, 'blocked', { blocker_id: {{ $b->id }} })" wire:loading.attr="disabled"
+                                        <button type="button" wire:click="removeFromPlan({{ $id }}, 'blocked', { blocker_id: {{ $b->id }} })" wire:loading.attr="disabled" wire:target="blockerSearch, removeFromPlan"
                                             class="flex min-h-11 wb:min-h-9 w-full items-center justify-between gap-2 rounded-card px-2.5 text-left text-sm text-ink transition hover:bg-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">
                                             <span class="line-clamp-1">{{ $b->title }}</span>
                                             <span class="shrink-0 text-[11px] text-ink-faint">{{ __('shell.lists.'.$b->list) }}</span>
@@ -133,7 +145,7 @@
                                 @endif
                                 @if (trim($blockerSearch) !== '' && ! $blockers['exact'])
                                     <li>
-                                        <button type="button" wire:click="removeFromPlan({{ $id }}, 'blocked', { title: @js($blockerSearch) })" wire:loading.attr="disabled"
+                                        <button type="button" wire:click="removeFromPlan({{ $id }}, 'blocked', { title: @js($blockerSearch) })" wire:loading.attr="disabled" wire:target="blockerSearch, removeFromPlan"
                                             class="flex min-h-11 wb:min-h-9 w-full items-center gap-2 rounded-card px-2.5 text-left text-sm font-semibold text-accent-ink transition hover:bg-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">
                                             @include('shell.icon', ['name' => 'plus', 'class' => 'size-3.5']){{ __('focus.reasons.blocker_new', ['title' => \Illuminate\Support\Str::limit(trim($blockerSearch), 60)]) }}
                                         </button>
@@ -204,7 +216,7 @@
             </div>
             <input id="{{ $p }}-search" x-ref="planSearch" type="search" wire:model.live.debounce.250ms="planSearch" maxlength="{{ \App\Services\Planning\Capture::MAX_LENGTH }}" autocomplete="off"
                 placeholder="{{ __('focus.plan.search_placeholder') }}" class="{{ $input }}"
-                @keydown.enter.prevent="if ($wire.planSearch.trim() !== '' && {{ $pickable['exact'] ? 'false' : 'true' }}) $wire.planNew($wire.planSearch)">
+                @keydown.enter.prevent="{{ $pickable['tasks']->count() === 1 ? '$wire.addToPlan('.$pickable['tasks']->first()->id.')' : ($pickable['tasks']->isEmpty() && $pickable['planned']->isEmpty() ? "if (\$wire.planSearch.trim() !== '') \$wire.planNew(\$wire.planSearch)" : '') }}">
             @error('planSearch')<p data-field-error role="alert" class="text-xs font-semibold text-signal">{{ $message }}</p>@enderror
             <ul class="flex flex-col gap-1" wire:loading.class="opacity-60" wire:target="planSearch">
                 @foreach ($pickable['planned'] as $t)
@@ -215,7 +227,7 @@
                 @endforeach
                 @foreach ($pickable['tasks'] as $t)
                     <li wire:key="{{ $p }}-pick-{{ $t->id }}">
-                        <button type="button" wire:click="addToPlan({{ $t->id }})" wire:loading.attr="disabled"
+                        <button type="button" wire:click="addToPlan({{ $t->id }})" wire:loading.attr="disabled" wire:target="planSearch, addToPlan" aria-label="{{ __('focus.plan.add_label', ['title' => \Illuminate\Support\Str::limit($t->title, 80)]) }}"
                             class="flex min-h-11 wb:min-h-9 w-full items-center justify-between gap-2 rounded-card px-2.5 text-left text-sm text-ink transition hover:bg-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">
                             <span class="min-w-0">
                                 <span class="line-clamp-1">{{ $t->title }}</span>
@@ -230,7 +242,7 @@
                 <p class="px-2.5 text-xs text-ink-faint">{{ __('focus.plan.more', ['count' => $pickable['more']]) }}</p>
             @endif
             @if (trim($planSearch) !== '' && ! $pickable['exact'])
-                <button type="button" wire:click="planNew(@js($planSearch))" wire:loading.attr="disabled"
+                <button type="button" wire:click="planNew(@js($planSearch))" wire:loading.attr="disabled" wire:target="planSearch, planNew"
                     class="flex min-h-11 wb:min-h-9 w-full items-center gap-2 rounded-card px-2.5 text-left text-sm font-semibold text-accent-ink transition hover:bg-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">
                     @include('shell.icon', ['name' => 'plus', 'class' => 'size-3.5']){{ __('focus.plan.add_new', ['title' => \Illuminate\Support\Str::limit(trim($planSearch), 60)]) }}
                 </button>

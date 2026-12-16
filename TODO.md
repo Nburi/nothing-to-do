@@ -159,6 +159,8 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 - [ ] Decide: rename the category switch „Pomodoro-Sessions“ to „Arbeitszeit“ now that pomodoro is optional (decision 2).
 - [ ] Below 1200 px the session card glides a few pixels after the card flight, because the plan below it moves the card up (decision 12). A fix needs the plan's height before the server answers.
 - [ ] Status board artifact (`docs/STATUS.html`) not updated from this side session; the orchestrator updates it with the PR.
+- [ ] Side finding of the flow review (not this step): after 1 + 180 captures the Inbox count on the board said 180 instead of 181. Check the count of a long Inbox.
+- [ ] Later, if wanted: drag and drop inside the session plan (today ↑ / ↓), and a history entry per sheet so the phone's back button closes „Demnächst fällig“ (shell-wide).
 - [x] Bring a set-aside task back: row menu „Wieder vorschlagen“, `DELETE /api/tasks/{id}/set-aside`, MCP `set_aside_task clear`. No API or MCP gap known.
 
 ## Open questions for Niels

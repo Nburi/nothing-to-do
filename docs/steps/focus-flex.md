@@ -81,6 +81,33 @@ old code ignores the extra JSON fields. The data export carries the four new col
 - Should the category switch be renamed from „Pomodoro-Sessions“ to „Arbeitszeit“ now that pomodoro is optional?
 - Should a stage's target date or a blocker's inherited date also feed the early warning text („wegen „…““)?
 
+## Review on the running app
+
+**Round 1, flow (`fs-ablauf-tester`, empty / full / misused, 1280 and 390, light and dark; 31 points, none blocking).**
+Fixed in `FIX: focus screen findings of the flow review`: search ignores case, accents and ß and never offers a
+duplicate of an exact title, planned matches show „Im Plan“, „N weitere“ when more than 8 match; set-aside tasks sort
+last and say why (search, „Demnächst fällig“, notice when planned by hand); a longer length says what it planned in;
+„Länge ändern“ closes (choice, Escape, „Schliessen“) and offers „Bis Blockende“; the reason panel no longer reopens
+after „Rückgängig“; the preset day is visibly chosen; „Nicht mehr nötig – löschen“; no „23.12..“; taking out the current
+task names the next one; focus stays on − / + and the arrows; sticky plan header, wider plan column, „noch X“ on the
+current row, „noch X min Arbeitszeit bis 21:30“, the same rounding as the timer; free-mode start labels and ghost;
+„Dann:“ clamped; dated due-soon groups; „Demnächst fällig“ in the phone's session header.
+
+Left as they are, with the reason:
+- Reordering is one step per tap (↑ / ↓), no drag in the plan. Plans are short (the session's time); the board's drag
+  and drop could come later.
+- The phone's back button leaves the page while „Demnächst fällig“ is open: same as every other sheet of the shell
+  (list sheet, edit sheet); a history entry per sheet would be a shell-wide change.
+- „Session beenden“ ends the session and its plan without asking: as before (CONVENTIONS 7, no confirmations); the
+  next session gets a fresh plan.
+- A task planned again by hand keeps its „ruht bis …“ (the plan is your choice for now, the snooze is for the
+  suggestions); the row menu „Wieder vorschlagen“ ends it.
+- A second tab shows a stale plan until its next action (no live push; the session itself was like that before).
+- In a free session that ends with its block, the countdown keeps running during „Abschalten“: the block's end is a
+  wall-clock time (by design, see the FIX for paused block ends).
+- The toast covers the top bar for a few seconds: the shell's toast, unchanged here.
+- Side finding outside this step: after 181 captures the Inbox count said 180 (TODO).
+
 ## Tests and checks
 
 Automatic: `FreeSessionTest`, `SessionPlanEngineTest`, `BlockingTest` (unit), `FocusFlexTest`, `FocusScreenTest`,

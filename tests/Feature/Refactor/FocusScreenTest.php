@@ -218,6 +218,50 @@ class FocusScreenTest extends TestCase
             ->assertDispatched('plan-removed');
     }
 
+    public function test_undo_after_done_brings_the_task_back_into_the_session(): void
+    {
+        $a = $this->task('Erstes', 'tasks', sort: 0);
+        $b = $this->task('Zweites', 'tasks', sort: 1);
+        app(FocusSession::class)->start($this->user, $a->id);
+
+        $board = Livewire::test(Board::class)->call('done');
+        $this->assertSame($b->id, app(FocusSession::class)->current($this->user)->taskId);
+
+        $board->call('undoDone');
+
+        $state = app(FocusSession::class)->current($this->user);
+        $this->assertSame($a->id, $state->taskId, 'the undone task runs again');
+        $this->assertSame($b->id, $state->plan[0], 'what followed goes back on top');
+        $this->assertFalse($a->fresh()->is_completed);
+    }
+
+    public function test_do_now_keeps_only_what_the_task_that_steps_back_still_needs(): void
+    {
+        $a = $this->task('Erstes', 'tasks', Size::Short, sort: 0);
+        $b = $this->task('Zweites', 'tasks', Size::Short, sort: 1);
+        app(FocusSession::class)->start($this->user, $a->id);
+
+        $this->travel(10)->minutes();
+        Livewire::test(Board::class)->call('switchPlan', $b->id);
+
+        $state = app(FocusSession::class)->current($this->user);
+        $this->assertSame($b->id, $state->taskId);
+        $this->assertSame(15, $state->minutesFor($a->id), '25 planned, 10 worked');
+    }
+
+    public function test_a_current_task_past_its_minutes_says_by_how_much(): void
+    {
+        $a = $this->task('Erstes', 'tasks', Size::Quick, sort: 0);
+        app(FocusSession::class)->start($this->user, $a->id);
+        app(FocusSession::class)->setPlanMinutes($this->user, $a->id, 5);
+
+        $this->travel(8)->minutes();
+
+        $plan = app(FocusSession::class)->plan($this->user);
+        $this->assertSame(3, $plan->currentOverMinutes);
+        Livewire::test(Board::class)->assertSee(__('focus.plan.current_over', ['minutes' => 3]));
+    }
+
     public function test_a_wait_of_a_week_has_no_double_period(): void
     {
         $a = $this->task('A', 'tasks', sort: 0);
@@ -350,8 +394,9 @@ class FocusScreenTest extends TestCase
             ->assertSet('pomodoro', true)
             ->call('setPomodoro', false)
             ->assertSee(__('focus.settings.display_label'))
+            ->assertDispatched('focus-saved')
             ->call('setCountsUp', true)
-            ->assertSee(__('focus.settings.saved'));
+            ->assertDispatched('focus-saved');
 
         $fresh = $this->user->fresh();
         $this->assertFalse($fresh->focus_pomodoro);

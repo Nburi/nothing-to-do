@@ -155,6 +155,18 @@ class FocusFlexTest extends TestCase
         $this->assertSame($due->id, app(Suggestions::class)->current($this->user)->task->id, 'done blocker: the task is back');
     }
 
+    public function test_a_blocker_of_a_soft_date_says_should_not_must(): void
+    {
+        $wish = $this->task('Vortrag', 'tasks', Size::Short, sort: 5, soft: '2026-11-11');
+        $blocker = $this->task('Folien holen', 'tasks', Size::Short, sort: 9);
+
+        app(SetAside::class)->apply($this->user, $wish->id, 'blocked', ['blocker_id' => $blocker->id]);
+
+        $suggestion = app(Suggestions::class)->current($this->user);
+        $this->assertSame($blocker->id, $suggestion->task->id);
+        $this->assertSame(__('pick.why.unblocks_soft', ['deadline' => DayLabel::for('2026-11-11', CarbonImmutable::now('Europe/Zurich'))]), $suggestion->why);
+    }
+
     public function test_two_tasks_can_never_wait_on_each_other(): void
     {
         $a = $this->task('A', 'tasks');

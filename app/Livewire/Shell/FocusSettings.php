@@ -18,9 +18,6 @@ class FocusSettings extends Component
 
     public bool $countsUp = false;
 
-    /** A short "Gespeichert." after a change (null = nothing to say). */
-    public ?string $status = null;
-
     public function mount(): void
     {
         $user = Auth::user();
@@ -32,14 +29,14 @@ class FocusSettings extends Component
     {
         Auth::user()->forceFill(['focus_pomodoro' => $on])->save();
         $this->pomodoro = $on;
-        $this->status = __('focus.settings.saved');
+        $this->dispatch('focus-saved');
     }
 
     public function setCountsUp(bool $up): void
     {
         app(FocusSession::class)->setCountsUp(Auth::user(), $up);
         $this->countsUp = $up;
-        $this->status = __('focus.settings.saved');
+        $this->dispatch('focus-saved');
     }
 
     public function render(): View

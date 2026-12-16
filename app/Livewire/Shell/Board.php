@@ -771,6 +771,12 @@ class Board extends Component
         } else {
             TaskMutator::applyUpdate($task, $this->user, ['is_completed' => false]);
             $this->notice = __('shell.done_undone', ['title' => Str::limit($task->title, 60)]);
+
+            // Step focus-flex: inside the same session it is the current task again; what followed goes back on top of the plan.
+            $state = app(FocusSession::class)->current($this->user);
+            if ($state->phase !== Phase::Idle && $state->taskId !== $task->id) {
+                app(FocusSession::class)->switchTo($this->user, $task->id, CarbonImmutable::now());
+            }
         }
 
         $this->fresh();

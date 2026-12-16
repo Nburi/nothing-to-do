@@ -136,7 +136,7 @@ return [
     'links' => [
         'week' => 'Week',
         'move' => 'Move a block',
-        'pause' => 'Pause',
+        'pause' => 'Pause days',
     ],
 
     'colors' => [

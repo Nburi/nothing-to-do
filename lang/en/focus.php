@@ -5,7 +5,7 @@
 return [
     'settings' => [
         'title' => 'Focus sessions',
-        'intro' => 'How a work session runs. Applies from your next session, on every device.',
+        'intro' => 'How a work session runs, on every device. The rhythm applies from your next session, the timer reading at once.',
         'pomodoro_label' => 'Pomodoro rhythm',
         'pomodoro_on' => '25 minutes of work, then a 5 minute break, every fourth break 15 minutes.',
         'pomodoro_off' => 'No fixed breaks. The timer counts your session up, or down to its end; take a break whenever you like.',
@@ -57,8 +57,13 @@ return [
         'left' => ':minutes min of work time left',
         'left_until' => ':minutes min of work time until :time',
         'current_left' => ':minutes left',
+        'current_over' => '+:minutes over',
+        'left_pomodoros' => ':minutes min of work in pomodoros until :time',
+        'left_pomodoro' => ':minutes min left in this pomodoro',
+        'add_label' => 'Plan in “:title”',
         'more' => ':count more – type a little more.',
         'open_left' => 'no end',
+        'time_up' => 'time is up since :time',
         'over' => ':minutes min more planned than time left.',
         'fits' => 'Fits the time.',
         'empty_after' => 'Nothing planned after this. Done suggests the next task.',
@@ -121,7 +126,7 @@ return [
         'days_7' => 'In a week',
         'days_required' => 'Choose when I should suggest it again.',
         'set_aside' => 'Set aside',
-        'piece_label' => 'A first small piece that fits now (optional)',
+        'piece_label' => 'A first small piece that fits now',
         'piece_placeholder' => 'e.g. sketch the outline',
         'piece_submit' => 'Plan the piece',
         'just_remove' => 'Just take it out',
@@ -131,7 +136,9 @@ return [
 
     'notice' => [
         'removed' => '“:title” is out of this session.',
-        'blocked' => '“:title” waits on “:blocker”. That comes first.',
+        'blocked' => '“:title” now waits on “:blocker”.',
+        'blocker_planned' => 'It takes its place in the plan.',
+        'blocker_first' => 'It will be suggested first.',
         'waiting' => '“:title” rests until :day.',
         'not_today' => '“:title” comes back tomorrow.',
         'too_big' => '“:title” waits on its first piece “:piece”. It is planned in.',

@@ -36,7 +36,9 @@
 
     <p class="text-xs leading-relaxed text-ink-faint">{{ __('focus.settings.categories_note') }}</p>
 
-    <p class="min-h-4 text-xs text-ink-faint" role="status">
-        <span wire:loading.remove>{{ $status }}</span>
+    {{-- "Gespeichert." only after a save that worked (event from the server), gone again after a moment. --}}
+    <p class="min-h-4 text-xs text-ink-faint" role="status" x-data="{ saved: false, t: null }"
+        @focus-saved.window="saved = true; clearTimeout(t); t = setTimeout(() => saved = false, 2500)">
+        <span x-show="saved" x-transition.opacity.duration.150ms>{{ __('focus.settings.saved') }}</span>
     </p>
 </div>
