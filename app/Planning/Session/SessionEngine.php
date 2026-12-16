@@ -277,7 +277,8 @@ final readonly class SessionEngine
 
         return match (true) {
             $state->phase === Phase::Idle => null,
-            $state->blockEndsAt !== null => $state->blockEndsAt - ($state->pausedAt ?? $now->getTimestamp()),
+            // A wall-clock time: it comes closer during a pause too.
+            $state->blockEndsAt !== null => $state->blockEndsAt - $now->getTimestamp(),
             $state->targetMinutes !== null => $state->targetMinutes * 60 - $this->workedSeconds($state, $now),
             default => null,
         };
@@ -309,7 +310,7 @@ final readonly class SessionEngine
             return $state->phase === Phase::Work ? $current : $work;
         }
 
-        $wall = $state->blockEndsAt - ($state->pausedAt ?? $now->getTimestamp());
+        $wall = $state->blockEndsAt - $now->getTimestamp();
         if ($wall <= 0) {
             return 0;
         }

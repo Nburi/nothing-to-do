@@ -71,6 +71,7 @@ class FreeSessionTest extends TestCase
         $s = $this->engine->pause($s, $this->at('19:20:00'));
 
         $this->assertSame(40 * 60, $this->engine->secondsToEnd($s, $this->at('19:20:00')));
+        $this->assertSame(35 * 60, $this->engine->secondsToEnd($s, $this->at('19:25:00')), 'the end comes closer during a pause too');
         $s = $this->engine->resume($s, $this->at('19:30:00'));
         $this->assertSame(30 * 60, $this->engine->secondsToEnd($s, $this->at('19:30:00')), 'a pause does not move the end of a block');
     }
