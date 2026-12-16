@@ -234,6 +234,28 @@ class FocusScreenTest extends TestCase
             ->assertSee(__('focus.row.waiting_for', ['note' => 'Anna', 'day' => 'Donnerstag']), false);
     }
 
+    public function test_a_set_aside_task_can_be_brought_back_from_its_row_menu_and_that_is_undoable(): void
+    {
+        $blocker = $this->task('Daten holen', 'todos');
+        $waiting = $this->task('Auswertung', 'tasks');
+        $waiting->forceFill(['waits_on_id' => $blocker->id, 'snoozed_until' => '2026-11-12', 'waiting_for' => 'Anna'])->save();
+
+        $this->get('/board')->assertOk()->assertSee('data-item-wake', false)->assertSee(__('focus.row.wake'));
+
+        $editor = Livewire::test(\App\Livewire\Shell\ItemEditor::class)
+            ->dispatch('item-wake', id: $waiting->id)
+            ->assertSee(__('focus.notice.woken', ['title' => 'Auswertung']));
+        $fresh = $waiting->fresh();
+        $this->assertNull($fresh->waits_on_id);
+        $this->assertNull($fresh->snoozed_until);
+
+        $editor->call('undoLast');
+        $fresh = $waiting->fresh();
+        $this->assertSame($blocker->id, $fresh->waits_on_id);
+        $this->assertSame('2026-11-12', $fresh->snoozed_until->toDateString());
+        $this->assertSame('Anna', $fresh->waiting_for);
+    }
+
     public function test_the_settings_card_switches_the_mode_and_the_reading(): void
     {
         $this->get('/board/settings')->assertOk()->assertSee(__('focus.settings.title'));
