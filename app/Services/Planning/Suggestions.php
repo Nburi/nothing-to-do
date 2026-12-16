@@ -11,6 +11,7 @@ use App\Planning\Category;
 use App\Planning\Pick\Pick;
 use App\Planning\Pick\PickCandidate;
 use App\Planning\Pick\PickEngine;
+use App\Planning\Pick\Reason;
 use App\Planning\Pick\TodoBundler;
 use App\Planning\Rhythm;
 use App\Planning\SessionSlot;
@@ -46,6 +47,12 @@ use Carbon\CarbonImmutable;
  */
 final class Suggestions
 {
+    /** Step focus-flex: at most this many tasks are planned into a work session at its start. */
+    public const MAX_PLAN_ITEMS = 8;
+
+    /** Less room than this is not worth planning another task into. */
+    public const MIN_FILL_MINUTES = 5;
+
     public function __construct(
         private readonly WeekPlanReader $reader = new WeekPlanReader,
         private readonly PickEngine $engine = new PickEngine,
@@ -174,8 +181,12 @@ final class Suggestions
         return $this->current($user, $now);
     }
 
-    /** The task that follows $afterTaskId inside a running session, or null when there is none. */
-    public function nextInSession(User $user, int $afterTaskId, ?CarbonImmutable $now = null): ?int
+    /**
+     * The task that follows $afterTaskId inside a running session, or null when there is none.
+     *
+     * @param  list<int>  $taken  tasks this work session already had or took out (step focus-flex): not handed out again
+     */
+    public function nextInSession(User $user, int $afterTaskId, ?CarbonImmutable $now = null, array $taken = []): ?int
     {
         // A free-time idea started with "Jetzt machen" (step 3.4) never leads into work:
         // free time is not filled by the app (R6, CONVENTIONS 12). Done ends the session.
@@ -187,20 +198,20 @@ final class Suggestions
         $evening = $this->evening($user, $context->today);
         $battery = $evening?->batteryLevel() ?? Battery::Okay;
 
-        $exclude = [$afterTaskId, ...($evening?->skippedTaskIds() ?? [])];
+        $exclude = [$afterTaskId, ...$taken, ...($evening?->skippedTaskIds() ?? [])];
 
         // To-do session: after a To-do the next pick stays a To-do. FocusSession ends the session
         // (break) once less than five minutes are left, so the 25 minutes are what stops it.
         if ($context->tasks->get($afterTaskId)?->list === 'todos') {
             $todos = $this->rank($context, Battery::Okay, $exclude, todosOnly: true);
-            $todos = $todos === [] ? $this->rank($context, Battery::Okay, [$afterTaskId], todosOnly: true) : $todos;
+            $todos = $todos === [] ? $this->rank($context, Battery::Okay, [$afterTaskId, ...$taken], todosOnly: true) : $todos;
             if ($todos !== []) {
                 return $todos[0]->taskId;
             }
         }
 
         $picks = $this->rank($context, $battery, $exclude);
-        $picks = $picks === [] ? $this->rank($context, $battery, [$afterTaskId]) : $picks;
+        $picks = $picks === [] ? $this->rank($context, $battery, [$afterTaskId, ...$taken]) : $picks;
 
         $next = $picks[0] ?? null;
 
@@ -211,6 +222,58 @@ final class Suggestions
         }
 
         return $next?->taskId;
+    }
+
+    /**
+     * The plan of a work session (step focus-flex): what the engine would work after $afterTaskId, in the order
+     * nextInSession() would hand it out, until $roomMinutes of work are planned. The same rules as Done:
+     * after a To-do the To-dos come first, a free-time idea leads into nothing, a tired evening does not roll
+     * into a big task, set-aside tasks stay out. A task bigger than the room left is skipped, unless nothing
+     * fits yet: then it comes with the minutes that fit ("2 Aufgaben · 100 min" under a one hour block, round 4).
+     *
+     * @param  list<int>  $taken  ids already in the session (current, planned, taken out, done)
+     * @return array{plan: list<int>, minutes: array<int, int>}
+     */
+    public function fillSession(User $user, int $afterTaskId, int $roomMinutes, array $taken = [], ?CarbonImmutable $now = null, ?PlanningContext $context = null): array
+    {
+        $plan = [];
+        $minutes = [];
+        if ($roomMinutes < self::MIN_FILL_MINUTES || Task::forUser($user)->whereKey($afterTaskId)->value('list') === Task::LATER) {
+            return ['plan' => $plan, 'minutes' => $minutes];
+        }
+
+        $context ??= PlanningContext::for($user, $now, $this->reader);
+        $battery = $this->evening($user, $context->today)?->batteryLevel() ?? Battery::Okay;
+        $exclude = [$afterTaskId, ...$taken];
+
+        $ranked = [];
+        if ($context->tasks->get($afterTaskId)?->list === 'todos') {
+            $ranked = $this->rank($context, Battery::Okay, $exclude, todosOnly: true);
+        }
+        $ranked = [...$ranked, ...$this->rank($context, $battery, $exclude)];
+
+        $left = $roomMinutes;
+        foreach (array_slice($ranked, 0, 40) as $pick) {
+            if ($left < self::MIN_FILL_MINUTES || count($plan) >= self::MAX_PLAN_ITEMS) {
+                break;
+            }
+            if (in_array($pick->taskId, $plan, true)) {
+                continue;
+            }
+            $big = in_array($context->tasks[$pick->taskId]->effectiveSize(), [Size::Long, Size::Block], true);
+            if ($battery === Battery::Low && $big && ! $pick->shrunk) {
+                continue;
+            }
+            if ($pick->minutes > $left && $plan !== []) {
+                continue;
+            }
+
+            $plan[] = $pick->taskId;
+            $minutes[$pick->taskId] = max(self::MIN_FILL_MINUTES, min($pick->minutes, $left));
+            $left -= $minutes[$pick->taskId];
+        }
+
+        return ['plan' => $plan, 'minutes' => $minutes];
     }
 
     /**
@@ -228,7 +291,7 @@ final class Suggestions
             }))
             : $context->candidates;
 
-        return $this->engine->rank($candidates, $battery, $category ?? $context->category, $context->startBy(), $context->today, [...$exclude, ...$hidden]);
+        return $this->engine->rank($candidates, $battery, $category ?? $context->category, $context->startBy(), $context->today, [...$exclude, ...$hidden, ...$context->setAsideIds()]);
     }
 
     private function suggestion(Pick $pick, PlanningContext $context, Battery $battery, int $alternatives): Suggestion
@@ -266,7 +329,9 @@ final class Suggestions
 
     private function why(Pick $pick, CarbonImmutable $now): string
     {
-        return __('pick.why.'.$pick->reason->value, [
+        $key = $pick->reason === Reason::Unblocks && $pick->deadline !== null ? 'unblocks_deadline' : $pick->reason->value;
+
+        return __('pick.why.'.$key, [
             'deadline' => $pick->deadline === null ? '' : DayLabel::for($pick->deadline, $now),
             'minutes' => $pick->minutes,
         ]);

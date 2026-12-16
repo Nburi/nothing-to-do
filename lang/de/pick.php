@@ -13,6 +13,8 @@ return [
         'important' => 'Von dir als wichtig markiert. Besser nicht vergessen.',
         'quick_one' => 'Klein, in ein paar Minuten erledigt.',
         'no_deadline' => 'Kein Termin. Als Nächstes auf deiner Liste.',
+        'unblocks' => 'Eine andere Aufgabe wartet darauf. Darum zuerst.',
+        'unblocks_deadline' => 'Davon hängt etwas ab, das bis :deadline fertig sein muss.',
     ],
     'day' => [
         'today' => 'heute',

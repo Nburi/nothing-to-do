@@ -9,6 +9,8 @@ use App\Planning\Rhythm;
 use App\Planning\Session\Phase;
 use App\Planning\Session\SessionEngine;
 use App\Planning\Session\SessionState;
+use App\Services\Planning\PlanningContext;
+use App\Services\Planning\SessionPlan;
 use App\Services\Planning\Suggestions;
 use App\Support\TaskMutator;
 use Carbon\CarbonImmutable;
@@ -31,9 +33,20 @@ use Illuminate\Support\Facades\DB;
  *
  * The rhythm is the refactor's fixed 25 / 5 / 15 (REQUIREMENTS § 3), not the
  * old per-user Pomodoro settings, which belong to the old screens.
+ *
+ * Step focus-flex:
+ * - A new work session starts in the user's mode (`users.focus_pomodoro`): pomodoro or free.
+ * - It knows where it ends: the end of the pomodoro block it starts in, else (free mode) a length
+ *   the user picks later, else nothing (counted up).
+ * - It gets a plan at its start: the engine's picks after the started task until the work time
+ *   is planned (Suggestions::fillSession). Done takes the next task from the plan; only an empty
+ *   plan asks the engine again (as before). The plan is edited here: add, remove, minutes, order.
  */
 final class FocusSession
 {
+    /** An open free session (no end) plans this much work after the current task. */
+    public const OPEN_PLAN_MINUTES = 25;
+
     public function __construct(
         private Rhythm $rhythm = new Rhythm,
         private Suggestions $suggestions = new Suggestions,
@@ -55,12 +68,51 @@ final class FocusSession
         return $this->engine($user, $now)->remainingSeconds($this->current($user, $now), $now);
     }
 
-    /** Start work. Without a task id the carried-over task continues (after a break). */
+    /** The plan of the running work session with its minutes, for the focus screen and the API. Read-only. */
+    public function plan(User $user, ?SessionState $state = null, ?CarbonImmutable $now = null): SessionPlan
+    {
+        $now ??= CarbonImmutable::now();
+        $state ??= $this->current($user, $now);
+
+        return SessionPlan::of($user, $state, $this->engine($user, $now), $now);
+    }
+
+    /** The timing of the running work session (worked, to its end, work left), in seconds. Read-only. */
+    public function clock(User $user, SessionState $state, ?CarbonImmutable $now = null): array
+    {
+        $now ??= CarbonImmutable::now();
+        $engine = $this->engine($user, $now);
+
+        return [
+            'worked' => $engine->workedSeconds($state, $now),
+            'to_end' => $engine->secondsToEnd($state, $now),
+            'work_left' => $engine->workSecondsLeft($state, $now),
+            'phase_left' => $engine->remainingSeconds($state, $now),
+        ];
+    }
+
+    /**
+     * Start work. Without a task id the carried-over task continues (after a break). A new work session
+     * starts in the user's mode, learns the end of the block it runs in and gets its plan.
+     */
     public function start(User $user, ?int $taskId = null, ?CarbonImmutable $now = null): SessionState
     {
         $task = $taskId !== null ? $this->activeTask($user, $taskId) : null;
+        $mode = $user->focus_pomodoro === false ? SessionState::FREE : SessionState::POMODORO;
 
-        return $this->mutate($user, $now, fn (SessionEngine $e, SessionState $s, CarbonImmutable $t) => $e->start($s, $task?->id, $t));
+        return $this->mutate($user, $now, function (SessionEngine $e, SessionState $s, CarbonImmutable $t) use ($user, $task, $mode) {
+            $before = $e->at($s, $t);
+            $after = $e->start($before, $task?->id, $t, $mode);
+
+            if ($before->phase !== Phase::Idle || $after->phase !== Phase::Work) {
+                return $after;
+            }
+
+            $context = PlanningContext::for($user, $t);
+            $after = $after->with(blockEndsAt: $context->runningBlockEnd()?->getTimestamp());
+
+            return $this->planned($user, $e, $after, $t, $context);
+        });
     }
 
     /**
@@ -74,33 +126,24 @@ final class FocusSession
     {
         $next = $nextTaskId !== null ? $this->activeTask($user, $nextTaskId) : null;
 
-        return $this->mutate($user, $now, function (SessionEngine $e, SessionState $s, CarbonImmutable $t) use ($user, $taskId, $next) {
-            $before = $e->at($s, $t);
-            $after = $e->completeTask($before, $taskId, $next?->id, $t);
-
-            $accepted = $before->phase === Phase::Work && $before->taskId === $taskId;
-            if ($accepted) {
-                $task = Task::query()->where('user_id', $user->id)->whereKey($taskId)->first();
-                if ($task !== null && ! $task->is_completed) {
-                    TaskMutator::applyUpdate($task, $user, ['is_completed' => true]);
-                }
-            }
-
-            return $after;
-        });
+        return $this->mutate($user, $now, fn (SessionEngine $e, SessionState $s, CarbonImmutable $t) => $this->completeIn($user, $e, $s, $t, $taskId, $next?->id));
     }
 
     /**
      * Done from the session view (A15): like complete(), with the next task
-     * chosen by the pick engine. With at least 5 minutes left it starts inside
-     * this session; otherwise it waits for the next one; with nothing left to
-     * do the session ends and the board shows the next suggestion.
+     * from the session's plan, or (plan used up) chosen by the pick engine.
+     * Pomodoro: with at least 5 minutes left it starts inside this session;
+     * otherwise it waits for the next one. Free: it starts at once. With nothing
+     * left to do the session ends and the board shows the next suggestion.
      */
     public function done(User $user, int $taskId, ?CarbonImmutable $now = null): SessionState
     {
-        $next = $this->suggestions->nextInSession($user, $taskId, $now);
+        return $this->mutate($user, $now, function (SessionEngine $e, SessionState $s, CarbonImmutable $t) use ($user, $taskId) {
+            $before = $e->at($s, $t);
+            $next = $before->phase === Phase::Work && $before->taskId === $taskId ? $this->nextOf($user, $before, $t) : null;
 
-        return $this->complete($user, $taskId, $next, $now);
+            return $this->completeIn($user, $e, $s, $t, $taskId, $next);
+        });
     }
 
     public function pause(User $user, ?CarbonImmutable $now = null): SessionState
@@ -129,6 +172,158 @@ final class FocusSession
     public function stop(User $user, ?CarbonImmutable $now = null): SessionState
     {
         return $this->mutate($user, $now, fn (SessionEngine $e, SessionState $s, CarbonImmutable $t) => $e->stop($s, $t));
+    }
+
+    // ---- the plan (step focus-flex) -----------------------------------------------------------
+
+    /**
+     * Put a task into the running session's plan, at the end or at $index. Minutes default to its size.
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException a foreign, done or deleted task
+     */
+    public function addToPlan(User $user, int $taskId, ?int $minutes = null, ?int $index = null, ?CarbonImmutable $now = null): SessionState
+    {
+        $task = $this->activeTask($user, $taskId);
+
+        return $this->mutate($user, $now, fn (SessionEngine $e, SessionState $s, CarbonImmutable $t) => $e->addToPlan($e->at($s, $t), $task->id, $minutes, $index));
+    }
+
+    /**
+     * Take a task out of the plan. The current task makes room for the next one in the plan (or the engine's
+     * next pick); with nothing left the work session ends. Taken-out tasks are not put back this session.
+     */
+    public function removeFromPlan(User $user, int $taskId, ?CarbonImmutable $now = null): SessionState
+    {
+        return $this->mutate($user, $now, function (SessionEngine $e, SessionState $s, CarbonImmutable $t) use ($user, $taskId) {
+            $s = $e->at($s, $t);
+            if ($s->taskId !== $taskId) {
+                return $e->removeFromPlan($s, $taskId);
+            }
+
+            $s = $e->forget($s, $taskId);
+
+            return $e->switchTask($s, $this->nextOf($user, $s, $t), $t);
+        });
+    }
+
+    /** "Jetzt machen" on a planned task: it becomes the current one, the current one goes back to the plan's top. */
+    public function switchTo(User $user, int $taskId, ?CarbonImmutable $now = null, bool $keepCurrent = true): SessionState
+    {
+        $task = $this->activeTask($user, $taskId);
+
+        return $this->mutate($user, $now, fn (SessionEngine $e, SessionState $s, CarbonImmutable $t) => $e->switchTask($s, $task->id, $t, keepCurrent: $keepCurrent));
+    }
+
+    public function setPlanMinutes(User $user, int $taskId, int $minutes, ?CarbonImmutable $now = null): SessionState
+    {
+        return $this->mutate($user, $now, fn (SessionEngine $e, SessionState $s, CarbonImmutable $t) => $e->setMinutes($e->at($s, $t), $taskId, $minutes));
+    }
+
+    public function movePlanItem(User $user, int $taskId, int $index, ?CarbonImmutable $now = null): SessionState
+    {
+        return $this->mutate($user, $now, fn (SessionEngine $e, SessionState $s, CarbonImmutable $t) => $e->movePlanItem($e->at($s, $t), $taskId, $index));
+    }
+
+    /**
+     * Free mode: how long this work session should be (null = open). A longer session gets its plan topped up
+     * with the engine's next picks; nothing planned is ever taken out by this.
+     */
+    public function setLength(User $user, ?int $minutes, ?CarbonImmutable $now = null): SessionState
+    {
+        return $this->mutate($user, $now, function (SessionEngine $e, SessionState $s, CarbonImmutable $t) use ($user, $minutes) {
+            $s = $e->setTarget($e->at($s, $t), $minutes);
+            if ($minutes === null || $s->taskId === null || ! $s->isFree()) {
+                return $s;
+            }
+
+            return $this->toppedUp($user, $e, $s, $t);
+        });
+    }
+
+    /** Free mode: the timer reads the time worked (true) or the time left (false). Remembered per user. */
+    public function setCountsUp(User $user, bool $up): void
+    {
+        $user->forceFill(['focus_timer_up' => $up])->save();
+    }
+
+    // ---- internals -----------------------------------------------------------------------------
+
+    private function completeIn(User $user, SessionEngine $e, SessionState $s, CarbonImmutable $t, int $taskId, ?int $nextId): SessionState
+    {
+        $before = $e->at($s, $t);
+        $after = $e->completeTask($before, $taskId, $nextId, $t);
+
+        $accepted = $before->phase === Phase::Work && $before->taskId === $taskId;
+        if ($accepted) {
+            $task = Task::query()->where('user_id', $user->id)->whereKey($taskId)->first();
+            if ($task !== null && ! $task->is_completed) {
+                TaskMutator::applyUpdate($task, $user, ['is_completed' => true]);
+            }
+        }
+
+        return $after;
+    }
+
+    /**
+     * The task that comes after the current one: the first planned task that is still open, else the engine's
+     * pick (skipping what this session already did or took out), else none.
+     */
+    private function nextOf(User $user, SessionState $state, CarbonImmutable $now): ?int
+    {
+        if ($state->plan !== []) {
+            $open = Task::forUser($user)->active()->whereIn('id', $state->plan)->pluck('id')->map(fn ($id) => (int) $id)->all();
+            foreach ($state->plan as $id) {
+                if (in_array($id, $open, true)) {
+                    return $id;
+                }
+            }
+        }
+
+        if ($state->taskId === null) {
+            return null;
+        }
+
+        return $this->suggestions->nextInSession($user, $state->taskId, $now, [...$state->removedIds, ...$state->doneTaskIds]);
+    }
+
+    /** A work session that just began: its current task's minutes and the plan for the work time it has. */
+    private function planned(User $user, SessionEngine $e, SessionState $state, CarbonImmutable $now, PlanningContext $context): SessionState
+    {
+        $task = Task::forUser($user)->find($state->taskId);
+        $left = $e->workSecondsLeft($state, $now);
+        $own = min(SessionEngine::MAX_ITEM_MINUTES, max(SessionEngine::MIN_MINUTES, $task?->toPlannedTask()->remainingMinutes() ?? $this->rhythm->workMinutes));
+
+        if ($left === null) {
+            // Open (counted up): the current task with its size, and one short stretch after it.
+            $room = self::OPEN_PLAN_MINUTES;
+        } else {
+            // A bounded session: the current task gets what fits, the rest of the work time is planned.
+            $own = max(SessionEngine::MIN_MINUTES, min($own, intdiv($left, 60)));
+            $room = max(0, intdiv($left, 60) - $own);
+        }
+
+        $fill = $this->suggestions->fillSession($user, $state->taskId, $room, $state->doneTaskIds, $now, $context);
+
+        return $e->withPlan($state, $fill['plan'], [$state->taskId => $own] + $fill['minutes']);
+    }
+
+    /** A longer session: plan more until the work time is planned again. */
+    private function toppedUp(User $user, SessionEngine $e, SessionState $state, CarbonImmutable $now): SessionState
+    {
+        $plan = SessionPlan::of($user, $state, $e, $now);
+        $room = $plan->workMinutesLeft === null ? 0 : $plan->workMinutesLeft - $plan->plannedMinutes;
+        if ($room < Suggestions::MIN_FILL_MINUTES) {
+            return $state;
+        }
+
+        $last = $state->plan === [] ? $state->taskId : $state->plan[count($state->plan) - 1];
+        $fill = $this->suggestions->fillSession($user, $last, $room, [$state->taskId, ...$state->plan, ...$state->removedIds, ...$state->doneTaskIds], $now);
+
+        foreach ($fill['plan'] as $id) {
+            $state = $e->addToPlan($state, $id, $fill['minutes'][$id] ?? null);
+        }
+
+        return $state;
     }
 
     /** @param  Closure(SessionEngine, SessionState, CarbonImmutable): SessionState  $change */

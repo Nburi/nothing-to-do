@@ -38,14 +38,14 @@ class DataExport
         'daily_task_goal', 'timezone_offset', 'timezone_auto_dst', 'list_concept', 'default_page',
         'hidden_modules', 'header_badges', 'planner_enabled',
         'day_start_time', 'day_end_time', 'pomodoro_work', 'pomodoro_short_break',
-        'pomodoro_long_break', 'pomodoro_long_every', 'pomodoro_autostart',
+        'pomodoro_long_break', 'pomodoro_long_every', 'pomodoro_autostart', 'focus_pomodoro', 'focus_timer_up',
         'deadline_preview_enabled', 'deadline_preview_days',
     ];
 
     private const TASK = [
         'id', 'title', 'list', 'project_id', 'group_id', 'stage_id', 'waits_on_id', 'area_id', 'size', 'first_step', 'is_today',
         'today_date', 'is_important', 'deadline', 'due_date', 'notes', 'duration_minutes', 'repeat_rule', 'is_completed',
-        'completed_at', 'created_at', 'updated_at',
+        'completed_at', 'created_at', 'updated_at', 'snoozed_until', 'waiting_for',
     ];
 
     /** @return array<string, mixed> */
