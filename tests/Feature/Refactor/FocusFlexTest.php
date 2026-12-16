@@ -4,6 +4,7 @@ namespace Tests\Feature\Refactor;
 
 use App\Models\Area;
 use App\Models\EventCategory;
+use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 use App\Planning\Session\Phase;
@@ -15,6 +16,7 @@ use App\Services\Planning\DueSoon;
 use App\Services\Planning\SetAside;
 use App\Services\Planning\Suggestions;
 use App\Services\Planning\WeekPlanEditor;
+use App\Services\Projects\NextSteps;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -294,11 +296,11 @@ class FocusFlexTest extends TestCase
     {
         $blocker = $this->task('Lose Aufgabe', 'todos');
         $step = $this->task('Schritt', 'tasks');
-        $step->forceFill(['project_id' => \App\Models\Project::forceCreate(['user_id' => $this->user->id, 'name' => 'P', 'sort_order' => 1])->id])->save();
+        $step->forceFill(['project_id' => Project::forceCreate(['user_id' => $this->user->id, 'name' => 'P', 'sort_order' => 1])->id])->save();
 
         app(SetAside::class)->apply($this->user, $step->id, 'blocked', ['blocker_id' => $blocker->id]);
 
-        $this->assertContains($step->id, app(\App\Services\Projects\NextSteps::class)->hiddenTaskIds($this->user));
+        $this->assertContains($step->id, app(NextSteps::class)->hiddenTaskIds($this->user));
     }
 
     private function task(string $title, string $list, ?Size $size = null, int $sort = 0, ?string $hard = null, ?string $soft = null): Task

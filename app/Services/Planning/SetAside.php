@@ -8,6 +8,7 @@ use App\Planning\Pick\Blocking;
 use App\Planning\Size;
 use App\Support\UserClock;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -40,7 +41,7 @@ final class SetAside
      * @return array{task: int, reason: string, before: array<string, mixed>, created: ?int, deleted: bool, title: ?string}
      *
      * @throws ValidationException with the field to show the message at: blocker, title, note, days, reason
-     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException the task is not one of the user's open tasks
+     * @throws ModelNotFoundException the task is not one of the user's open tasks
      */
     public function apply(User $user, int $taskId, string $reason, array $detail = [], ?CarbonImmutable $now = null): array
     {

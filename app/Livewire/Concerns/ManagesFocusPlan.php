@@ -13,7 +13,6 @@ use App\Services\Planning\SessionPlan;
 use App\Services\Planning\TakeOut;
 use App\Support\UserClock;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;

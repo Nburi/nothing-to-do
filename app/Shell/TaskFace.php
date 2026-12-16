@@ -3,7 +3,11 @@
 namespace App\Shell;
 
 use App\Models\Task;
+use App\Services\Planning\DayLabel;
+use App\Support\Dates;
+use App\Support\UserClock;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Str;
 
 /**
  * How a task reads on a card, row or pile in the new shell: area, size and dates as short
@@ -68,17 +72,17 @@ final class TaskFace
         if ($task->waits_on_id !== null) {
             $on = $task->waitsOn;
             if ($on !== null && ! $on->is_completed) {
-                return __('focus.row.waits_on', ['title' => \Illuminate\Support\Str::limit($on->title, 40)]);
+                return __('focus.row.waits_on', ['title' => Str::limit($on->title, 40)]);
             }
         }
 
         if ($task->snoozed_until !== null && $task->user !== null) {
-            $now = \App\Support\UserClock::now($task->user);
+            $now = UserClock::now($task->user);
             if ($task->isSnoozed($now->toDateString())) {
-                $day = \App\Services\Planning\DayLabel::for($task->snoozed_until->toDateString(), $now);
+                $day = DayLabel::for($task->snoozed_until->toDateString(), $now);
 
                 return $task->waiting_for
-                    ? __('focus.row.waiting_for', ['note' => \Illuminate\Support\Str::limit($task->waiting_for, 40), 'day' => $day])
+                    ? __('focus.row.waiting_for', ['note' => Str::limit($task->waiting_for, 40), 'day' => $day])
                     : __('focus.row.snoozed', ['day' => $day]);
             }
         }
@@ -88,6 +92,6 @@ final class TaskFace
 
     private static function date(CarbonInterface $date): string
     {
-        return \App\Support\Dates::short($date);
+        return Dates::short($date);
     }
 }

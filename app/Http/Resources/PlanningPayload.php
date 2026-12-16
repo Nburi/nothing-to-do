@@ -2,10 +2,13 @@
 
 namespace App\Http\Resources;
 
+use App\Models\User;
 use App\Planning\Crunch\AlertState;
 use App\Planning\Crunch\Forecast;
 use App\Planning\DayLoad;
+use App\Planning\Session\Phase;
 use App\Planning\Session\SessionState;
+use App\Services\FocusSession;
 use App\Services\Planning\SessionPlan;
 use App\Services\Planning\Suggestion;
 use Carbon\CarbonImmutable;
@@ -45,7 +48,7 @@ final class PlanningPayload
      */
     public static function session(SessionState $state, int $remainingSeconds, CarbonImmutable $now, ?SessionPlan $plan = null, array $clock = []): array
     {
-        $free = $state->isFree() && $state->phase !== \App\Planning\Session\Phase::Idle;
+        $free = $state->isFree() && $state->phase !== Phase::Idle;
         $toEnd = $clock['to_end'] ?? null;
 
         return [
@@ -60,7 +63,7 @@ final class PlanningPayload
             },
             'sessions_today' => $state->sessionsToday,
             'done_task_ids' => $state->doneTaskIds,
-            'mode' => $state->phase === \App\Planning\Session\Phase::Idle ? null : $state->mode,
+            'mode' => $state->phase === Phase::Idle ? null : $state->mode,
             'started_at' => $state->startedAt === null ? null : CarbonImmutable::createFromTimestamp($state->startedAt)->toIso8601String(),
             'worked_seconds' => $clock['worked'] ?? null,
             'seconds_to_end' => $toEnd,
@@ -71,7 +74,7 @@ final class PlanningPayload
     }
 
     /** The whole session payload for a user (REST and MCP read it the same way). */
-    public static function sessionFor(\App\Models\User $user, \App\Services\FocusSession $sessions, SessionState $state, CarbonImmutable $now): array
+    public static function sessionFor(User $user, FocusSession $sessions, SessionState $state, CarbonImmutable $now): array
     {
         return self::session($state, $sessions->remainingSeconds($user, $now), $now, $sessions->plan($user, $state, $now), $sessions->clock($user, $state, $now));
     }

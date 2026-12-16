@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Planning\Session\Phase;
 use App\Services\FocusSession;
 use Carbon\CarbonImmutable;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Taking a task out of the running work session's plan (step focus-flex), the same for the focus screen, the
@@ -25,7 +26,7 @@ final class TakeOut
      * @param  array<string, mixed>  $detail  blocker_id | title | note | days
      * @return array{task: int, title: string, index: ?int, current: bool, minutes: ?int, record: ?array, added: ?int, ended: bool}
      *
-     * @throws \Illuminate\Validation\ValidationException a reason with missing or wrong detail: nothing changed
+     * @throws ValidationException a reason with missing or wrong detail: nothing changed
      */
     public function take(User $user, int $taskId, ?string $reason = null, array $detail = [], ?CarbonImmutable $now = null): array
     {

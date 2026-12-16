@@ -4,6 +4,7 @@ namespace Tests\Feature\Refactor;
 
 use App\Livewire\Shell\Board;
 use App\Livewire\Shell\FocusSettings;
+use App\Livewire\Shell\ItemEditor;
 use App\Models\EventCategory;
 use App\Models\Task;
 use App\Models\User;
@@ -242,7 +243,7 @@ class FocusScreenTest extends TestCase
 
         $this->get('/board')->assertOk()->assertSee('data-item-wake', false)->assertSee(__('focus.row.wake'));
 
-        $editor = Livewire::test(\App\Livewire\Shell\ItemEditor::class)
+        $editor = Livewire::test(ItemEditor::class)
             ->dispatch('item-wake', id: $waiting->id)
             ->assertSee(__('focus.notice.woken', ['title' => 'Auswertung']));
         $fresh = $waiting->fresh();

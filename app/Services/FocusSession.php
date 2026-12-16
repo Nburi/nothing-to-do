@@ -15,6 +15,7 @@ use App\Services\Planning\Suggestions;
 use App\Support\TaskMutator;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -179,7 +180,7 @@ final class FocusSession
     /**
      * Put a task into the running session's plan, at the end or at $index. Minutes default to its size.
      *
-     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException a foreign, done or deleted task
+     * @throws ModelNotFoundException a foreign, done or deleted task
      */
     public function addToPlan(User $user, int $taskId, ?int $minutes = null, ?int $index = null, ?CarbonImmutable $now = null): SessionState
     {
