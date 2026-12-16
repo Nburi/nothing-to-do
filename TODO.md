@@ -160,6 +160,7 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 - [ ] Below 1200 px the session card glides a few pixels after the card flight, because the plan below it moves the card up (decision 12). A fix needs the plan's height before the server answers.
 - [ ] Status board artifact (`docs/STATUS.html`) not updated from this side session; the orchestrator updates it with the PR.
 - [ ] Side finding of the flow review (not this step): after 1 + 180 captures the Inbox count on the board said 180 instead of 181. Check the count of a long Inbox.
+- [ ] Side findings of the UI review (older steps, not this one): an overdue hard deadline reads „Bis heute wird es knapp“ / „muss heute“ in the suggestion and the crunch panel (should say overdue); the shell's error toast shows a check icon and always says „Prüf deine Verbindung“ also for a server error; the block preview „Heute im Block …“ lists start times that are already past; „Kleiner machen“ has a „shrink the view“ icon.
 - [ ] Later, if wanted: drag and drop inside the session plan (today ↑ / ↓), and a history entry per sheet so the phone's back button closes „Demnächst fällig“ (shell-wide).
 - [x] Bring a set-aside task back: row menu „Wieder vorschlagen“, `DELETE /api/tasks/{id}/set-aside`, MCP `set_aside_task clear`. No API or MCP gap known.
 

@@ -108,8 +108,25 @@ Left as they are, with the reason:
 - The toast covers the top bar for a few seconds: the shell's toast, unchanged here.
 - Side finding outside this step: after 181 captures the Inbox count said 180 (TODO).
 
+**Round 2, where the UI lies (`fs-ui-luegenpruefer`, 1280 and 390, light and dark, slow and broken requests; 22
+points).** Fixed in `FIX: focus screen findings of the UI review`: the plan refreshes every minute while visible
+(header, „noch …“, edits from another device); pomodoro wording „Arbeit in Pomodoros bis …“ / „in diesem Pomodoro“,
+„Zeit um seit …“ after the end; „+N darüber“ for a current task past its minutes; „Jetzt machen“ keeps only the
+minutes still needed; „Rückgängig“ after „Fertig“ makes the task current again; „sollte“ for a soft blocker date;
+the notice says where the blocker went; Enter takes the one match, creates only when nothing matches; stale results
+are disabled while a search loads; result buttons are named „„…“ einplanen“; plan rows say „wartet auf …“; long
+words wrap; „Gespeichert.“ only after a save that worked; the settings intro says the timer reading applies at once;
+„Zu gross“ no longer calls the piece optional; the pause-days week link says „Pausentage“.
+
+The one HTTP 500 the round saw at Start came from a view half-way through an edit during the review (log: a view
+error at that minute); later starts were fine. Not changed here, they belong to older steps (TODO): an overdue hard
+deadline is called „bis heute … knapp“ / „muss heute“ in the suggestion and the crunch; the shell's error toast has a
+check icon and always blames the connection; „Kleiner machen“ looks like „shrink the view“; the block preview lists
+start times already past; the toast covers the top bar.
+
 ## Tests and checks
 
 Automatic: `FreeSessionTest`, `SessionPlanEngineTest`, `BlockingTest` (unit), `FocusFlexTest`, `FocusScreenTest`,
-`FocusFlexApiTest` (feature), `ActionParityTest` (A11, adapted). TESTBERICHT A220–A224, B160, C210–C215.
+`FocusFlexApiTest` (feature), `ActionParityTest` (A11, adapted). Full suite 2910 / 2910 (locally with
+`OPENSSL_CONF` for `PushDoctorTest`, see ERRORS.md). TESTBERICHT A220–A224, B160, B161, C210–C215.
 Visual: Playwright at 1280 and 390, light and dark, pomodoro and free (`docs/screens/focus-flex-*`).
