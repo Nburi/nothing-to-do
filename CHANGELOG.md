@@ -2,6 +2,20 @@
 
 Notable changes per version. Format of the version number: `docs/VERSIONING.md`.
 
+## 2.2.0_1 (2026-12-17)
+
+nothing-to-do in the app family (`docs/steps/family.md`, the hub's `docs/family.md`).
+
+- New: „Mit nothing-to-do hub anmelden“ on the login and registration pages, only where a hub is set up. Accounts are
+  matched only through the hub account, never by email; a hub login for an address that has an account here is refused.
+- New: Einstellungen › „Konto“ with „Abmelden“ and, with a hub, connect / disconnect, „Passwort festlegen“ for accounts
+  the hub created, what the links do and „Verknüpfungen im Hub verwalten“, and „Erneut senden“ when reports did not
+  arrive. Logging out of a hub session lets the hub ask „Auch im Hub abmelden?“.
+- New: the app switcher („Zum Hub“ and your other apps) in both layouts, only when connected.
+- New for the hub: widgets „Fristen“, „Heute“ (tick off) and „Schnell erfassen“; deadlines and week-plan blocks are
+  reported (with snapshots); homework from the Agenda arrives in the Inbox with „↳ aus Agenda“ on the card.
+- Without a hub nothing of this shows; the app runs as before.
+
 ## 2.1.0_1 (2026-12-16)
 
 Focus sessions without pomodoro, the session plan and reasons (`docs/steps/focus-flex.md`, branch `feature/focus-and-family`).
