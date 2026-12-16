@@ -343,6 +343,28 @@ class FamilyTest extends TestCase
         $this->assertSoftDeleted($task);
     }
 
+    public function test_level_two_never_reports_a_person_who_is_not_connected(): void
+    {
+        $this->hub();
+        config(['hub-client.client_id' => null]); // level 2: no sign-in, the SDK would report everyone
+        Http::fake([self::HUB.'/api/v1/events' => Http::response(['accepted' => 1])]);
+
+        $this->task('Vortrag', 'tasks', hard: '2026-11-11');
+
+        Http::assertNothingSent();
+        $this->assertSame(0, HubReport::count());
+    }
+
+    public function test_a_link_id_that_does_not_fit_is_refused(): void
+    {
+        $this->hub();
+        $this->connect($this->user);
+        $event = ['specversion' => '1.0', 'id' => 'evt_x', 'type' => 'homework.upserted', 'source' => 'http://agenda.test', 'hubuser' => 'hub-lea', 'data' => ['title' => 'x']];
+
+        $this->sink('PUT', str_repeat('a', 101), $event)->assertUnprocessable();
+        $this->assertSame(0, Task::count());
+    }
+
     public function test_an_unsigned_delivery_is_refused(): void
     {
         $this->hub();

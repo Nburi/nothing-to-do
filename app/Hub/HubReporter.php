@@ -10,6 +10,7 @@ use App\Services\Planning\WeekPlanReader;
 use App\Support\UserClock;
 use Carbon\CarbonImmutable;
 use NothingToDo\HubClient\Facades\Hub;
+use NothingToDo\HubClient\HubAccounts;
 use NothingToDo\HubClient\Jobs\SendEvents;
 use Throwable;
 
@@ -36,7 +37,7 @@ final class HubReporter
 
         $this->guard(function () use ($task, $force) {
             $user = $task->user;
-            if ($user === null || ! Hub::reportsFor($user)) {
+            if ($user === null || ! self::reportsFor($user)) {
                 return;
             }
 
@@ -60,7 +61,7 @@ final class HubReporter
     public function blocks(User $user, array $only = []): void
     {
         $this->guard(function () use ($user, $only) {
-            if (! Hub::reportsFor($user)) {
+            if (! self::reportsFor($user)) {
                 return;
             }
 
@@ -86,6 +87,16 @@ final class HubReporter
                 }
             }
         });
+    }
+
+    /**
+     * Whether this person's records go to the hub: a hub is set up AND the person is connected (`hub_sub`). Stricter
+     * than Hub::reportsFor(), which on level 2 (no client id) says yes for everyone and would send every account's
+     * records without a person, to the hub's one owner.
+     */
+    public static function reportsFor(?User $user): bool
+    {
+        return $user !== null && Hub::reportsFor($user) && HubAccounts::isConnected($user);
     }
 
     /** „Erneut senden“: every failed or hanging report of this person goes out again with today's state. */
@@ -153,14 +164,22 @@ final class HubReporter
 
     private function upserted(User $user, string $resource, string $id, array $data, string $fingerprint): void
     {
-        $revision = (int) floor(microtime(true) * 1000);
+        $revision = $this->nextRevision($user, "{$resource}/{$id}");
         $this->send($user, Hub::event("{$resource}.upserted", $resource, $id, $revision, $user, $data), $resource, $id, $fingerprint, $revision, false);
     }
 
     private function gone(User $user, string $resource, string $id): void
     {
-        $revision = (int) floor(microtime(true) * 1000);
+        $revision = $this->nextRevision($user, "{$resource}/{$id}");
         $this->send($user, Hub::event("{$resource}.deleted", $resource, $id, $revision, $user), $resource, $id, null, $revision, true);
+    }
+
+    /** Milliseconds now, but always above the last revision of this record (two saves in one millisecond). */
+    private function nextRevision(User $user, string $subject): int
+    {
+        $last = (int) HubReport::where('user_id', $user->id)->where('subject', $subject)->value('revision');
+
+        return max((int) floor(microtime(true) * 1000), $last + 1);
     }
 
     /**
@@ -169,8 +188,8 @@ final class HubReporter
      */
     private function send(User $user, array $event, string $resource, string $id, ?string $fingerprint, int $revision, bool $deleted): void
     {
-        if (! Hub::configured() || (filled(config('hub-client.client_id')) && ! isset($event['hubuser']))) {
-            return; // no hub, or no hub account: the SDK would not send it either
+        if (! Hub::configured() || ! isset($event['hubuser'])) {
+            return; // no hub, or no hub account: never a report without its person (this app has many accounts)
         }
 
         HubReport::updateOrCreate(

@@ -70,11 +70,25 @@ migration's `down()`.
 - `appointments` sink (second step), see F7.
 - `composer.json` / `composer.lock` uncommitted (SDK not published yet).
 
+## Review
+
+Code review of the whole diff by a subagent (security at the trust boundaries, account rules, emitters, multi-user
+safety, standalone rule). Fixed in `FIX: hub review findings`:
+- **Level 2 leak (serious):** without a client id the SDK's `Hub::reportsFor()` says yes for every user, so every
+  account's deadlines and blocks would have gone to the hub's one owner. Now only people connected to the hub
+  (`hub_sub`) are reported, on every level (`HubReporter::reportsFor`), and no event leaves without its person.
+- Logout waited on an unreachable hub each time: after one miss it does not ask again for a minute.
+- Revisions now grow strictly per record (two saves in one millisecond).
+- The old MCP tool `reschedule_overdue_tasks` updates in bulk (no model events): it now reports the new dates.
+- The sink checks the link id from the URL (format, at most 100 characters) and answers 422.
+Checked clean: XSS (colours and urls validated, Blade escapes), open redirects, disconnect without a password, the
+sink signature, JWT-only widgets, loop protection, no "first user" fallback, the standalone rule.
+
 ## Tests
 
-`tests/Feature/Hub/FamilyTest.php` (17): standalone, button and settings with a hub, take-over refused, new hub account,
+`tests/Feature/Hub/FamilyTest.php` (19): standalone, button and settings with a hub, take-over refused, new hub account,
 disconnect needs a password and „Passwort festlegen“, profile for hub-only accounts, logout (password / hub / hub away),
 widgets (JWT only, schemas, tick off and undo, capture), deadline emitter (whole state, deleted, unchanged not resent,
 loop protection), blocks and snapshots against the schemas, K4 refused + „Erneut senden“, inbox sink (idempotent,
-thread, done, signature, 422), manifest against the family example. `ActionParityTest` checks the switcher with a hub.
+thread, done, signature, 422, link id), level 2 never reports an unconnected person, manifest against the family example. `ActionParityTest` checks the switcher with a hub.
 The schema checks read the hub repository next to this one (a family worktree first); without it they are skipped.

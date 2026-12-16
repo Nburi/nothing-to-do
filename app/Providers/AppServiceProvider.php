@@ -137,7 +137,7 @@ class AppServiceProvider extends ServiceProvider
                 return;
             }
             $user = \App\Models\User::find($model->user_id);
-            if ($user !== null && \NothingToDo\HubClient\Facades\Hub::reportsFor($user)) {
+            if (\App\Hub\HubReporter::reportsFor($user)) {
                 app(\App\Hub\HubReporter::class)->blocks($user);
             }
         };

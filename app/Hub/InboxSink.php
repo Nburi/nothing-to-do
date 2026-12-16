@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use NothingToDo\HubClient\Http\Controllers\SinkController;
 use NothingToDo\HubClient\HubAccounts;
 
@@ -34,6 +35,8 @@ class InboxSink extends SinkController
 
     protected function upsert(string $linkId, array $data, Model $user, array $event): void
     {
+        self::checkLinkId($linkId);
+
         $data = Validator::make($data, [
             'title' => ['required', 'string', 'max:200'],
             'due' => ['nullable', 'date_format:Y-m-d'],
@@ -73,8 +76,18 @@ class InboxSink extends SinkController
         });
     }
 
+    /** The link id comes from the URL: a short token, never longer than the column. */
+    private static function checkLinkId(string $linkId): void
+    {
+        if (! preg_match('/^[A-Za-z0-9._:-]{1,100}$/', $linkId)) {
+            throw ValidationException::withMessages(['link' => 'Die Verknüpfungs-ID ist ungültig.']);
+        }
+    }
+
     protected function delete(string $linkId, Model $user, array $event): bool
     {
+        self::checkLinkId($linkId);
+
         return (bool) Task::where('user_id', $user->id)->where('hub_link_id', $linkId)->first()?->delete();
     }
 }
