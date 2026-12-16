@@ -70,6 +70,30 @@ migration's `down()`.
 - `appointments` sink (second step), see F7.
 - `composer.json` / `composer.lock` uncommitted (SDK not published yet).
 
+## End-to-end run with the hub (2026-12-17)
+
+Hub: worktree `family-87a28b` (branch `feature/family`) on 8190, nothing-to-do on 8101 (`family:register-local --only=nothing-to-do
+--url=nothing-to-do=http://127.0.0.1:8101 --connect=user@hub.test --fresh`: the old registration pointed at 8201, where nothing ran),
+the HUB_* block only in this worktree's `.env`, queue workers in both.
+
+| Pass | Result |
+|---|---|
+| (b) „Mit nothing-to-do hub anmelden“ as `user@hub.test` | new account here (`hub_password_unset`), lands on the board; the switcher lists Agenda, Voci and nothing-to-do (current). |
+| Reports | 1 `deadline` + 10 `block` reports went out, all `sent`; the hub recorded 11 inbound events. Delivery into a calendar could not be seen: for this person the hub offers no link deadline/block → Kalender (Kalender is not in the catalog, hub side). |
+| Widgets | „Fristen“ shows the task with its date and „muss · Tasks“; „Heute“ answers („1 offen“ at size s). |
+| (c) Abmelden after the hub login | the hub's „Abmelden“ page; „Im Hub angemeldet bleiben“ leads back to `http://127.0.0.1:8101/`. |
+| (d) hub processes stopped | the board answers in 0.5 s, the switcher shows the last list, saving a task works, its report waits (`pending`, unreachable) and goes out (`sent`) about a minute after the hub is back. |
+| Link „Hausaufgaben → Eingang“ | switched on in the hub; no homework arrived because the Agenda was not running. |
+
+Found on the way (hub side, reported, no hub code changed):
+- The hub as one `php artisan serve` process deadlocks a widget: the hub waits on this app, this app asks the hub for its keys
+  (JWKS) and times out after 5 s, so the widget says „nothing-to-do ist gerade nicht erreichbar“. As §9 step 2 says: four hub
+  processes behind `dev/hub-proxy.mjs`. Even then the very first widget call after a while takes ~4–5 s (keys fetched on demand)
+  and the hub may show „nicht erreichbar“ once; a reload works.
+- At widget size s the „Schnell erfassen“ field is not visible (hub UI); the endpoint itself is tested here.
+
+Not done: pass (a) (register here, then connect) through the browser — the refusal rules are covered by `FamilyTest`.
+
 ## Review
 
 Code review of the whole diff by a subagent (security at the trust boundaries, account rules, emitters, multi-user
