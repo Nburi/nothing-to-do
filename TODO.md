@@ -172,6 +172,12 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 - [ ] `composer audit`: advisories in 20 existing packages (laravel/framework, symfony/*, guzzle, livewire, phpseclib, …), none from the SDK. Update them in their own change.
 - [ ] Niels: decisions F1–F7 in `docs/steps/family.md`.
 
+## Part 3 of the overnight run (paused 2026-12-17 ~00:42 at 84 % of the 5-hour limit)
+- [x] Audits: `5fb1cf6` (npm + composer within ranges, audits clean; composer.lock uncommitted with the SDK).
+- [x] End-to-end with the hub: `e832676`, `docs/steps/family.md` (passes b, c, d, widgets, reports). Hub left running as 4 processes behind the proxy on 8190 (+ hub queue worker); this app on 8101 with its queue worker.
+- [ ] Next after "WEITER", one commit each with tests: O17 (layout at ~1037 px), O2 (nudge card: saving stays disabled after a 500), O8/O9 (peek tab; Start only on hover in list rows), O11 (Fertig without Rückgängig), 4.5 #14 (first start of an empty account), „Alle zeigen“ for lists over 40, dock label „Wicht…“, a visible Play in every desktop row; cheap API gaps.
+- [ ] E2E pass (a) (register here, then connect) in the browser.
+
 ## Open questions for Niels
 - `main` merged into `refactor/refactor` on 2026-11-16 (`feature/merge-main`): all 21 newer migrations are in; main's features for Projekte, Gruppen, Agenda, Notfallmodus and Vorbereiten were dropped, their tables stay and the data export still reads them. Open from it:
   - The Datenschutz page (`legal/datenschutz.blade.php`) still describes the class Agenda and Projekte. Legal text, so Niels decides what it says after the switch.
