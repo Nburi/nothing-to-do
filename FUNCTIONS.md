@@ -148,3 +148,27 @@ What the app can do is possible over REST and MCP too; `docs/steps/api-parity.md
 - **`php artisan app:push-doctor`** (read-only): the three VAPID values, public key = 65 byte P-256 point, private key belongs to
   it, subject, `APP_URL` over https, `public/sw.js`, subscription count; one `Fix:` line per problem, exit code 1 with problems.
   `--generate` prints a fresh pair and the `.env` lines, writes nothing. The checks live in `App\Support\PushKeys`.
+
+## Focus sessions with or without pomodoro, the session plan, reasons, „Demnächst fällig“ (step focus-flex, 2026-12-16)
+
+Notes and decisions: `docs/steps/focus-flex.md`.
+
+- **Mode** (Einstellungen › „Fokus-Sitzungen“): Pomodoro-Rhythmus on (default: 25 / 5 / 15) or off. Off = free sessions:
+  no break screens, „Fertig“ moves on at once. Applies from the next session, on every device.
+- **Free timer**: counts the session up (time worked) or down to its end: the end of the work block it started in, or a
+  length chosen with „Wie lange?“ (25 / 45 / 60 / 90 / 120 min, „Offen“ = only up). A tap on the timer switches the
+  reading (remembered). Past the end it shows „+mm:ss über der Zeit“; nothing stops by itself.
+- **Plan dieser Sitzung** (next to the card from 1200 px, below it otherwise): the current task, then what follows, each
+  with its minutes. − / + change the minutes, ↑ / ↓ the order, „Jetzt machen“ swaps it in, „Hinzufügen“ searches the
+  lists or plans a new To-do. Planned minutes are shown against the work time left. A new session gets its plan from
+  the suggestion engine; „Fertig“ follows the plan and asks the engine only when it is empty.
+- **Rausnehmen with a reason** (always skippable, undoable): Blockiert durch … (an open task or a new To-do; the task is
+  not suggested until that is done, the blocker comes first and carries its deadline), Wartet auf … (note, back in
+  1 / 3 / 7 days), Heute nicht (back tomorrow), Zu gross (an optional first piece the task then waits on), Nicht mehr
+  nötig (deleted, undoable). A new blocker or piece takes the freed place in the plan. Rows on the board say
+  „wartet auf …“ / „ruht bis …“; their ⋯ menu offers „Wieder vorschlagen“ (undoable).
+- **Demnächst fällig**: the deadlines of the next 7 days (hard „muss“, soft „wäre schön“), overdue first; „In diese
+  Sitzung“ during a session, „Starten“ on the board. One tap from the focus screen and from the week links.
+- **API / MCP**: `GET /api/session` (mode, clock, plan), `/api/session/plan…`, `PUT /api/session/length`,
+  `GET /api/due-soon`, `POST|DELETE /api/tasks/{id}/set-aside`, `/api/me` `focus_pomodoro` / `focus_timer_up`;
+  MCP `edit_session_plan`, `set_aside_task`, `get_due_soon`.

@@ -2,6 +2,23 @@
 
 Notable changes per version. Format of the version number: `docs/VERSIONING.md`.
 
+## 2.1.0_1 (2026-12-16)
+
+Focus sessions without pomodoro, the session plan and reasons (`docs/steps/focus-flex.md`, branch `feature/focus-and-family`).
+
+- New: Einstellungen › „Fokus-Sitzungen“: work sessions with the pomodoro rhythm (default, unchanged) or free. A free
+  session has no break screens; its timer counts up (time worked) or down to the end of the work block or a length you
+  pick on the focus screen („Wie lange?“, or „Offen“). Tap the timer to switch; past the end it shows the overtime.
+- New: „Plan dieser Sitzung“ on the focus screen: the current task and what follows, with minutes (− / +), order,
+  „Jetzt machen“, „Hinzufügen“ (search your lists or plan a new To-do), planned minutes against the time left.
+  „Fertig“ follows the plan.
+- New: taking a task out asks why (one tap, always skippable): Blockiert durch … (an open task or a new one; it is
+  suggested first and carries the deadline), Wartet auf … (note, back in 1/3/7 days), Heute nicht, Zu gross (a first
+  small piece), Nicht mehr nötig. „Rückgängig“ puts everything back. Board rows say „wartet auf …“ / „ruht bis …“.
+- New: „Demnächst fällig“: the deadlines of the next 7 days, one tap from the focus screen and the board, with
+  „In diese Sitzung“ / „Starten“.
+- API and MCP: session plan, length, reasons, due soon and the two settings (`docs/api`).
+
 ## 2.0.0_4 (2026-12-10)
 
 Fixes from the multi-day test (`TEST_NOTES.md`).

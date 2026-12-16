@@ -153,6 +153,14 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 - [ ] Api gap, small ones: the To-do session card, the Sunday review over REST, capture tokens (UI only).
 - [ ] Purge, question: soft-deleted categories (`event_categories.deleted_at`) are not purged; forcing one sets `category_id` to null on its past events. Decide whether they go after 30 days too and what happens to the events.
 - [ ] Purge: progress statistics that count finished tasks lose a deleted finished task after 30 days (it is gone for good). Fine as decided; mention it if numbers look lower after a month.
+## Focus sessions without pomodoro, session plan, reasons, due soon (2026-12-16, `feature/focus-and-family`)
+- [x] Built: settings switch, free timer, session plan with quick edits, reasons (blocked by / waiting / not today / too big / not needed), „Demnächst fällig“, REST + MCP. Notes: `docs/steps/focus-flex.md`.
+- [ ] Niels: TESTBERICHT C210 to C215 (free mode on the phone, the plan in a real evening, the reasons, the open decisions 1–14 in the step notes).
+- [ ] Decide: rename the category switch „Pomodoro-Sessions“ to „Arbeitszeit“ now that pomodoro is optional (decision 2).
+- [ ] Below 1200 px the session card glides a few pixels after the card flight, because the plan below it moves the card up (decision 12). A fix needs the plan's height before the server answers.
+- [ ] Status board artifact (`docs/STATUS.html`) not updated from this side session; the orchestrator updates it with the PR.
+- [x] Bring a set-aside task back: row menu „Wieder vorschlagen“, `DELETE /api/tasks/{id}/set-aside`, MCP `set_aside_task clear`. No API or MCP gap known.
+
 ## Open questions for Niels
 - `main` merged into `refactor/refactor` on 2026-11-16 (`feature/merge-main`): all 21 newer migrations are in; main's features for Projekte, Gruppen, Agenda, Notfallmodus and Vorbereiten were dropped, their tables stay and the data export still reads them. Open from it:
   - The Datenschutz page (`legal/datenschutz.blade.php`) still describes the class Agenda and Projekte. Legal text, so Niels decides what it says after the switch.
