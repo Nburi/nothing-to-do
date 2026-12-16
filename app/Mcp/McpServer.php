@@ -5,6 +5,9 @@ namespace App\Mcp;
 use App\Mcp\Exceptions\McpUnknownToolException;
 use App\Mcp\Tools\CompleteTaskTool;
 use App\Mcp\Tools\ControlSessionTool;
+use App\Mcp\Tools\EditSessionPlanTool;
+use App\Mcp\Tools\GetDueSoonTool;
+use App\Mcp\Tools\SetAsideTaskTool;
 use App\Mcp\Tools\CreateTaskTool;
 use App\Mcp\Tools\CreateTasksTool;
 use App\Mcp\Tools\UpdateTasksTool;
@@ -189,6 +192,9 @@ class McpServer
             new SetDefaultLandingPageTool,
             new SuggestionActionTool,
             new ControlSessionTool,
+            new EditSessionPlanTool,
+            new SetAsideTaskTool,
+            new GetDueSoonTool,
             new CreateScheduleEventTool,
             new UpdateScheduleEventTool,
             new ControlFocusSessionTool,

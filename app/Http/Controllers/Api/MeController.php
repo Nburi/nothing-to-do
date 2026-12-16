@@ -23,6 +23,8 @@ class MeController extends Controller
             'task_reset_time' => $user->task_reset_time ?? '01:00',
             'pomodoro' => $user->pomodoro(),
             'pomodoro_autostart' => (bool) $user->pomodoro_autostart,
+            'focus_pomodoro' => $user->focus_pomodoro !== false,
+            'focus_timer_up' => (bool) $user->focus_timer_up,
             'notify_event_start' => (bool) $user->notify_event_start,
             'notify_pomo_start' => (bool) $user->notify_pomo_start,
             'notify_break_start' => (bool) $user->notify_break_start,
@@ -54,6 +56,9 @@ class MeController extends Controller
             'pomodoro_long_break' => ['sometimes', 'integer', 'min:1'],
             'pomodoro_long_every' => ['sometimes', 'integer', 'min:1'],
             'pomodoro_autostart' => ['sometimes', 'boolean'],
+            // Step focus-flex: the new app's sessions with (true, default) or without the pomodoro rhythm.
+            'focus_pomodoro' => ['sometimes', 'boolean'],
+            'focus_timer_up' => ['sometimes', 'boolean'],
             'notify_event_start' => ['sometimes', 'boolean'],
             'notify_pomo_start' => ['sometimes', 'boolean'],
             'notify_break_start' => ['sometimes', 'boolean'],

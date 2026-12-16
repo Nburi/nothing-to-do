@@ -112,6 +112,15 @@ Route::middleware(['auth:sanctum', RejectNarrowTokens::class])->group(function (
     Route::put('/evening/battery', [PlanningController::class, 'battery']);
     Route::get('/session', [PlanningController::class, 'session']);
     Route::post('/session/{action}', [PlanningController::class, 'sessionAction'])->whereIn('action', ['start', 'done', 'pause', 'resume', 'stop']);
+    // Step focus-flex: the plan of the running work session, its length (free mode), reasons, "Demnächst fällig".
+    Route::post('/session/plan', [PlanningController::class, 'planAdd']);
+    Route::patch('/session/plan/{task}', [PlanningController::class, 'planUpdate'])->whereNumber('task');
+    Route::post('/session/plan/{task}/remove', [PlanningController::class, 'planRemove'])->whereNumber('task');
+    Route::post('/session/plan/{task}/now', [PlanningController::class, 'planNow'])->whereNumber('task');
+    Route::put('/session/length', [PlanningController::class, 'sessionLength']);
+    Route::get('/due-soon', [PlanningController::class, 'dueSoon']);
+    Route::post('/tasks/{task}/set-aside', [PlanningController::class, 'setAside'])->whereNumber('task');
+    Route::delete('/tasks/{task}/set-aside', [PlanningController::class, 'clearSetAside'])->whereNumber('task');
     Route::get('/forecast', [PlanningController::class, 'forecast']);
     Route::post('/tasks/{task}/drop', [PlanningController::class, 'drop']);
     Route::post('/tasks/{task}/shrink', [PlanningController::class, 'shrink']);

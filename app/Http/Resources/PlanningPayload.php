@@ -6,6 +6,7 @@ use App\Planning\Crunch\AlertState;
 use App\Planning\Crunch\Forecast;
 use App\Planning\DayLoad;
 use App\Planning\Session\SessionState;
+use App\Services\Planning\SessionPlan;
 use App\Services\Planning\Suggestion;
 use Carbon\CarbonImmutable;
 
@@ -35,19 +36,61 @@ final class PlanningPayload
         ];
     }
 
-    public static function session(SessionState $state, int $remainingSeconds, CarbonImmutable $now): array
+    /**
+     * Step focus-flex adds the work session around the pomodoros: its mode (pomodoro | free), the time worked,
+     * the time to its end (free mode; negative = overtime, null = open) and its plan. In free mode there is no
+     * phase end, so `remaining_seconds` is 0 and `ends_at` is the end of the session, if it has one.
+     *
+     * @param  array{worked?: int, to_end?: ?int, work_left?: ?int}  $clock  FocusSession::clock()
+     */
+    public static function session(SessionState $state, int $remainingSeconds, CarbonImmutable $now, ?SessionPlan $plan = null, array $clock = []): array
     {
+        $free = $state->isFree() && $state->phase !== \App\Planning\Session\Phase::Idle;
+        $toEnd = $clock['to_end'] ?? null;
+
         return [
             'phase' => $state->phase->value,
             'task_id' => $state->taskId,
             'paused' => $state->isPaused(),
             'remaining_seconds' => $remainingSeconds,
-            'ends_at' => $state->phase->isTimed() && ! $state->isPaused()
-                ? $now->addSeconds($remainingSeconds)->toIso8601String()
-                : null,
+            'ends_at' => match (true) {
+                $free => $toEnd !== null && ! $state->isPaused() ? $now->addSeconds($toEnd)->toIso8601String() : null,
+                $state->phase->isTimed() && ! $state->isPaused() => $now->addSeconds($remainingSeconds)->toIso8601String(),
+                default => null,
+            },
             'sessions_today' => $state->sessionsToday,
             'done_task_ids' => $state->doneTaskIds,
+            'mode' => $state->phase === \App\Planning\Session\Phase::Idle ? null : $state->mode,
+            'started_at' => $state->startedAt === null ? null : CarbonImmutable::createFromTimestamp($state->startedAt)->toIso8601String(),
+            'worked_seconds' => $clock['worked'] ?? null,
+            'seconds_to_end' => $toEnd,
+            'length_minutes' => $state->targetMinutes,
+            'block_ends_at' => $state->blockEndsAt === null ? null : CarbonImmutable::createFromTimestamp($state->blockEndsAt)->toIso8601String(),
+            'plan' => $plan?->toArray(),
         ];
+    }
+
+    /** The whole session payload for a user (REST and MCP read it the same way). */
+    public static function sessionFor(\App\Models\User $user, \App\Services\FocusSession $sessions, SessionState $state, CarbonImmutable $now): array
+    {
+        return self::session($state, $sessions->remainingSeconds($user, $now), $now, $sessions->plan($user, $state, $now), $sessions->clock($user, $state, $now));
+    }
+
+    /** Step focus-flex, "Demnächst fällig": DueSoon::for() as plain data. */
+    public static function dueSoon(array $groups): array
+    {
+        return array_map(fn (array $g) => [
+            'date' => $g['overdue'] ? null : $g['key'],
+            'overdue' => $g['overdue'],
+            'label' => $g['label'],
+            'tasks' => $g['tasks']->map(fn (array $r) => [
+                'id' => $r['task']->id,
+                'title' => $r['task']->title,
+                'list' => $r['task']->list,
+                'deadline' => $r['date'],
+                'hard' => $r['hard'],
+            ])->values()->all(),
+        ], $groups);
     }
 
     public static function forecast(Forecast $forecast, AlertState $alert): array

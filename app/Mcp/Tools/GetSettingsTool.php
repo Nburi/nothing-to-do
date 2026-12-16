@@ -53,6 +53,8 @@ class GetSettingsTool extends McpTool
 
         $settings += [
             'planner_enabled' => (bool) $user->planner_enabled,
+            'focus_pomodoro' => $user->focus_pomodoro !== false,
+            'focus_timer_up' => (bool) $user->focus_timer_up,
             'timezone_offset' => $user->timezoneOffsetHours(),
             'timezone_auto_dst' => (bool) $user->timezone_auto_dst,
             'task_reset_time' => $user->task_reset_time ?? '01:00',
