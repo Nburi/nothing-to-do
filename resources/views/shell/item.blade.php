@@ -82,6 +82,9 @@
                 @if ($meta)<span>{{ $meta }}</span>@endif
             </p>
         @endif
+        @if ($aside = \App\Shell\TaskFace::aside($task))
+            <p class="mt-0.5 text-xs italic text-ink-faint" data-set-aside>{{ $aside }}</p>
+        @endif
         @if ($marked && ($tagged ?? true))
             <p class="mt-1"><span data-important-tag class="inline-flex items-center gap-1 rounded-[5px] bg-warn-soft px-1.5 py-px font-mono text-[10.5px] font-medium uppercase tracking-wider text-warn">@include('shell.icon', ['name' => 'flag', 'class' => 'size-3', 'filled' => true]){{ __('shell.important.label') }}</span></p>
         @endif

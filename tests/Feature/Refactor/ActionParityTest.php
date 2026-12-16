@@ -70,9 +70,9 @@ class ActionParityTest extends TestCase
 
     public function test_the_registry_holds_the_twelve_actions_of_the_plan_plus_the_later_ones(): void
     {
-        // The plan's twelve (docs/REFACTOR_PLAN.md § 1) plus "projects" (step 4.3), "important" (step 4.6, R5 / R7), "reorder" (step 4.8, C31) and "edit", "move", "delete" (step 4.9) and "done" (TEST_NOTES 5).
+        // The plan's twelve (docs/REFACTOR_PLAN.md § 1) plus "projects" (step 4.3), "important" (step 4.6, R5 / R7), "reorder" (step 4.8, C31) and "edit", "move", "delete" (step 4.9) and "done" (TEST_NOTES 5), "plan" and "due_soon" (step focus-flex).
         $this->assertSame(
-            ['capture', 'sort', 'start', 'swap', 'battery', 'browse_later', 'reset', 'move_event', 'week_plan', 'pause_days', 'crunch', 'keep_mine', 'projects', 'important', 'reorder', 'edit', 'move', 'delete', 'done'],
+            ['capture', 'sort', 'start', 'swap', 'battery', 'browse_later', 'reset', 'move_event', 'week_plan', 'pause_days', 'crunch', 'keep_mine', 'projects', 'important', 'reorder', 'edit', 'move', 'delete', 'done', 'plan', 'due_soon'],
             array_map(fn ($a) => $a->key, ActionRegistry::all()),
         );
 
@@ -104,6 +104,9 @@ class ActionParityTest extends TestCase
         $missing = [];
 
         foreach (ActionRegistry::available() as $action) {
+            if (! in_array($mode, $action->modes, true)) {
+                continue; // a session-only action (the plan) has nothing to act on while idle
+            }
             foreach (ActionRegistry::LAYOUTS as $layout) {
                 // Entries inside the folded, inert board (step 3.1) cannot be reached, so they do not count.
                 $query = sprintf('//*[@data-action="%s"][@data-layout="%s"][@data-mode="%s"][not(ancestor-or-self::*[@inert])]', $action->key, $layout, $mode);

@@ -39,6 +39,9 @@
     // Step 4.6 / 4.8: „Wichtig" (R5). The marked To-dos and Tasks stand in a band at the very top; the tab holds every marked task.
     $important = $this->important;
     $showReminder = $band->isNotEmpty();
+    // Step focus-flex: the session's plan and the free timer (only read while a session runs).
+    $plan = $inSession ? $this->sessionPlan : null;
+    $focus = $inSession ? $this->focusClock : null;
 @endphp
 <main
     id="content"
@@ -57,6 +60,9 @@
         @if ($notice)
             <p wire:key="notice-{{ md5($notice) }}" x-data="autoDismiss({ clear: 'notice' })" x-show="show" x-transition.opacity class="pointer-events-auto flex max-w-md items-center gap-3 rounded-card bg-deep px-4 py-2.5 text-sm font-medium text-on-deep shadow-card">
                 {{ $notice }}
+                @if ($planUndo && $notice === $planUndo['notice'])
+                    <button type="button" wire:click="undoPlanRemoval" wire:loading.attr="disabled" data-plan-undo class="shrink-0 font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep disabled:opacity-60">{{ __('shell.undo') }}</button>
+                @endif
                 @if ($undoDoneId && $notice === $undoNotice)
                     <button type="button" wire:click="undoDone" wire:loading.attr="disabled" data-done-undo class="shrink-0 font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep disabled:opacity-60">{{ __('shell.undo') }}</button>
                 @endif
@@ -83,7 +89,7 @@
             <div class="grid items-start gap-5 px-6 pt-4 lg:grid-cols-[minmax(0,1fr)_400px]">
                 <div class="fold-away flex min-w-0 flex-col gap-3">
                     @include('shell.timeline', ['timeline' => $timeline, 'layout' => 'werkbank', 'mode' => 'board', 'idea' => $idea])
-                    @include('shell.week-links', ['layout' => 'werkbank', 'mode' => 'board', 'keys' => ['move_event', 'pause_days'], 'class' => '-mt-1'])
+                    @include('shell.week-links', ['layout' => 'werkbank', 'mode' => 'board', 'keys' => ['move_event', 'pause_days', 'due_soon'], 'class' => '-mt-1'])
                     @include('shell.crunch-line', ['layout' => 'werkbank', 'crunch' => $crunch])
                     @include('shell.review-line', ['offer' => $reviewOffer, 'class' => 'self-start'])
                     @if ($done->isNotEmpty())
@@ -179,15 +185,20 @@
                     <div class="fold-arrive mx-auto flex w-full max-w-[680px] items-start gap-4">
                         <div class="min-w-0 flex-1">
                             @include('shell.timeline', ['timeline' => $timeline, 'compact' => true, 'layout' => 'werkbank', 'mode' => 'session', 'idea' => $idea])
-                            @include('shell.week-links', ['layout' => 'werkbank', 'mode' => 'session', 'keys' => ['week_plan', 'move_event', 'pause_days'], 'class' => 'mt-1'])
+                            @include('shell.week-links', ['layout' => 'werkbank', 'mode' => 'session', 'keys' => ['week_plan', 'move_event', 'pause_days', 'due_soon'], 'class' => 'mt-1'])
                         </div>
                         <div class="flex shrink-0 items-center gap-2">
                             @include('shell.reset-button', ['layout' => 'werkbank', 'mode' => 'session', 'label' => true])
                             @include('shell.battery', ['layout' => 'werkbank', 'mode' => 'session', 'battery' => $suggestion->battery])
                         </div>
                     </div>
-                    <div class="flex flex-1 items-center justify-center pb-10">
-                        @include('shell.session-card', ['layout' => 'werkbank', 'session' => $session, 'task' => $this->sessionTask, 'next' => $this->nextInSession, 'timer' => $this->timer])
+                    {{-- Step focus-flex: the plan stands next to the card from 1200 px (the card keeps the middle the
+                         card flight aims at, shellFold), below it on narrower screens. --}}
+                    <div class="flex flex-1 flex-col items-center justify-center gap-5 pb-10 min-[75rem]:grid min-[75rem]:grid-cols-[minmax(0,520px)_340px] min-[75rem]:content-center min-[75rem]:items-center min-[75rem]:justify-center min-[75rem]:gap-8">
+                        @include('shell.session-card', ['layout' => 'werkbank', 'session' => $session, 'task' => $this->sessionTask, 'next' => $this->nextInSession, 'timer' => $this->timer, 'focus' => $focus])
+                        <div class="w-full max-w-[520px] min-[75rem]:max-h-[calc(100dvh-140px)] min-[75rem]:overflow-y-auto min-[75rem]:self-center">
+                            @include('shell.session-plan', ['layout' => 'werkbank', 'next' => $this->nextInSession, 'plan' => $plan, 'session' => $session, 'pickable' => $this->planPickable, 'blockers' => $this->blockerOptions, 'planSearch' => $planSearch, 'blockerSearch' => $blockerSearch, 'blockerFor' => $blockerFor])
+                        </div>
                     </div>
                 </div>
 
@@ -234,7 +245,7 @@
                         </div>
                     </div>
                     @include('shell.free-line', ['layout' => 'stapel', 'mode' => 'board', 'idea' => $idea, 'free' => $timeline['free'], 'class' => 'fold-away'])
-                    @include('shell.week-links', ['layout' => 'stapel', 'mode' => 'board', 'keys' => ['move_event', 'pause_days'], 'class' => 'fold-away'])
+                    @include('shell.week-links', ['layout' => 'stapel', 'mode' => 'board', 'keys' => ['move_event', 'pause_days', 'due_soon'], 'class' => 'fold-away'])
                     @include('shell.crunch-line', ['layout' => 'stapel', 'crunch' => $crunch, 'class' => 'fold-away'])
                     @include('shell.review-line', ['offer' => $reviewOffer, 'class' => 'fold-away'])
                     @if ($showReminder)
@@ -282,9 +293,12 @@
                     </div>
                 </header>
                 <div class="flex flex-1 flex-col items-center justify-center gap-3 px-4 pb-6">
-                    @include('shell.session-card', ['layout' => 'stapel', 'session' => $session, 'task' => $this->sessionTask, 'next' => $this->nextInSession, 'timer' => $this->timer])
+                    @include('shell.session-card', ['layout' => 'stapel', 'session' => $session, 'task' => $this->sessionTask, 'next' => $this->nextInSession, 'timer' => $this->timer, 'focus' => $focus])
+                    <div class="w-full max-w-[520px]">
+                        @include('shell.session-plan', ['layout' => 'stapel', 'next' => $this->nextInSession, 'plan' => $plan, 'session' => $session, 'pickable' => $this->planPickable, 'blockers' => $this->blockerOptions, 'planSearch' => $planSearch, 'blockerSearch' => $blockerSearch, 'blockerFor' => $blockerFor])
+                    </div>
                     @include('shell.free-line', ['layout' => 'stapel', 'mode' => 'session', 'idea' => $idea, 'free' => $timeline['free'], 'class' => 'justify-center text-center'])
-                    @include('shell.week-links', ['layout' => 'stapel', 'mode' => 'session', 'keys' => ['week_plan', 'move_event', 'pause_days'], 'class' => 'justify-center'])
+                    @include('shell.week-links', ['layout' => 'stapel', 'mode' => 'session', 'keys' => ['week_plan', 'move_event', 'pause_days', 'due_soon'], 'class' => 'justify-center'])
                 </div>
                 {{-- The drawer: the piles slid away, one tap to peek. --}}
                 <nav class="fold-drawer relative flex flex-wrap items-center justify-center gap-x-1 gap-y-1 bg-surface px-3 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] shadow-card" style="border-top: var(--t-bw) solid var(--t-line)" aria-label="{{ __('shell.session.drawer') }}">
@@ -342,6 +356,9 @@
     {{-- A stable key: the board re-renders after every sort, the card must keep its round. --}}
     <livewire:shell.inbox-sort :key="'inbox-sort'" />
     <livewire:shell.item-editor :key="'item-editor'" />
+
+    {{-- Step focus-flex: "Demnächst fällig", the same over both layouts and both modes. --}}
+    @include('shell.due-soon', ['groups' => $this->dueSoon, 'loaded' => $dueOpen, 'inSession' => $inSession, 'planIds' => $plan?->ids() ?? [], 'currentId' => $inSession ? $session->taskId : null])
 
     {{-- Step 4.2: the crunch screen, the same over both layouts (panel on the right / sheet from the bottom). --}}
     <livewire:shell.crunch :key="'crunch'" />

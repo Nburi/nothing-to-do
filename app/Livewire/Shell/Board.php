@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Shell;
 
+use App\Livewire\Concerns\ManagesFocusPlan;
 use App\Models\EventCategory;
 use App\Models\Task;
 use App\Models\User;
@@ -52,6 +53,8 @@ use Livewire\Component;
 #[Layout('layouts.shell')]
 class Board extends Component
 {
+    use ManagesFocusPlan;
+
     /** Items shown per list before "+ N more". */
     public const LIST_LIMIT = 40;
 
@@ -379,7 +382,14 @@ class Board extends Component
             return null;
         }
 
-        $nextId = app(Suggestions::class)->nextInSession($this->user, $task->id, $this->now);
+        // Step focus-flex: the plan says what comes next; only an empty plan asks the engine (as Done does).
+        $planned = $this->sessionPlan->upcoming->first();
+        if ($planned !== null) {
+            return $planned['task'];
+        }
+
+        $state = $this->session;
+        $nextId = app(Suggestions::class)->nextInSession($this->user, $task->id, $this->now, [...$state->removedIds, ...$state->doneTaskIds]);
 
         return $nextId === null ? null : Task::forUser($this->user)->find($nextId);
     }
@@ -840,7 +850,7 @@ class Board extends Component
     /** Drop this request's cached reads, so the render after an action shows the new state. */
     private function fresh(): void
     {
-        foreach (['now', 'planning', 'session', 'suggestion', 'todoSession', 'cards', 'bundles', 'resting', 'loose', 'band', 'lists', 'entries', 'counts', 'important', 'sessionTask', 'nextInSession', 'timer', 'doneToday', 'timeline', 'resetStage', 'resetTimer', 'idea', 'crunch', 'deadlineChoices'] as $computed) {
+        foreach (['now', 'planning', 'session', 'suggestion', 'todoSession', 'cards', 'bundles', 'resting', 'loose', 'band', 'lists', 'entries', 'counts', 'important', 'sessionTask', 'nextInSession', 'timer', 'doneToday', 'timeline', 'resetStage', 'resetTimer', 'idea', 'crunch', 'deadlineChoices', 'sessionPlan', 'focusClock', 'planPickable', 'blockerOptions', 'dueSoon'] as $computed) {
             unset($this->{$computed});
         }
     }

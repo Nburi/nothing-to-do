@@ -1,7 +1,9 @@
 {{-- The session view's card (R1, R9): only the task, its first step and the timer. Shared by
      Werkbank and Stapel (risk C13). The timer is an Alpine island that counts down what the
      server said and asks the server again when a phase runs out (risk C5).
-     @param $layout, $session (SessionState), $task (?Task), $next (?Task), $timer (array) --}}
+     Step focus-flex: in a free session (pomodoro off) the ring becomes the free timer (counts up or down to the
+     session's end) with the length chips, and there are no break phases.
+     @param $layout, $session (SessionState), $task (?Task), $next (?Task), $timer (array), $focus (Board::focusClock) --}}
 @php
     use App\Planning\Session\Phase;
     $phase = $session->phase;
@@ -34,7 +36,10 @@
         <h2 title="{{ $task->title }}" class="line-clamp-5 font-display text-[26px] leading-tight text-balance wrap-break-word text-ink wb:text-[30px]" style="font-weight: var(--t-dw)">{{ $task->title }}</h2>
     @endif
 
-    @if ($phase->isTimed())
+    @if ($phase === Phase::Work && $focus['free'])
+        @include('shell.focus-timer', ['layout' => $layout, 'focus' => $focus])
+        @include('shell.focus-length', ['layout' => $layout, 'focus' => $focus])
+    @elseif ($phase->isTimed())
         <div
             wire:key="timer-{{ $layout }}-{{ $timer['key'] }}"
             x-data="sessionTimer({{ $timer['remaining'] }}, {{ max(1, $timer['total']) }}, {{ $timer['running'] ? 'true' : 'false' }})"

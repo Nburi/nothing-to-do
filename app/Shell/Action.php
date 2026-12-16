@@ -7,7 +7,9 @@ namespace App\Shell;
  *
  * `since` is the refactor step that builds it. Until then the action is listed (so nothing of
  * the plan's twelve is forgotten) but has no entry points yet; from then on ActionParityTest
- * requires an entry point in Werkbank and Stapel, in board and in session mode.
+ * requires an entry point in Werkbank and Stapel, in board and in session mode, or only in the
+ * `modes` it names: an action that only exists while a session runs (step focus-flex: the session
+ * plan) needs no entry point on the idle board, where there is nothing to act on.
  */
 final readonly class Action
 {
@@ -15,6 +17,7 @@ final readonly class Action
         public string $key,
         public string $since,
         public bool $available,
+        public array $modes = ActionRegistry::MODES,
     ) {}
 
     public function label(): string

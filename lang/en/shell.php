@@ -287,6 +287,8 @@ return [
         'move' => 'To another list',
         'delete' => 'Delete',
         'done' => 'Done',
+        'plan' => 'Plan the session',
+        'due_soon' => 'Due soon',
     ],
     // Step 4.2: the early warning and the crunch screen.
     'crunch' => [

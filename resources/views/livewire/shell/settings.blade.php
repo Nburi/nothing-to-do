@@ -16,6 +16,10 @@
             <livewire:shell.language-picker />
         </section>
 
+        <section id="fokus" class="scroll-mt-20 rounded-panel bg-surface p-5 shadow-card wb:p-7" style="border: var(--t-bw) solid var(--t-line)">
+            <livewire:shell.focus-settings />
+        </section>
+
         <section id="kategorien" class="scroll-mt-20 rounded-panel bg-surface p-5 shadow-card wb:p-7" style="border: var(--t-bw) solid var(--t-line)">
             <livewire:shell.categories />
         </section>

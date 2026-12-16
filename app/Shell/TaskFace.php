@@ -59,6 +59,33 @@ final class TaskFace
         return implode(' · ', $parts);
     }
 
+    /**
+     * Step focus-flex: why the engine leaves this task out for now, as a quiet line on its row, or null.
+     * "wartet auf „…“" while the task it waits on is open; "ruht bis Fr" / "wartet auf Anna · bis Fr" while snoozed.
+     */
+    public static function aside(Task $task): ?string
+    {
+        if ($task->waits_on_id !== null) {
+            $on = $task->waitsOn;
+            if ($on !== null && ! $on->is_completed) {
+                return __('focus.row.waits_on', ['title' => \Illuminate\Support\Str::limit($on->title, 40)]);
+            }
+        }
+
+        if ($task->snoozed_until !== null && $task->user !== null) {
+            $now = \App\Support\UserClock::now($task->user);
+            if ($task->isSnoozed($now->toDateString())) {
+                $day = \App\Services\Planning\DayLabel::for($task->snoozed_until->toDateString(), $now);
+
+                return $task->waiting_for
+                    ? __('focus.row.waiting_for', ['note' => \Illuminate\Support\Str::limit($task->waiting_for, 40), 'day' => $day])
+                    : __('focus.row.snoozed', ['day' => $day]);
+            }
+        }
+
+        return null;
+    }
+
     private static function date(CarbonInterface $date): string
     {
         return \App\Support\Dates::short($date);
