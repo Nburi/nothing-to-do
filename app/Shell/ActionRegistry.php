@@ -43,6 +43,9 @@ final class ActionRegistry
         // exists while a session runs; "Demnächst fällig" is one tap away in both modes.
         'plan' => ['focus-flex', true, ['session']],
         'due_soon' => ['focus-flex', true],
+        // Step family: the app switcher. Only exists for a person connected to the nothing-to-do hub whose app list is
+        // not empty (docs/family.md 4), so A11 checks it with a hub (ActionParityTest), not on every board.
+        'apps' => ['family', true, null, 'hub'],
     ];
 
     /** @return list<Action> */
@@ -51,7 +54,7 @@ final class ActionRegistry
         $out = [];
 
         foreach (self::ACTIONS as $key => $entry) {
-            $out[] = new Action($key, $entry[0], $entry[1], $entry[2] ?? self::MODES);
+            $out[] = new Action($key, $entry[0], $entry[1], $entry[2] ?? self::MODES, $entry[3] ?? null);
         }
 
         return $out;
@@ -76,6 +79,6 @@ final class ActionRegistry
 
         $entry = self::ACTIONS[$key];
 
-        return new Action($key, $entry[0], $entry[1], $entry[2] ?? self::MODES);
+        return new Action($key, $entry[0], $entry[1], $entry[2] ?? self::MODES, $entry[3] ?? null);
     }
 }

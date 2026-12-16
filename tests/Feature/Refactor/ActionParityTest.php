@@ -68,11 +68,29 @@ class ActionParityTest extends TestCase
         $this->assertParity($html, 'session');
     }
 
+    public function test_the_app_switcher_has_both_entry_points_with_a_hub(): void
+    {
+        // Step family (docs/family.md 4): a hub, a person connected to it, a list that is not empty.
+        config(['hub-client.url' => 'http://hub.test', 'hub-client.app_id' => 'nothing-to-do', 'hub-client.client_id' => 'client', 'hub-client.client_secret' => 'secret']);
+        $this->user->forceFill(['hub_sub' => 'hub-user-1'])->save();
+        \NothingToDo\HubClient\Facades\Hub::partialMock()->shouldReceive('familyApps')->andReturn([
+            ['id' => 'nothing-to-do', 'name' => 'nothing-to-do', 'short_name' => null, 'start_url' => 'http://localhost/', 'icon_url' => null, 'accent' => '#1F6B3B', 'accent_dark' => null, 'current' => true],
+            ['id' => 'voci', 'name' => 'Voci', 'short_name' => null, 'start_url' => 'http://voci.test/', 'icon_url' => null, 'accent' => '#0B6F79', 'accent_dark' => null, 'current' => false],
+        ]);
+
+        $board = $this->actingAs($this->user)->get('/board')->assertOk()->getContent();
+        $this->assertParity($board, 'board', ['hub']);
+
+        app(FocusSession::class)->start($this->user, Task::where('title', 'Bericht')->first()->id);
+        $session = $this->actingAs($this->user)->get('/board')->assertOk()->getContent();
+        $this->assertParity($session, 'session', ['hub']);
+    }
+
     public function test_the_registry_holds_the_twelve_actions_of_the_plan_plus_the_later_ones(): void
     {
-        // The plan's twelve (docs/REFACTOR_PLAN.md § 1) plus "projects" (step 4.3), "important" (step 4.6, R5 / R7), "reorder" (step 4.8, C31) and "edit", "move", "delete" (step 4.9) and "done" (TEST_NOTES 5), "plan" and "due_soon" (step focus-flex).
+        // The plan's twelve (docs/REFACTOR_PLAN.md § 1) plus "projects" (step 4.3), "important" (step 4.6, R5 / R7), "reorder" (step 4.8, C31) and "edit", "move", "delete" (step 4.9) and "done" (TEST_NOTES 5), "plan" and "due_soon" (step focus-flex), "apps" (step family, only with a hub).
         $this->assertSame(
-            ['capture', 'sort', 'start', 'swap', 'battery', 'browse_later', 'reset', 'move_event', 'week_plan', 'pause_days', 'crunch', 'keep_mine', 'projects', 'important', 'reorder', 'edit', 'move', 'delete', 'done', 'plan', 'due_soon'],
+            ['capture', 'sort', 'start', 'swap', 'battery', 'browse_later', 'reset', 'move_event', 'week_plan', 'pause_days', 'crunch', 'keep_mine', 'projects', 'important', 'reorder', 'edit', 'move', 'delete', 'done', 'plan', 'due_soon', 'apps'],
             array_map(fn ($a) => $a->key, ActionRegistry::all()),
         );
 
@@ -96,7 +114,7 @@ class ActionParityTest extends TestCase
         }
     }
 
-    private function assertParity(string $html, string $mode): void
+    private function assertParity(string $html, string $mode, array $with = []): void
     {
         $dom = new DOMDocument;
         @$dom->loadHTML('<?xml encoding="utf-8"?>'.$html);
@@ -106,6 +124,9 @@ class ActionParityTest extends TestCase
         foreach (ActionRegistry::available() as $action) {
             if (! in_array($mode, $action->modes, true)) {
                 continue; // a session-only action (the plan) has nothing to act on while idle
+            }
+            if ($action->requires !== null && ! in_array($action->requires, $with, true)) {
+                continue; // the app switcher exists only with a hub (test_the_app_switcher_has_both_entry_points_with_a_hub)
             }
             foreach (ActionRegistry::LAYOUTS as $layout) {
                 // Entries inside the folded, inert board (step 3.1) cannot be reached, so they do not count.

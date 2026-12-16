@@ -56,12 +56,22 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        // Step family (docs/family.md 5): a session that came from the nothing-to-do hub goes to the hub afterwards,
+        // which asks "Auch im Hub abmelden?". The address needs the session's id_token, so it is read first. A
+        // password session never goes near the hub; an unreachable hub (null) only costs the detour.
+        $viaHub = \NothingToDo\HubClient\Facades\Hub::signedInViaHub();
+        $hubLogout = \NothingToDo\HubClient\Facades\Hub::logoutUrl();
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        if ($hubLogout !== null) {
+            return redirect()->away($hubLogout);
+        }
+
+        return $viaHub ? redirect()->route('login')->with('status', __('family.logout.done')) : redirect('/');
     }
 }

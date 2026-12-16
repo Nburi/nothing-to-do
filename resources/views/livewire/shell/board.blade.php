@@ -83,7 +83,7 @@
     <div class="relative hidden min-h-dvh flex-col wb:flex" data-layout-root="werkbank" @if ($covered) inert aria-hidden="true" @endif>
         <section data-region="board" wire:key="werkbank-board" class="flex min-h-dvh flex-col" @if ($inSession) inert aria-hidden="true" @endif>
             <div class="fold-away sticky top-0 z-30">
-                @include('shell.topbar', ['battery' => $suggestion->battery, 'active' => 'board'])
+                @include('shell.topbar', ['battery' => $suggestion->battery, 'active' => 'board', 'layout' => 'werkbank', 'mode' => 'board'])
             </div>
 
             <div class="grid items-start gap-5 px-6 pt-4 lg:grid-cols-[minmax(0,1fr)_400px]">
@@ -137,6 +137,7 @@
                 {{-- The rail: the folded board (F6: one tap away). --}}
                 <aside class="fold-rail sticky top-0 flex h-dvh w-[92px] shrink-0 flex-col items-center gap-4 bg-surface px-2 py-5" style="border-right: var(--t-bw) solid var(--t-line)">
                     <span class="font-mono text-[10px] uppercase tracking-widest text-ink-faint">{{ __('shell.session.board') }}</span>
+                    @include('shell.family-apps', ['layout' => 'werkbank', 'mode' => 'session'])
                     <x-shell.action key="capture" layout="werkbank" mode="session" @click="$store.capture.open()" :title="__('capture.line.label').' (C)'" :aria-label="__('capture.line.label')"
                         class="grid size-10 place-items-center rounded-full border border-line text-ink-soft transition hover:border-accent hover:text-accent-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">
                         @include('shell.icon', ['name' => 'plus', 'class' => 'size-5'])
@@ -221,6 +222,7 @@
         <section data-region="board" wire:key="stapel-board" class="flex min-h-dvh flex-col pb-[calc(88px+env(safe-area-inset-bottom))]" @if ($inSession) inert aria-hidden="true" @endif>
             <header class="fold-away sticky top-0 z-20 flex items-center gap-2 px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))]" style="background: color-mix(in srgb, var(--t-warn) 5%, var(--t-bg))">
                 <a href="{{ route('shell.board') }}" class="font-display text-[15px] text-ink" style="font-weight: var(--t-dw)" wire:navigate>nothing-to-do</a>
+                @include('shell.family-apps', ['layout' => 'stapel', 'mode' => 'board'])
                 <div class="ml-auto flex items-center gap-2">
                     @include('shell.reset-button', ['layout' => 'stapel', 'mode' => 'board'])
                     @include('shell.battery', ['layout' => 'stapel', 'mode' => 'board', 'battery' => $suggestion->battery])
@@ -287,6 +289,7 @@
             <section data-region="session" wire:key="stapel-session" class="flex min-h-dvh flex-col">
                 <header class="fold-arrive flex items-center gap-2 px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))]">
                     <p class="font-mono text-[11px] uppercase tracking-widest text-ink-faint">{{ __('shell.session.running') }}</p>
+                    @include('shell.family-apps', ['layout' => 'stapel', 'mode' => 'session'])
                     <div class="ml-auto flex items-center gap-2">
                         {{-- Step focus-flex: one tap from the focus screen, also when the plan below is long. --}}
                         <x-shell.action key="due_soon" layout="stapel" mode="session" @click="$dispatch('due-open')" :aria-label="__('focus.due.title')" :title="__('focus.due.title')"

@@ -292,6 +292,7 @@ return [
         'done' => 'Erledigt',
         'plan' => 'Sitzung planen',
         'due_soon' => 'Demnächst fällig',
+        'apps' => 'Deine Apps',
     ],
     // Step 4.2: the early warning and the crunch screen.
     'crunch' => [

@@ -82,6 +82,21 @@
                 @if ($meta)<span>{{ $meta }}</span>@endif
             </p>
         @endif
+        {{-- Step family: a task that came from another app through the hub says where from („↳ aus Agenda“, docs/family.md 6.2). --}}
+        @if ($task->hub_source_name)
+            @php
+                $threadUrl = is_string($task->hub_source_url) && preg_match('#^https?://\S+$#', $task->hub_source_url) ? $task->hub_source_url : null;
+                $threadColor = is_string($task->hub_source_color) && preg_match('/^#[0-9A-Fa-f]{6}$/', $task->hub_source_color) ? $task->hub_source_color : null;
+            @endphp
+            <p class="mt-0.5 flex items-center gap-1.5 text-xs text-ink-faint" data-hub-thread>
+                @if ($threadColor)<span class="size-1.5 shrink-0 rounded-full" style="background: {{ $threadColor }}" aria-hidden="true"></span>@endif
+                @if ($threadUrl)
+                    <a href="{{ $threadUrl }}" rel="noopener" class="underline decoration-line underline-offset-2 hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent" aria-label="{{ __('family.thread.open', ['source' => $task->hub_source_name]) }}">{{ __('family.thread.from', ['source' => $task->hub_source_name]) }}</a>
+                @else
+                    <span>{{ __('family.thread.from', ['source' => $task->hub_source_name]) }}</span>
+                @endif
+            </p>
+        @endif
         @if ($aside = \App\Shell\TaskFace::aside($task))
             <p class="mt-0.5 text-xs italic text-ink-faint" data-set-aside>{{ $aside }}</p>
         @endif

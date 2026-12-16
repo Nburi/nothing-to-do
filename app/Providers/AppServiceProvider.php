@@ -43,6 +43,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->configureFamily();
+
         // Every id in a URL is a database id. Without this, "/api/tasks/abc" reached
         // controllers whose action takes `int $id` and died with a TypeError - a 500
         // (and an error-level log line) for what is simply "no such task". A
@@ -99,5 +101,49 @@ class AppServiceProvider extends ServiceProvider
         // trips it, low enough to bound a runaway agent loop.
         RateLimiter::for('mcp', fn (Request $request) => Limit::perMinute(120)
             ->by($request->user()?->getAuthIdentifier() ?: $request->ip()));
+    }
+
+    /**
+     * Step family (docs/steps/family.md, the hub's docs/family.md): nothing-to-do in the app family. Without any HUB_*
+     * value all of this stays silent (the SDK checks), so the app runs on its own (K2).
+     */
+    private function configureFamily(): void
+    {
+        // The hub creates this app's OpenID client from the manifest's redirect URI, so it must be in the manifest
+        // before there is a HUB_CLIENT_ID (the SDK adds it only after). Built from the request's origin.
+        $callback = (string) config('hub-client.redirect');
+        config(['hub-client.manifest.auth' => [
+            'redirect_uris' => [str_starts_with($callback, 'http') ? $callback : url($callback)],
+            'post_logout_redirect_uris' => [rtrim(url('/'), '/').'/'],
+        ]]);
+
+        // A hub login without an account here: the SDK's default makes one (name and email from the hub, a random
+        // password nobody knows, `hub_password_unset`, the address verified when the hub vouches for it). An address
+        // that already has an account here is refused, case-insensitively, never linked (docs/family.md 3.2).
+
+        // K4: what becomes of every report (HubDeliveryTracker).
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Http\Client\Events\ResponseReceived::class, [\App\Hub\HubDeliveryTracker::class, 'responseReceived']);
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Http\Client\Events\ConnectionFailed::class, [\App\Hub\HubDeliveryTracker::class, 'connectionFailed']);
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Queue\Events\JobFailed::class, [\App\Hub\HubDeliveryTracker::class, 'jobFailed']);
+
+        // Emitters: a task's deadline, the week plan's blocks. Cheap without a hub: HubReporter asks Hub::reportsFor() first.
+        $task = fn (\App\Models\Task $t) => app(\App\Hub\HubReporter::class)->task($t);
+        \App\Models\Task::saved($task);
+        \App\Models\Task::deleted($task);
+        \App\Models\Task::restored($task);
+
+        $blocks = function ($model) {
+            if (! \NothingToDo\HubClient\Facades\Hub::configured()) {
+                return;
+            }
+            $user = \App\Models\User::find($model->user_id);
+            if ($user !== null && \NothingToDo\HubClient\Facades\Hub::reportsFor($user)) {
+                app(\App\Hub\HubReporter::class)->blocks($user);
+            }
+        };
+        foreach ([\App\Models\EventTemplate::class, \App\Models\ScheduleEvent::class, \App\Models\SchedulePause::class, \App\Models\EventCategory::class] as $model) {
+            $model::saved($blocks);
+            $model::deleted($blocks);
+        }
     }
 }

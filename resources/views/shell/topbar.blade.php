@@ -1,6 +1,8 @@
 {{-- Werkbank top bar: logo, Board / Woche / Ideen, capture line (C), battery, settings. @param $battery (?Battery) --}}
 <header class="sticky top-0 z-30 flex h-14 items-center gap-4 bg-surface px-6" style="border-bottom: var(--t-bw) solid var(--t-line)">
     <a href="{{ route('shell.board') }}" wire:navigate class="font-display text-[15px] text-ink" style="font-weight: var(--t-dw)">nothing-to-do</a>
+    {{-- Step family: the app switcher next to the name (nothing without a hub). --}}
+    @include('shell.family-apps', ['layout' => $layout ?? null, 'mode' => $mode ?? null])
     <nav class="flex gap-1 text-sm font-semibold" aria-label="{{ __('shell.nav.board') }}">
         <a href="{{ route('shell.board') }}" wire:navigate
             @class(['rounded-card px-3 py-1.5 transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent', 'bg-accent-soft text-accent-ink' => ($active ?? '') === 'board', 'text-ink-soft hover:text-ink' => ($active ?? '') !== 'board'])

@@ -21,7 +21,9 @@ class ApiReferenceTest extends TestCase
     public function test_every_registered_api_route_is_documented_and_every_entry_has_a_route(): void
     {
         $registered = collect(Route::getRoutes()->getRoutes())
-            ->filter(fn ($route) => str_starts_with($route->uri(), 'api/') && $route->uri() !== 'api/mcp')
+            // `api/hub/*` (step family) is called by the nothing-to-do hub with its own tokens, not by people with an API token:
+            // it is the hub protocol (docs/steps/family.md), not part of this reference.
+            ->filter(fn ($route) => str_starts_with($route->uri(), 'api/') && $route->uri() !== 'api/mcp' && ! str_starts_with($route->uri(), 'api/hub/'))
             ->flatMap(fn ($route) => collect($route->methods())
                 ->reject(fn (string $method) => $method === 'HEAD')
                 ->map(fn (string $method) => $method.' /'.substr($route->uri(), 4)))

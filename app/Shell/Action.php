@@ -18,6 +18,8 @@ final readonly class Action
         public string $since,
         public bool $available,
         public array $modes = ActionRegistry::MODES,
+        // Step family: 'hub' = only for a person connected to the nothing-to-do hub (the app switcher).
+        public ?string $requires = null,
     ) {}
 
     public function label(): string
