@@ -1,15 +1,17 @@
 {{-- The Werkbank top bar's capture line (C). wire:ignore: a re-render never eats typed text.
      @param $mode (board) --}}
-<div wire:ignore class="relative" x-data="captureLine('inline')" data-capture-inline @capture-focus="focus()">
+{{-- O17: the root keeps the idle width (icon only below 1024 px); the open line lies over the bar to its
+     left instead of pushing the bar wider than the window. --}}
+<div wire:ignore class="relative h-9 w-9 shrink-0 lg:w-64 xl:w-72" x-data="captureLine('inline')" data-capture-inline @capture-focus="focus()">
     <x-shell.action key="capture" layout="werkbank" :mode="$mode ?? 'board'"
         x-show="! active" @click="focus()"
-        class="flex h-9 w-64 items-center gap-2 rounded-card border border-line bg-paper px-3 text-sm text-ink-faint transition hover:text-ink-soft focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent lg:w-72">
+        class="flex h-9 w-full items-center justify-center gap-2 rounded-card border border-line bg-paper text-sm text-ink-faint transition hover:text-ink-soft focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent lg:justify-start lg:px-3">
         @include('shell.icon', ['name' => 'plus', 'class' => 'size-4'])
-        <span>{{ __('capture.line.label') }}</span>
-        <kbd class="ml-auto rounded border border-line px-1.5 font-mono text-[11px] text-ink-faint">{{ __('capture.line.shortcut') }}</kbd>
+        <span class="sr-only lg:not-sr-only">{{ __('capture.line.label') }}</span>
+        <kbd class="ml-auto hidden rounded border border-line px-1.5 font-mono text-[11px] text-ink-faint lg:inline">{{ __('capture.line.shortcut') }}</kbd>
     </x-shell.action>
-    <form x-show="active" x-cloak @submit.prevent="save()" class="relative">
-        <label class="flex h-9 w-[min(440px,40vw)] items-center gap-2 rounded-card border-2 bg-surface px-3 text-sm text-ink"
+    <form x-show="active" x-cloak @submit.prevent="save()" class="absolute top-0 right-0 z-10">
+        <label class="flex h-9 w-[min(440px,calc(100vw-12rem))] items-center gap-2 rounded-card border-2 bg-surface px-3 text-sm text-ink"
             :class="error ? 'border-bad' : 'border-accent'">
             <span class="sr-only">{{ __('capture.line.label') }}</span>
             @include('shell.icon', ['name' => 'plus', 'class' => 'size-4 text-ink-faint'])

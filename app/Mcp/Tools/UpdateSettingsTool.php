@@ -44,6 +44,9 @@ class UpdateSettingsTool extends McpTool
             'pomodoro_long_break' => ['rules' => ['integer', 'min:1'], 'schema' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Long break, minutes.']],
             'pomodoro_long_every' => ['rules' => ['integer', 'min:1'], 'schema' => ['type' => 'integer', 'minimum' => 1, 'description' => 'A long break after this many work sessions.']],
             'pomodoro_autostart' => ['rules' => ['boolean'], 'schema' => ['type' => 'boolean', 'description' => 'Continue into the next phase by itself (the first session always needs a manual start).']],
+            // Fokus-Sitzungen (new app, step focus-flex)
+            'focus_pomodoro' => ['rules' => ['boolean'], 'schema' => ['type' => 'boolean', 'description' => 'Work sessions follow the pomodoro rhythm 25/5/15 (true, default) or run free without fixed breaks (false). Applies from the next session.']],
+            'focus_timer_up' => ['rules' => ['boolean'], 'schema' => ['type' => 'boolean', 'description' => 'Free sessions: the timer shows the time worked (true) or the time left until the session ends (false).']],
             // Benachrichtigungen (Zeitplan)
             'notify_event_start' => ['rules' => ['boolean'], 'schema' => ['type' => 'boolean', 'description' => 'Push when a Zeitplan entry starts.']],
             'notify_event_upcoming' => ['rules' => ['boolean'], 'schema' => ['type' => 'boolean', 'description' => 'Push 5 minutes (plus travel time) before an entry starts.']],

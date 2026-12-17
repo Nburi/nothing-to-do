@@ -66,6 +66,8 @@ class RescheduleOverdueTasksTool extends McpTool
 
         if ($tasks->isNotEmpty()) {
             Task::query()->forUser($user)->whereKey($tasks->pluck('id'))->update(['due_date' => $target?->toDateString()]);
+            // Step family: a bulk update fires no model events; the hub gets the new dates like after any save.
+            Task::query()->forUser($user)->whereKey($tasks->pluck('id'))->get()->each(fn (Task $t) => app(\App\Hub\HubReporter::class)->task($t));
         }
 
         return [

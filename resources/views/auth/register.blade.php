@@ -42,6 +42,8 @@
         <a href="{{ route('login') }}" class="font-medium text-forest transition hover:text-overprint">Anmelden</a>
     </p>
 
+    @include('auth.hub-sign-in')
+
     <script>
         // Waits for DOMContentLoaded so app.js's deferred module script has already
         // run and defined window.detectTimezoneDefaults() — see resources/js/app.js.

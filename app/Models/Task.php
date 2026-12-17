@@ -93,7 +93,17 @@ class Task extends Model
             'completed_at' => 'datetime',
             'deadline_asked_at' => 'datetime',
             'sort_order' => 'integer',
+            'snoozed_until' => 'date',
         ];
+    }
+
+    /**
+     * Set aside until a later day ("Heute nicht", "Wartet auf …", step focus-flex): the pick engine leaves it
+     * out while $today (local, Y-m-d) is before `snoozed_until`. Not mass-assignable: SetAside writes it.
+     */
+    public function isSnoozed(string $today): bool
+    {
+        return $this->snoozed_until !== null && $this->snoozed_until->toDateString() > $today;
     }
 
     /**

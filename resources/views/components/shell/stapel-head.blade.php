@@ -7,4 +7,6 @@
     <a href="{{ $back ?? route('shell.board') }}" wire:navigate class="grid size-11 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent" aria-label="{{ $backLabel ?? __('shell.ideas.back') }}">@include('shell.icon', ['name' => 'back', 'class' => 'size-5'])</a>
     <h1 class="min-w-0 flex-1 truncate font-display text-xl text-ink" style="font-weight: var(--t-dw)" data-stapel-title>{{ $title }}</h1>
     {{ $slot }}
+    {{-- Step family: the app switcher on every phone page (nothing without a hub). --}}
+    @include('shell.family-apps')
 </header>

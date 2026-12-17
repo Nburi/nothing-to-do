@@ -42,7 +42,7 @@ return [
     'undo' => 'Rückgängig',
     'undone' => 'Zurück in der Inbox.',
     'done_title' => 'Inbox ist leer',
-    'done_body' => 'Alles hat einen Platz. Das Board schlägt dir jetzt etwas vor.',
+    'done_body' => 'Alles hat einen Platz. In deinen Arbeitsblöcken schlägt dir das Board vor, was dran ist.',
     'back_to_board' => 'Zum Board',
     'gone' => 'Das war schon sortiert. Weiter mit dem nächsten.',
     'errors' => [

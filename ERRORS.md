@@ -206,3 +206,27 @@ the `@tailwindcss/vite` plugin and needs no PostCSS config.
 **Cause.** `Schema::getTables()` without a schema lists the tables of every database the DB user may see (Laravel 12+). The dev database already had the refactor tables; the copy (old schema) did not.
 
 **Fix.** `DatabaseSnapshot::tableNames()` asks for `Schema::getCurrentSchemaListing()` only, and the preflight uses it too. Workaround on an old checkout: give the rehearsal user rights on the copy only.
+
+## A worktree's suite fails 20 landing tests after copying `.env` (2026-12-16)
+
+**Symptom.** `DefaultLandingPageRoutingTest`, `SwitchLandingTest`, `UserDefaultLandingRouteTest`, `OnboardingTest` and a few
+more expect `/app` but get `/board`.
+
+**Cause.** `APP_SWITCHED=true` in the worktree's `.env` (set to land on the new app). The tests read the real `.env`; the
+switch is off by default and the tests assume that.
+
+**Fix.** Leave `APP_SWITCHED` out of a development `.env` (main's `.env` has none). Open `/board` by hand instead.
+Since 2026-12-17 `phpunit.xml` forces `APP_SWITCHED=false`, so a dev `.env` with the switch on (to review the app as it
+will be after the release) no longer breaks the tests.
+
+## Tests in a second checkout run the first checkout's code (2026-12-16)
+
+**Symptom.** A temporary `git worktree` at an older commit, with `vendor` linked as a directory junction to another
+worktree's `vendor`, fails tests that cannot fail at that commit (classes behave like the newer working copy).
+
+**Cause.** Composer's autoloader resolves `App\` from `dirname(vendor)`, and PHP resolves the junction to its target, so
+every `App\…` class is loaded from the other worktree.
+
+**Fix.** Copy `vendor` instead of linking it (`robocopy <src>\vendor <dst>\vendor /MIR /MT:16`, then
+`php artisan package:discover`). `node_modules` may stay a junction (only the build reads it). Check with
+`(new ReflectionClass(SomeClass::class))->getFileName()`.

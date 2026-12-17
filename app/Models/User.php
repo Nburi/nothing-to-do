@@ -32,6 +32,8 @@ use Laravel\Sanctum\HasApiTokens;
     'notify_streak_risk', 'streak_risk_sent_on', 'streak_last_evaluated_date',
     'header_badges',
     'planner_enabled',
+    // Step focus-flex: work sessions with or without the pomodoro rhythm, and how the free timer reads.
+    'focus_pomodoro', 'focus_timer_up',
     'hidden_modules', 'default_page', 'onboarding_completed_at',
     'is_admin',
     'last_login_at',
@@ -531,6 +533,8 @@ class User extends Authenticatable
             'header_badges' => 'array',
             'weekday_day_bounds' => 'array',
             'planner_enabled' => 'boolean',
+            'focus_pomodoro' => 'boolean',
+            'focus_timer_up' => 'boolean',
             'hidden_modules' => 'array',
             'onboarding_completed_at' => 'datetime',
             'shell_tour_seen_at' => 'datetime',

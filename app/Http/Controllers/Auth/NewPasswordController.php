@@ -49,6 +49,8 @@ class NewPasswordController extends Controller
                 ])->save();
 
                 event(new PasswordReset($user));
+                // Step family (docs/family.md 3.5): a password set this way is an own one, also for an account of the hub.
+                \NothingToDo\HubClient\HubAccounts::markPasswordSet($user);
             }
         );
 

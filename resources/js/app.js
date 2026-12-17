@@ -2346,7 +2346,10 @@ document.addEventListener('alpine:init', () => {
             root.style.width = `${width}px`;
             root.hidden = false;
             const height = root.offsetHeight;
-            const left = (werkbank ? 92 + (viewWidth - 92) / 2 : viewWidth / 2) - width / 2;
+            // Step focus-flex: from 1200 px the session's plan stands right of the card (380 px + a 32 px gap),
+            // so the card sits half of that left of the middle. Narrower, the plan goes below the card.
+            const beside = werkbank && viewWidth >= 1200 ? (380 + 32) / 2 : 0;
+            const left = (werkbank ? 92 + (viewWidth - 92) / 2 - beside : viewWidth / 2) - width / 2;
             const top = Math.max(8, (werkbank ? window.innerHeight / 2 + 17 : window.innerHeight / 2 - 38) - height / 2);
             root.style.left = `${left}px`;
             root.style.top = `${top}px`;
@@ -2501,6 +2504,93 @@ document.addEventListener('alpine:init', () => {
             return (circumference * (this.left / this.total)).toFixed(2);
         },
     }));
+
+    /**
+     * Step focus-flex: the timer of a free work session. It counts the time worked up and the time to the
+     * session's end down (negative = overtime), from what the server said, and shows one of the two. A tap
+     * switches the reading and remembers it on the server (Board::setCountsUp); an open session (no end)
+     * only counts up. Nothing ends by itself, so it never has to ask the server when a number runs out.
+     */
+    window.Alpine.data('freeTimer', (worked, toEnd, span, running, up, labels) => ({
+        worked,
+        toEnd,
+        span,
+        running,
+        up,
+        labels,
+        base: { worked, toEnd, at: Date.now() },
+        handle: null,
+        init() {
+            if (!this.running) return;
+            this.handle = setInterval(() => this.tick(), 1000);
+            this.onVisible = () => this.tick();
+            document.addEventListener('visibilitychange', this.onVisible);
+        },
+        tick() {
+            const elapsed = Math.floor((Date.now() - this.base.at) / 1000);
+            this.worked = this.base.worked + elapsed;
+            if (this.base.toEnd !== null) this.toEnd = this.base.toEnd - elapsed;
+        },
+        destroy() {
+            if (this.handle) clearInterval(this.handle);
+            if (this.onVisible) document.removeEventListener('visibilitychange', this.onVisible);
+        },
+        get open() {
+            return this.toEnd === null;
+        },
+        get showUp() {
+            return this.up || this.open;
+        },
+        get over() {
+            return !this.showUp && this.toEnd < 0;
+        },
+        fmt(seconds) {
+            const s = Math.abs(seconds);
+            const pad = (n) => String(n).padStart(2, '0');
+            const h = Math.floor(s / 3600);
+            const m = Math.floor((s % 3600) / 60);
+            return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${pad(m)}:${pad(s % 60)}`;
+        },
+        get big() {
+            return this.showUp ? this.fmt(this.worked) : (this.over ? '+' : '') + this.fmt(this.toEnd);
+        },
+        get small() {
+            if (this.showUp) return this.open ? this.labels.open : this.labels.worked;
+            return this.over ? this.labels.over : this.labels.end;
+        },
+        get aria() {
+            const key = this.showUp ? (this.open ? 'ariaOpen' : 'ariaUp') : (this.over ? 'ariaOver' : 'ariaDown');
+            return this.labels[key].replace(':time', this.fmt(this.showUp ? this.worked : this.toEnd));
+        },
+        offset(circumference) {
+            if (this.span === null || this.toEnd === null) return circumference;
+            const done = Math.max(0, Math.min(1, 1 - this.toEnd / this.span));
+            return (circumference * (1 - done)).toFixed(2);
+        },
+        toggle() {
+            if (this.open) return;
+            this.up = !this.up;
+            this.$wire.setCountsUp(this.up);
+        },
+    }));
+
+    /**
+     * Step focus-flex: the minutes of one plan row. − / + change the number at once and send it after a
+     * short pause, so five taps are one request (Board::setPlanMinutes). The server clamps 5 … 480.
+     */
+    window.Alpine.data('planMinutes', (id, minutes) => ({
+        id,
+        m: minutes,
+        timer: null,
+        change(delta) {
+            this.m = Math.max(5, Math.min(480, this.m + delta));
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => this.$wire.setPlanMinutes(this.id, this.m), 450);
+        },
+        destroy() {
+            clearTimeout(this.timer);
+        },
+    }));
 });
 
 /**
@@ -2524,6 +2614,8 @@ document.addEventListener('alpine:init', () => {
         sheetOpen: false,
         toast: null,
         undoUrl: null,
+        /** The toast says something did not work (persona review R3: it showed the ✓ of a success). */
+        error: false,
         timer: null,
         open() {
             // The folded board keeps its top bar in the page (inert, invisible), so a field with a box is not
@@ -2538,6 +2630,7 @@ document.addEventListener('alpine:init', () => {
         },
         saved(message, undoUrl) {
             this.toast = message;
+            this.error = false;
             this.undoUrl = undoUrl || null;
             this.hideAfter(TOAST_MS.undo);
             window.Livewire?.dispatch('capture-saved');
@@ -2545,6 +2638,7 @@ document.addEventListener('alpine:init', () => {
         /** A Livewire action did not go through (step 3.6): one calm line, no raw error. */
         failed() {
             this.toast = config().messages?.failed || null;
+            this.error = true;
             this.undoUrl = null;
             this.hideAfter(TOAST_MS.error);
         },
@@ -2566,8 +2660,10 @@ document.addEventListener('alpine:init', () => {
                 });
                 const body = await response.json().catch(() => ({}));
                 this.toast = body.message || cfg.messages?.offline;
+                this.error = ! response.ok || ! body.message;
             } catch (e) {
                 this.toast = cfg.messages?.offline;
+                this.error = true;
             }
             this.hideAfter(TOAST_MS.plain);
             window.Livewire?.dispatch('capture-saved');

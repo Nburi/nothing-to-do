@@ -15,14 +15,18 @@ class PasswordController extends Controller
      */
     public function update(Request $request): RedirectResponse
     {
+        // Step family (docs/family.md 3.5): an account of the nothing-to-do hub has no password anyone knows, so it
+        // sets one without the old one; afterwards it has an own password (and may disconnect the hub).
+        $hubOnly = ! \NothingToDo\HubClient\HubAccounts::hasLocalPassword($request->user());
         $validated = $request->validateWithBag('updatePassword', [
-            'current_password' => ['required', 'current_password'],
+            ...($hubOnly ? [] : ['current_password' => ['required', 'current_password']]),
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
         $request->user()->update([
             'password' => Hash::make($validated['password']),
         ]);
+        \NothingToDo\HubClient\HubAccounts::markPasswordSet($request->user());
 
         return back()->with('status', 'password-updated');
     }

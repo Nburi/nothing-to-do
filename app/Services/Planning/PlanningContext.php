@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Planning\Block;
 use App\Planning\Category;
 use App\Planning\DeadlineFeasibility;
+use App\Planning\Pick\Blocking;
 use App\Planning\Pick\PickCandidate;
 use App\Planning\PlannedTask;
 use App\Planning\SessionSlot;
@@ -55,7 +56,33 @@ final class PlanningContext
         public readonly array $slots,
         public readonly ?Category $category,
         public readonly ?CarbonImmutable $nextBlockAt,
+        public readonly array $blockedIds = [],
+        public readonly array $snoozedIds = [],
     ) {}
+
+    /** The end of the pomodoro block running now (the one categoryAt() chose), or null outside pomodoro blocks. */
+    public function runningBlockEnd(): ?CarbonImmutable
+    {
+        if ($this->category === null) {
+            return null;
+        }
+
+        $t = $this->now->getTimestamp();
+        $yesterday = $this->now->subDay()->toDateString();
+        $running = array_values(array_filter(
+            [...$this->blocks[$yesterday] ?? [], ...$this->blocks[$this->today] ?? []],
+            fn (Block $b) => $b->categoryId === $this->category->id && $b->start->getTimestamp() <= $t && $t < $b->end->getTimestamp(),
+        ));
+        usort($running, fn (Block $a, Block $b) => $a->start->getTimestamp() <=> $b->start->getTimestamp());
+
+        return $running[0]->end ?? null;
+    }
+
+    /** @return list<int> open tasks the pick engine leaves out for now: waiting on an open task, or snoozed (step focus-flex) */
+    public function setAsideIds(): array
+    {
+        return [...$this->blockedIds, ...$this->snoozedIds];
+    }
 
     /** @param  list<int>|null  $hiddenStepIds  what the caller already knows from NextSteps (the board has built its cards), else read on first use */
     public static function for(User $user, ?CarbonImmutable $now = null, WeekPlanReader $reader = new WeekPlanReader, ?array $hiddenStepIds = null): self
@@ -79,7 +106,16 @@ final class PlanningContext
             ->sortBy(fn (Task $t) => [$t->list === 'todos' ? 0 : 1, $place($t), $t->sort_order, $t->created_at?->getTimestamp() ?? 0, $t->id])
             ->values();
 
-        $candidates = $tasks->values()->map(fn (Task $t, int $i) => new PickCandidate($t->toPlannedTask(), $i))->all();
+        // Step focus-flex, "Blockiert durch …": a task that waits on an open task is set aside, and its
+        // blocker carries its urgency (Blocking). "Heute nicht" / "Wartet auf …" set a task aside until a day.
+        $links = Task::forUser($user)->active()->whereNotNull('waits_on_id')->pluck('waits_on_id', 'id')->map(fn ($on) => (int) $on)->all();
+        $open = $links === [] ? [] : Task::forUser($user)->active()->whereIn('id', array_values($links))->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $blocked = Blocking::blockedIds($links, [...$open, ...array_keys($links)]);
+        $openLinks = array_intersect_key($links, array_flip($blocked));
+        $snoozed = $tasks->filter(fn (Task $t) => $t->isSnoozed($today))->map(fn (Task $t) => (int) $t->id)->values()->all();
+
+        $planned = Blocking::inherit($tasks->map(fn (Task $t) => $t->toPlannedTask())->values()->all(), $openLinks);
+        $candidates = array_map(fn (PlannedTask $p, int $i) => new PickCandidate($p, $i), $planned, array_keys($planned));
         $latest = collect($candidates)->map(fn (PickCandidate $c) => $c->task->bindingDeadline())->filter()->max();
         $horizon = min(
             max($now->addDays(self::HORIZON_DAYS - 1)->toDateString(), $latest ?? $today),
@@ -103,6 +139,8 @@ final class PlanningContext
             $slots,
             self::categoryAt([...$blocks[$yesterday] ?? [], ...$blocks[$today] ?? []], $categories, $now),
             self::nextSlotStart($slots, $now),
+            $blocked,
+            $snoozed,
         );
         $context->hiddenStepIds = $hiddenStepIds;
 

@@ -45,8 +45,11 @@ Mcp::oauthRoutes();
  *
  * Ten a minute is far more than real use: Claude registers once per connection.
  */
+// The name matters since laravel/mcp 1.4: the discovery metadata only lists registration_endpoint for a route named
+// mcp.oauth.register, so the override has to keep the package's name.
 Route::post('/oauth/register', OAuthRegisterController::class)
-    ->middleware('throttle:10,1');
+    ->middleware('throttle:10,1')
+    ->name('mcp.oauth.register');
 
 Mcp::web('/mcp', NothingToDoServer::class)
     ->middleware(['auth:api', 'throttle:mcp']);

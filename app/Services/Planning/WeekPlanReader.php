@@ -76,7 +76,11 @@ final class WeekPlanReader
                 continue;
             }
 
-            $oneOffs[] = new OneOffBlock($date, $row->start_time, $row->durationMinutes(), $row->category_id, $row->title, $row->id, tint: $row->category_id === null ? $row->termin_color : $row->color);
+            // Step family, link 7: an appointment from the Kalender is busy with its travel time (its buffers), so it cuts
+            // the work time it overlaps including the way there and back.
+            $oneOffs[] = $row->hub_link_id !== null
+                ? new OneOffBlock($date, ScheduleEvent::fromMinutes($row->occupiedStartMinutes()), $row->occupiedEndMinutes() - $row->occupiedStartMinutes(), null, $row->title, $row->id, tint: $row->termin_color)
+                : new OneOffBlock($date, $row->start_time, $row->durationMinutes(), $row->category_id, $row->title, $row->id, tint: $row->category_id === null ? $row->termin_color : $row->color);
         }
 
         return new WeekPlan(

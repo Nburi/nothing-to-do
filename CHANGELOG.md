@@ -2,6 +2,80 @@
 
 Notable changes per version. Format of the version number: `docs/VERSIONING.md`.
 
+## 2.5.0_1 (2026-12-17)
+
+Termine aus dem Kalender (the hub's link 7, `docs/steps/family.md` › Termine aus dem Kalender).
+
+- New: appointments from the Kalender arrive through the hub as read-only Termine in the week plan. They show on the
+  time line, the week and the day, take the work time they overlap (with the way there and back) and say where they
+  come from („↳ aus Kalender“, a link back). All-day appointments take no hours. They are never reported back.
+- Changed: hub-client 0.2 comes from GitHub (dev constraint until v0.2.0 is tagged); guzzle 7.19.1 (security).
+
+## 2.4.0_1 (2026-12-17)
+
+Fixes from the persona review (`docs/steps/persona-review.md`, branch `feature/focus-and-family`, part 4).
+
+- New: Einstellungen › „Zuletzt gelöscht“: open tasks deleted in the last 30 days with „Wiederherstellen“.
+- New: a click on a card's text opens „Bearbeiten“.
+- New: a pomodoro session's plan links „Lieber ohne 25-Minuten-Takt? Umstellen“ to the focus settings.
+- Changed: a blocker shows the deadline it carries in „Demnächst fällig“ („damit „X“ weitergeht“); blocked or resting
+  rows there offer no start.
+- Changed: „Wartet auf …“ never lets a task sleep past its hard deadline.
+- Changed: „Kleiner machen“ is „Kleiner einstufen“ and has „Rückgängig“; „Session beenden“ says what happened.
+- Changed: an account without any block hears how to get suggestions; deadlines without work time say so instead of
+  „Sessions fehlen“; a date on an Inbox card shows.
+- Changed: the hub opens the app at /board; after the switch a new registration lands on the new board.
+- Fixed: the „Konto löschen“ dialog lay under its backdrop (Tailwind 4); a hub account was asked for a password there;
+  „Laravel“ in titles and texts; the open app switcher under the phone tab bar; „1 min mehr geplant“ and „Zeit um“ a
+  minute early; an error toast with a ✓; deletion times in UTC; sorting an Inbox item wiped a date set on it before.
+
+## 2.3.0_1 (2026-12-17)
+
+Refactor leftovers from the reviews 3.6 and 4.5, dependency updates (branch `feature/focus-and-family`, part 3).
+
+- New: a list with more than 40 loose tasks ends in „Alle zeigen (+ N)“ instead of a plain „+ N weitere“; „Weniger
+  zeigen“ folds back (4.5 #7).
+- New: on the desktop board every startable row shows its Start (quiet, in the row, not over the title), like on the
+  phone (4.5 round 4, TESTBERICHT C192 — Niels' call, own commit).
+- New: a brand-new account with no task and no block is not offered the evening reset on its first evening; the board
+  and the tour come first (4.5 #14 — Niels' call, own commit).
+- Fixed: the Werkbank top bar fits from 720 px to 1280 px (it scrolled sideways up to about 1100 px), the To-do session
+  start button wraps in a narrow column (O17).
+- Fixed: the list sheet's tabs fit a 390 px phone („Wichtig“ was cut to „Wicht…“), the phone head keeps the name on one
+  line with the app switcher (4.5 #11).
+- Dependencies: npm and composer updates within their version ranges; `npm audit` and `composer audit` clean.
+
+## 2.2.0_1 (2026-12-17)
+
+nothing-to-do in the app family (`docs/steps/family.md`, the hub's `docs/family.md`).
+
+- New: „Mit nothing-to-do hub anmelden“ on the login and registration pages, only where a hub is set up. Accounts are
+  matched only through the hub account, never by email; a hub login for an address that has an account here is refused.
+- New: Einstellungen › „Konto“ with „Abmelden“ and, with a hub, connect / disconnect, „Passwort festlegen“ for accounts
+  the hub created, what the links do and „Verknüpfungen im Hub verwalten“, and „Erneut senden“ when reports did not
+  arrive. Logging out of a hub session lets the hub ask „Auch im Hub abmelden?“.
+- New: the app switcher („Zum Hub“ and your other apps) in both layouts, only when connected.
+- New for the hub: widgets „Fristen“, „Heute“ (tick off) and „Schnell erfassen“; deadlines and week-plan blocks are
+  reported (with snapshots); homework from the Agenda arrives in the Inbox with „↳ aus Agenda“ on the card.
+- Without a hub nothing of this shows; the app runs as before.
+
+## 2.1.0_1 (2026-12-16)
+
+Focus sessions without pomodoro, the session plan and reasons (`docs/steps/focus-flex.md`, branch `feature/focus-and-family`).
+
+- New: Einstellungen › „Fokus-Sitzungen“: work sessions with the pomodoro rhythm (default, unchanged) or free. A free
+  session has no break screens; its timer counts up (time worked) or down to the end of the work block or a length you
+  pick on the focus screen („Wie lange?“, or „Offen“). Tap the timer to switch; past the end it shows the overtime.
+- New: „Plan dieser Sitzung“ on the focus screen: the current task and what follows, with minutes (− / +), order,
+  „Jetzt machen“, „Hinzufügen“ (search your lists or plan a new To-do), planned minutes against the time left.
+  „Fertig“ follows the plan.
+- New: taking a task out asks why (one tap, always skippable): Blockiert durch … (an open task or a new one; it is
+  suggested first and carries the deadline), Wartet auf … (note, back in 1/3/7 days), Heute nicht, Zu gross (a first
+  small piece), Nicht mehr nötig. „Rückgängig“ puts everything back. Board rows say „wartet auf …“ / „ruht bis …“.
+- New: „Demnächst fällig“: the deadlines of the next 7 days, one tap from the focus screen and the board, with
+  „In diese Sitzung“ / „Starten“.
+- API and MCP: session plan, length, reasons, due soon and the two settings (`docs/api`).
+
 ## 2.0.0_4 (2026-12-10)
 
 Fixes from the multi-day test (`TEST_NOTES.md`).

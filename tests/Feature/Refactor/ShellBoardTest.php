@@ -267,7 +267,7 @@ class ShellBoardTest extends TestCase
         $board->call('another');
         $this->assertNotSame($first, $board->instance()->suggestion->task->id);
 
-        $board->call('setBattery', 'low')->assertSee('Akku: Leer');
+        $board->call('setBattery', 'low')->assertSeeText('Akku: Leer');
         $this->assertSame(Battery::Low, $board->instance()->suggestion->battery);
         $this->assertContains($board->instance()->suggestion->task->id, [$quick->id, $long->id]);
     }
@@ -278,7 +278,7 @@ class ShellBoardTest extends TestCase
 
         Livewire::actingAs($this->user)->test(Board::class)
             ->call('shrink', $task->id)
-            ->assertSet('notice', 'Ist jetzt Short.');
+            ->assertSet('notice', 'Jetzt als Short eingestuft.');
 
         $this->assertSame(Size::Short, $task->fresh()->size);
     }
@@ -301,7 +301,7 @@ class ShellBoardTest extends TestCase
 
     public function test_an_unknown_battery_level_changes_nothing(): void
     {
-        Livewire::actingAs($this->user)->test(Board::class)->call('setBattery', 'turbo')->assertSee('Akku: Okay');
+        Livewire::actingAs($this->user)->test(Board::class)->call('setBattery', 'turbo')->assertSeeText('Akku: Okay');
     }
 
     public function test_a_long_title_and_umlauts_render_in_both_layouts(): void

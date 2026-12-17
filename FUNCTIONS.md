@@ -16,6 +16,15 @@ the board order and grows with every step. The step notes in `docs/steps/` stay 
 - **„Abschalten" by hand pauses the pomodoro.** Started while work runs, the timer waits for the ten minutes and runs on
   afterwards (time up, „Schon fertig", a stopped session and a reload are all covered). A break and a pause the
   user made are left alone.
+- **„Zuletzt gelöscht“ (2.4.0).** Einstellungen lists the open tasks deleted in the last 30 days (newest first, 20 at
+  most, in the person's time) with „Wiederherstellen“; a task comes back where it was. After 30 days `app:purge-deleted`
+  removes them for good.
+- **A click on a card opens „Bearbeiten“ (2.4.0).** On the card's text; buttons inside keep their own click.
+- **A blocker carries its deadline into „Demnächst fällig“ (2.4.0)**, with „damit „X“ weitergeht“; blocked or resting rows
+  there offer no start. „Wartet auf …“ never rests past a hard deadline.
+- **A new, empty account sees its board first.** On the evening an account was made, with no task and no block yet,
+  the evening reset is not offered by itself (the nudge link and „Abschalten" still work); from the second evening as
+  usual (2.3.0, 4.5 #14).
 
 ## Board order and the calm board (step 4.8)
 
@@ -131,7 +140,7 @@ What the app can do is possible over REST and MCP too; `docs/steps/api-parity.md
 - **Free-time card.** „Doch eine Idee zeigen“ only appears when it would show an idea. The Stapel pile says „Heute“; „Heute Abend kommt keine Idee mehr“ only from 17:00; no „Meins behalten“ before 06:00.
 - **Areas page.** Settings → Kategorien has a „Bereiche“ section: rename (Enter or blur; empty and duplicate names are refused), delete with „Rückgängig“ (tasks lose only the area; undo restores area, tasks and category links).
 - **Week.** The block chips add up to the day chip when blocks of one category overlap. A block of one hour or less is one line. The week summary says „10 Sessions“. The copy says „Änderungen gelten ab jetzt“ (the template is read live; rows changed on purpose stay).
-- **Board.** The column count has a tooltip about the „Wichtig“ band; „+ N weitere“ in the Inbox opens the sort; long titles are clamped (the full title is the tooltip); the phone lists say once how to move a card; the block plan shows only the minutes that fit into the block.
+- **Board.** The column count has a tooltip about the „Wichtig“ band; „+ N weitere“ in the Inbox opens the sort; another list with more than 40 loose tasks ends in „Alle zeigen (+ N)“, which shows the rest in place („Weniger zeigen“ folds back; page state, 2.3.0); on the desktop board every startable row shows its Start in the row (2.3.0); long titles are clamped (the full title is the tooltip); the phone lists say once how to move a card; the block plan shows only the minutes that fit into the block.
 - **Wording (German).** Hard deadline = „Muss bis“, soft = „Wäre schön bis“, also in the crunch screen. The reset question uses the board's battery words.
 - **Failed action.** After a server error a Livewire component is re-rendered once (the button no longer stays disabled); the calm toast stays.
 
@@ -148,3 +157,27 @@ What the app can do is possible over REST and MCP too; `docs/steps/api-parity.md
 - **`php artisan app:push-doctor`** (read-only): the three VAPID values, public key = 65 byte P-256 point, private key belongs to
   it, subject, `APP_URL` over https, `public/sw.js`, subscription count; one `Fix:` line per problem, exit code 1 with problems.
   `--generate` prints a fresh pair and the `.env` lines, writes nothing. The checks live in `App\Support\PushKeys`.
+
+## Focus sessions with or without pomodoro, the session plan, reasons, „Demnächst fällig“ (step focus-flex, 2026-12-16)
+
+Notes and decisions: `docs/steps/focus-flex.md`.
+
+- **Mode** (Einstellungen › „Fokus-Sitzungen“): Pomodoro-Rhythmus on (default: 25 / 5 / 15) or off. Off = free sessions:
+  no break screens, „Fertig“ moves on at once. Applies from the next session, on every device.
+- **Free timer**: counts the session up (time worked) or down to its end: the end of the work block it started in, or a
+  length chosen with „Wie lange?“ (25 / 45 / 60 / 90 / 120 min, „Offen“ = only up). A tap on the timer switches the
+  reading (remembered). Past the end it shows „+mm:ss über der Zeit“; nothing stops by itself.
+- **Plan dieser Sitzung** (next to the card from 1200 px, below it otherwise): the current task, then what follows, each
+  with its minutes. − / + change the minutes, ↑ / ↓ the order, „Jetzt machen“ swaps it in, „Hinzufügen“ searches the
+  lists or plans a new To-do. Planned minutes are shown against the work time left. A new session gets its plan from
+  the suggestion engine; „Fertig“ follows the plan and asks the engine only when it is empty.
+- **Rausnehmen with a reason** (always skippable, undoable): Blockiert durch … (an open task or a new To-do; the task is
+  not suggested until that is done, the blocker comes first and carries its deadline), Wartet auf … (note, back in
+  1 / 3 / 7 days), Heute nicht (back tomorrow), Zu gross (an optional first piece the task then waits on), Nicht mehr
+  nötig (deleted, undoable). A new blocker or piece takes the freed place in the plan. Rows on the board say
+  „wartet auf …“ / „ruht bis …“; their ⋯ menu offers „Wieder vorschlagen“ (undoable).
+- **Demnächst fällig**: the deadlines of the next 7 days (hard „muss“, soft „wäre schön“), overdue first; „In diese
+  Sitzung“ during a session, „Starten“ on the board. One tap from the focus screen and from the week links.
+- **API / MCP**: `GET /api/session` (mode, clock, plan), `/api/session/plan…`, `PUT /api/session/length`,
+  `GET /api/due-soon`, `POST|DELETE /api/tasks/{id}/set-aside`, `/api/me` `focus_pomodoro` / `focus_timer_up`;
+  MCP `edit_session_plan`, `set_aside_task`, `get_due_soon`.

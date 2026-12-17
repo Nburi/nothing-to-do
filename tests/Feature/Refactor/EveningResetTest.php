@@ -103,7 +103,7 @@ class EveningResetTest extends TestCase
             ->assertSee(['Wie viel Akku hast du heute?', 'Leer', 'Klein anfangen', 'Okay', 'Ein normaler Abend', 'Voll', 'Da geht mehr', 'Später'])
             ->call('answerBattery', 'low')
             ->assertSee('data-reset="hidden"', false)
-            ->assertSee('Akku: Leer');
+            ->assertSeeText('Akku: Leer');
 
         $this->assertSame('low', $this->evening()->battery);
 
@@ -121,7 +121,7 @@ class EveningResetTest extends TestCase
             ->call('answerBattery', 'later')
             ->assertSet('notice', null)
             ->assertSee('data-reset="hidden"', false)
-            ->assertSee('Akku: Okay');
+            ->assertSeeText('Akku: Okay');
 
         $evening = $this->evening();
         $this->assertNull($evening->battery, 'Später leaves the level unset, which is Okay');
@@ -134,7 +134,7 @@ class EveningResetTest extends TestCase
         $this->assertSame(ResetStage::Hidden, $this->stage());
 
         // The chip still changes it later.
-        $board->call('setBattery', 'good')->assertSee('Akku: Voll');
+        $board->call('setBattery', 'good')->assertSeeText('Akku: Voll');
     }
 
     public function test_ending_early_closes_it_and_asks_the_battery(): void

@@ -1,5 +1,5 @@
-{{-- Step 4.9: the ⋯ menu of one item (a row on the board, a card on the Ideen page): Bearbeiten, Verschieben nach,
-     Löschen. The items only send an event (item-edit / item-move / item-delete); the ItemEditor component of
+{{-- Step 4.9: the ⋯ menu of one item (a row on the board, a card on the Ideen page): Bearbeiten, (step focus-flex:
+     Wieder vorschlagen, for a task set aside,) Verschieben nach, Löschen. The items only send an event (item-edit / item-move / item-delete); the ItemEditor component of
      the page does the work and leaves the toast with "Rückgängig". A bottom sheet below 720 px, a popover from
      there that is placed from the trigger (position: fixed, resources/js/popover.js): it flips upward when there is
      no room below, so a scrolling panel never clips it and the last row of a list stays reachable.
@@ -28,6 +28,13 @@
             wire:click="$dispatch('item-edit', { id: {{ $task->id }} })" class="{{ $item }}">
             @include('shell.icon', ['name' => 'edit', 'class' => 'size-4']) {{ __('items.menu.edit') }}
         </x-shell.action>
+        {{-- Step focus-flex: a task set aside ("wartet auf …", "ruht bis …") can be brought back in one tap. --}}
+        @if (\App\Shell\TaskFace::aside($task))
+            <x-shell.action key="edit" :layout="$layout" :mode="$mode" role="menuitem" @click="open = false" data-item-wake
+                wire:click="$dispatch('item-wake', { id: {{ $task->id }} })" class="{{ $item }}">
+                @include('shell.icon', ['name' => 'play', 'class' => 'size-4']) {{ __('focus.row.wake') }}
+            </x-shell.action>
+        @endif
         <p class="{{ $heading }}">{{ __('items.menu.move') }}</p>
         @foreach (\App\Models\Task::LISTS as $target)
             @continue($target === $task->list)

@@ -36,4 +36,7 @@ enum Reason: string
 
     /** No deadline: next on the user's own list. */
     case NoDeadline = 'no_deadline';
+
+    /** Another task waits on this one ("Blockiert durch …", step focus-flex): it carries that task's urgency. */
+    case Unblocks = 'unblocks';
 }

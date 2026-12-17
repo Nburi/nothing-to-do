@@ -104,6 +104,12 @@ return [
         'every' => 'Jeden :day so. Einzeln geänderte Tage bleiben.',
         'restored' => ':date folgt wieder dem Wochenplan.',
     ],
+    'hub' => [
+        'calendar' => 'Kalender',
+        'read_only' => 'Dieser Termin kommt aus „:source“. Ändern kannst du ihn dort.',
+        'from' => '↳ aus :source',
+        'open' => 'In „:source“ öffnen',
+    ],
     'removed' => [
         'once' => 'Entfernt.',
         'plan' => 'Aus dem Wochenplan entfernt. Vergangene Wochen bleiben.',
@@ -136,7 +142,7 @@ return [
     'links' => [
         'week' => 'Woche',
         'move' => 'Block verschieben',
-        'pause' => 'Pause',
+        'pause' => 'Pausentage',
     ],
 
     'colors' => [

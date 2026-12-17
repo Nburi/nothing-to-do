@@ -65,6 +65,14 @@ class Week extends Component
      */
     public ?array $form = null;
 
+    /**
+     * Step family, link 7: the source of the hub appointment just opened, shown with the notice as a link back.
+     *
+     * @var array{source: string, url: ?string, notice: string}|null
+     */
+    #[\Livewire\Attributes\Locked]
+    public ?array $hubSource = null;
+
     /** The pause sheet is open (also from the board's "Pause" entry, ?pause=1). */
     public bool $pauseOpen = false;
 
@@ -204,6 +212,16 @@ class Week extends Component
         $block = $this->findBlock($kind, $id, $date);
         if ($block === null) {
             $this->gone();
+
+            return;
+        }
+
+        // Step family, link 7: an appointment from the Kalender is read-only here; say where it lives instead.
+        if ($kind === 'once' && ($hub = ScheduleEvent::forUser($this->user)->whereKey($id)->whereNotNull('hub_link_id')->first()) !== null) {
+            $this->form = null;
+            $this->notice = __('week.hub.read_only', ['source' => $hub->hub_source_name ?: __('week.hub.calendar')]);
+            $url = is_string($hub->hub_source_url) && preg_match('#^https?://\S+$#', $hub->hub_source_url) ? $hub->hub_source_url : null;
+            $this->hubSource = ['source' => $hub->hub_source_name ?: __('week.hub.calendar'), 'url' => $url, 'notice' => $this->notice];
 
             return;
         }
@@ -480,6 +498,7 @@ class Week extends Component
     {
         $this->notice = null;
         $this->undo = null;
+        $this->hubSource = null;
     }
 
     public function render(): View
@@ -625,6 +644,16 @@ class Week extends Component
      * @param  list<SessionSlot>  $slots
      * @param  list<Block>  $siblings  the blocks of the same day, so overlapping blocks do not count a session twice
      */
+    /** Step family, link 7: the appointments that came from the hub, keyed by row id: where they come from. */
+    #[\Livewire\Attributes\Computed]
+    public function fromHub(): array
+    {
+        // The block shows the busy time with the way there and back; this line says the appointment's own time.
+        return ScheduleEvent::forUser($this->user)->whereNotNull('hub_link_id')->get(['id', 'start_time', 'end_time', 'hub_source_name', 'hub_source_url'])
+            ->mapWithKeys(fn (ScheduleEvent $e) => [$e->id => ['source' => $e->hub_source_name ?: __('week.hub.calendar'), 'url' => $e->hub_source_url, 'time' => $e->start_time.'–'.$e->end_time]])
+            ->all();
+    }
+
     private function blockArray(Block $block, array $slots, string $kind, array $siblings = []): array
     {
         $category = $block->categoryId === null ? null : $this->categories->get($block->categoryId);
@@ -651,6 +680,7 @@ class Week extends Component
             'pomodoro' => (bool) $category?->pomodoro_enabled,
             'sessions' => $this->sessionsOf($block, $slots, $siblings),
             'changed' => $block->changed,
+            'hub' => $kind === 'once' && $block->eventId !== null ? ($this->fromHub[$block->eventId] ?? null) : null,
         ];
     }
 

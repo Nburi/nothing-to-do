@@ -18,7 +18,7 @@ final class ActionRegistry
 
     public const MODES = ['board', 'session'];
 
-    /** key => [refactor step that builds it, available now] */
+    /** key => [refactor step that builds it, available now, modes it exists in (default: both)] */
     private const ACTIONS = [
         'capture' => ['2.3', true],
         'sort' => ['2.3', true],
@@ -39,6 +39,13 @@ final class ActionRegistry
         'move' => ['4.9', true],
         'delete' => ['4.9', true],
         'done' => ['4.9', true],
+        // Step focus-flex: the plan of the running session (lengths, add, remove with a reason, order) only
+        // exists while a session runs; "Demnächst fällig" is one tap away in both modes.
+        'plan' => ['focus-flex', true, ['session']],
+        'due_soon' => ['focus-flex', true],
+        // Step family: the app switcher. Only exists for a person connected to the nothing-to-do hub whose app list is
+        // not empty (docs/family.md 4), so A11 checks it with a hub (ActionParityTest), not on every board.
+        'apps' => ['family', true, null, 'hub'],
     ];
 
     /** @return list<Action> */
@@ -46,8 +53,8 @@ final class ActionRegistry
     {
         $out = [];
 
-        foreach (self::ACTIONS as $key => [$since, $available]) {
-            $out[] = new Action($key, $since, $available);
+        foreach (self::ACTIONS as $key => $entry) {
+            $out[] = new Action($key, $entry[0], $entry[1], $entry[2] ?? self::MODES, $entry[3] ?? null);
         }
 
         return $out;
@@ -70,8 +77,8 @@ final class ActionRegistry
             throw new InvalidArgumentException("Unknown shell action [{$key}]. Register it in App\\Shell\\ActionRegistry.");
         }
 
-        [$since, $available] = self::ACTIONS[$key];
+        $entry = self::ACTIONS[$key];
 
-        return new Action($key, $since, $available);
+        return new Action($key, $entry[0], $entry[1], $entry[2] ?? self::MODES, $entry[3] ?? null);
     }
 }
