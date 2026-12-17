@@ -38,10 +38,14 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
-            'journal_mode' => null,
+            // Hub family run: serve, queue:work and schedule:work write to one SQLite file (and the database cache and
+            // sessions on every request). Without a wait time a second writer fails at once with „database is locked“
+            // (a lost hub report, a 500). WAL lets readers and the one writer coexist; IMMEDIATE takes the write lock
+            // when a transaction starts instead of failing half-way through it.
+            'busy_timeout' => env('DB_BUSY_TIMEOUT', 5000),
+            'journal_mode' => env('DB_JOURNAL_MODE', 'WAL'),
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            'transaction_mode' => env('DB_TRANSACTION_MODE', 'IMMEDIATE'),
         ],
 
         'mysql' => [

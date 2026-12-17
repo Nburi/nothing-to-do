@@ -13,7 +13,14 @@ trait AssertsHubSchemas
 {
     protected function hubSchemaDirectory(): ?string
     {
-        // The protocol may be ahead in a worktree of the hub (the family branch): HUB_SCHEMAS, then such a worktree, then the hub itself.
+        // The SDK ships the protocol since 0.2.1 (Protocol::schemas()), so the tests need no hub checkout. HUB_SCHEMAS
+        // still wins (a protocol change in the works), then the SDK, then a hub checkout next to this one.
+        if (($env = getenv('HUB_SCHEMAS')) && is_dir($env)) {
+            return $env;
+        }
+        if (class_exists(\NothingToDo\HubClient\Protocol::class) && is_dir($sdk = \NothingToDo\HubClient\Protocol::schemas())) {
+            return $sdk;
+        }
         $hub = is_dir(base_path('../nothing-to-do_hub')) ? base_path('../nothing-to-do_hub') : dirname(base_path(), 4).'/nothing-to-do_hub';
         $candidates = [getenv('HUB_SCHEMAS') ?: '', ...(glob($hub.'/.claude/worktrees/family-*/protocol/schemas') ?: []), $hub.'/protocol/schemas'];
         foreach ($candidates as $dir) {

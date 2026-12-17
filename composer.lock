@@ -3351,12 +3351,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Nburi/hub-client.git",
-                "reference": "f1efa8d7d8a1dda4f9a54c4eb9dc2ec5df26f9c7"
+                "reference": "3dcf7b0f18a76f6a6d18ebc2b617978ad8b7f852"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Nburi/hub-client/zipball/f1efa8d7d8a1dda4f9a54c4eb9dc2ec5df26f9c7",
-                "reference": "f1efa8d7d8a1dda4f9a54c4eb9dc2ec5df26f9c7",
+                "url": "https://api.github.com/repos/Nburi/hub-client/zipball/3dcf7b0f18a76f6a6d18ebc2b617978ad8b7f852",
+                "reference": "3dcf7b0f18a76f6a6d18ebc2b617978ad8b7f852",
                 "shasum": ""
             },
             "require": {
@@ -3365,7 +3365,8 @@
                 "illuminate/queue": "^12.0|^13.0",
                 "illuminate/support": "^12.0|^13.0",
                 "laravel/socialite": "^5.15",
-                "php": "^8.3"
+                "php": "^8.3",
+                "phpseclib/phpseclib": "^4.0.4"
             },
             "type": "library",
             "extra": {
@@ -3396,7 +3397,7 @@
                 "source": "https://github.com/Nburi/hub-client/tree/0.2.x",
                 "issues": "https://github.com/Nburi/hub-client/issues"
             },
-            "time": "2026-12-16T21:14:56+00:00"
+            "time": "2026-12-17T22:24:18+00:00"
         },
         {
             "name": "nunomaduro/termwind",
