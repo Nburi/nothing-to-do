@@ -2,6 +2,21 @@
 
 Notable changes per version. Format of the version number: `docs/VERSIONING.md`.
 
+## 2.7.0_1 (2026-12-17)
+
+What the hub's family run found (`docs/steps/family-run.md`).
+
+- New: „Offene To-Dos“ in the nothing-to-do hub (Inbox and To-Dos to tick off), a deadline right at capture in the hub,
+  the deadlines card looks two weeks ahead and opens „Demnächst fällig“.
+- Fixed: new accounts take the browser's time zone (or Europe/Zurich), not UTC; Kalender appointments are no longer an
+  hour early for them.
+- Fixed: no stack of prompts on the first sign-in: the evening offer and its battery question only for someone who
+  works in sessions, „Nicht mehr anbieten“, no introduction over the settings, the week plan's first run can be skipped
+  for good.
+- Changed: „nothing-to-do hub“ everywhere, plain push hints (the command for admins only), the current app visible in
+  the switcher, a waiting state on the hub sign-in, the „+“ steps aside while typing in the settings.
+- Changed: SQLite waits for its lock (WAL, IMMEDIATE); hub-client 0.2.1.
+
 ## 2.6.0_2 (2026-12-17)
 
 - Security: the tests no longer carry a fixed VAPID key pair in `phpunit.xml`. GitGuardian reported it as a leaked

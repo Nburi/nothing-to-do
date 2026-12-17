@@ -125,6 +125,8 @@ also has a `PomodoroCycleTest` and a `SchedulePauseTest` (retired with the old s
 | A236 | R3 | Date at capture: 44 parser cases (`tests/js/capture-date.test.js`, `npm run test:js`, in CI) and the server side (`CaptureDueTest`) | node --test, PHPUnit | bestanden 2026-12-17 |
 | A237 | R5 | Crunch names the area without focus time, no wrong „Mehr Zeit“, link a category (undoable); „Session beenden“ with „Rückgängig“; pomodoro → free at once; 15 and 20 minutes (`PersonaDecisionsTest`) | PHPUnit | bestanden 2026-12-17 |
 | A238 | R1, R9 | „Nur Liste“ until the first block, the week plan's first run (categories, blocks, undo, skip), guided tours: texts in both languages, every target on its page, started from the settings (`FirstRunAndToursTest`) | PHPUnit | bestanden 2026-12-17 |
+| A239 | R7 | Hub family run: time zone of new accounts (cookie, default Zurich, hub-created accounts, summer hour), no stacked prompts (evening offer only with sessions, skip without battery question, „Nicht mehr anbieten“, no introduction over the settings, first run skipped for good) (`FamilyRunTest`, `RegistrationTest`, `EveningResetTest`, `TourAndLanguageTest`) | PHPUnit | bestanden 2026-12-17 |
+| A240 | R7 | Hub widgets: `open` checklist with done, deadlines 14 days and `/board?due=1`, deadline at capture, manifest valid against the SDK schemas, glossary in the manifest and hub-client texts (`FamilyTest`, `GlossaryTest`) | PHPUnit | bestanden 2026-12-17 |
 
 ## B. Claude prüft visuell
 
@@ -212,6 +214,7 @@ screenshot comes out, Claude **stops and tells Niels**, and the affected rows mo
 | B172 | R1–R10 | Persona review with ten agents in the browser (2× requirements, 2× flow, 2× UI lies, 4 persona runs) and a fix verifier; findings, fixes and open points per agent in `docs/steps/persona-review.md` | Playwright MCP, sub-agents with only URL, login and goal | bestanden 2026-12-17 (fixes verified by R2, see there) |
 | B173 | R1, R3, R9 | Persona decisions in the browser: date chip „bis Freitag“ → „Muss bis · morgen“ and saved as deadline (1280 light), week plan first run to five blocks (1280 light), tour „Erfassen und Board“ (1280 light, 390 dark), „Nur Liste“ board (390 dark, 1280 light); screenshots in `.playwright-mcp/` (not committed) | Playwright MCP | bestanden 2026-12-17 |
 | B174 | R1, R3, R5, R9 | Review of the decisions: R1 phone flow (Sonnet), R4 Thomas (list only), Lina (dates, tours, phone), Luca (Wartet auf, free session, undo) on Opus, R2 fix check (Sonnet); findings and fixes in `docs/steps/persona-decisions.md` › Review | Playwright MCP, sub-agents | bestanden 2026-12-17 |
+| B175 | R1, R7 | Family-run fixes in the browser: first sign-in at 390 shows only the introduction (evening, no session yet), the settings show „Europe/Zurich“ and no introduction, the „+“ hides while a field is focused (390), the hub sign-in button spins and says it can take up to 20 s (1280) | Playwright MCP | bestanden 2026-12-17 |
 
 ## C. Niels prüft
 
@@ -355,3 +358,7 @@ screenshot comes out, Claude **stops and tells Niels**, and the affected rows mo
 | C231 | SOLLTE | R1 | „Session beenden“ → „Rückgängig“ (timer runs on), „Ohne Takt weiter“ during a pomodoro and a break, free session with 15 / 20 minutes. |  |
 | C232 | MUSS | R1, R9 | A fresh account: is the board a plain list (no time line, battery, Feierabend), does the first block bring them, does the switch in Einstellungen › Fokus-Sessions? Week plan first run to the end and „Rückgängig“. |  |
 | C233 | SOLLTE | R9 | Einstellungen › Rundgänge: run each of the six tours on the computer and the phone. Does the frame sit on the right thing, can you always leave (Esc, ×)? |  |
+| C234 | MUSS | R7 | A new hub account (sign in with the nothing-to-do hub on a fresh browser): is the zone right (settings), do Kalender appointments show at their time? |  |
+| C235 | MUSS | R1 | A brand-new account: only the introduction on the first sign-in, no evening offer or battery question until a first session; „Abmelden“ always reachable. |  |
+| C236 | SOLLTE | R7 | In the hub: „Offene To-Dos“ ticks off and undoes, „Heute“ empty text, capture with a deadline, the deadlines card's „Öffnen“ opens „Demnächst fällig“. |  |
+| C237 | SOLLTE | – | On the server: after deploying, the SQLite file gets `-wal` / `-shm` next to it; backups must copy all three (or run `sqlite3 … .backup`). |  |
