@@ -68,6 +68,14 @@ class Board extends Component
     #[Locked]
     public ?int $undoDoneId = null;
 
+    /**
+     * „Kleiner einstufen“ just changed this task's size (persona review R3): its notice offers „Rückgängig“.
+     *
+     * @var array{id: int, size: ?string, notice: string}|null
+     */
+    #[Locked]
+    public ?array $undoShrink = null;
+
     /** The exact notice the undo belongs to: any other notice replaces it and the button goes. */
     public ?string $undoNotice = null;
 
@@ -750,14 +758,34 @@ class Board extends Component
     {
         $this->notice = null;
         $this->guard(function () use ($taskId) {
-            $before = Task::forUser($this->user)->active()->findOrFail($taskId)->effectiveSize();
+            $original = Task::forUser($this->user)->active()->findOrFail($taskId);
+            $before = $original->effectiveSize();
+            $stored = $original->getRawOriginal('size');
             $task = app(CrunchDecisions::class)->shrink($this->user, $taskId);
             $after = $task->effectiveSize();
 
             $this->notice = $after === $before
                 ? __('shell.cannot_shrink')
                 : __('shell.shrunk', ['size' => __('shell.sizes.'.$after->value)]);
+            $this->undoShrink = $after === $before ? null : ['id' => $task->id, 'size' => $stored, 'notice' => $this->notice];
         });
+    }
+
+    /** „Rückgängig“ on the „Kleiner einstufen“ notice: the size it had before. */
+    public function undoShrink(): void
+    {
+        $undo = $this->undoShrink;
+        $this->undoShrink = null;
+        $task = $undo === null ? null : Task::forUser($this->user)->active()->whereKey($undo['id'])->first();
+
+        if ($task === null) {
+            $this->notice = __('shell.errors.task_gone');
+        } else {
+            $task->update(['size' => $undo['size']]);
+            $this->notice = __('shell.shrink_undone', ['size' => __('shell.sizes.'.$task->fresh()->effectiveSize()->value)]);
+        }
+
+        $this->fresh();
     }
 
     public function done(): void

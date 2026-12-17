@@ -103,3 +103,22 @@ dragging to sort, the first category and block, a free session with plan, search
 | R1m-N1 | The tour says „Taste C“ on the phone | low | fixed: „das Plus (am Computer auch die Taste C)“. Its third title „Abends faltet sich das Board weg“ stays (the signature moment). |
 | R1m-low | The moon icon reads like dark mode; „Short“ is preset in the sort; „0×/2ד in the week plan is not explained; counters differ between board, sort and search; toasts arrive 2–3 s before the list changes; the digit of „1 erledigt heute“ is cut; the „+“ covers a card; „diktier“ without a dictation button; „Session beenden“ without a summary; the newest inbox card is not on top of its pile | low | open, listed. |
 
+### R3 Where the UI lies, desktop 1280 (fs-ui-luegenpruefer, 9 min)
+
+Worked as promised: „Demnächst fällig“ (days and dates right), „Heute nicht“ with undo, a paused session survives a
+reload, pausing a day in the week with undo, the disabled „Kleiner“ in the crunch panel has its tooltip, the board folds
+away and back.
+
+| # | Finding | Severity | State |
+|---|---|---|---|
+| R3d-1 | Crunch panel: „Mehr Zeit: heute 17:00–18:30 (+2 Sessions)“ for „Fehlt: 2 Sessions“ adds the block, Thursday goes from 3 to 5 S, yet „2 Sessions fehlen“ stays; the next offer, as long, says +3 | high | open for Niels: the late tasks are in an area („Lehre“) that no work category serves, so time in „BM lernen“ cannot help them; „Mehr Zeit“ should offer a category that serves the late tasks, or say why it cannot (engine of step 4.2, beyond this step). The +2/+3 is the pomodoro count of 90 minutes with and without a long break. |
+| R3d-2 | Crunch „Zuerst lockern“ → „Auf 25.12.“ moves the deadline but the gap stays and only gets longer; the 9-day strip cuts the day labels | medium | open for Niels (same engine question; the strip's labels are a layout fix for the next pass). |
+| R3d-3 | „Kleiner machen“ (arrows inward) reads as „minimise“ but changes the task's size for good, with no undo | high | fixed: called „Kleiner einstufen“, the notice „Jetzt als Short eingestuft.“ has „Rückgängig“. |
+| R3d-4 | A failed action shows its error („Das hat gerade nicht geklappt …“) with the ✓ of a success | medium | fixed: an error toast has no check. |
+| R3d-5 | In the plan search a project step reads „· To-dos“ while the board shows it in the Tasks column (its project's card) | low | open (label of the list vs the card's column). |
+| R3d-6 | After „+ 5 min“ the plan head lags about a second without a loading sign | low | open. |
+| R3d-7 | „Session beenden“ without question, message or summary | low | as designed (nothing is lost), for Niels (same as R0a, R1). |
+| R3d-8 | The settings subtitle names three of eleven sections | low | open (copy). |
+| R3d-9 | Login tab titled „Laravel“ | low | fixed with R0b-3. |
+| R3d-10 | Flag and ⋯ stay over the title after a click | low | open (C192, Niels' call). |
+

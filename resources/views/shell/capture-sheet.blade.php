@@ -67,7 +67,7 @@
 <div x-data x-show="$store.capture.toast" x-cloak x-transition.opacity data-capture-toast
     class="pointer-events-none fixed inset-x-0 top-[max(12px,env(safe-area-inset-top))] z-[60] flex justify-center px-4 wb:top-16" role="status">
     <p class="pointer-events-auto flex items-center gap-3 rounded-card bg-deep py-2 pr-2 pl-4 text-sm font-semibold text-on-deep shadow-card">
-        @include('shell.icon', ['name' => 'check', 'class' => 'size-4'])
+        <span x-show="! $store.capture.error" class="contents">@include('shell.icon', ['name' => 'check', 'class' => 'size-4'])</span>
         <span x-text="$store.capture.toast"></span>
         <button type="button" x-show="$store.capture.undoUrl" @click="$store.capture.undo()" class="inline-flex min-h-11 items-center rounded-card px-3 underline underline-offset-2 hover:bg-white/10 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep">{{ __('capture.line.undo') }}</button>
     </p>

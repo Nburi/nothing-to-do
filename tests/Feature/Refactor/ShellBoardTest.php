@@ -278,7 +278,7 @@ class ShellBoardTest extends TestCase
 
         Livewire::actingAs($this->user)->test(Board::class)
             ->call('shrink', $task->id)
-            ->assertSet('notice', 'Ist jetzt Short.');
+            ->assertSet('notice', 'Jetzt als Short eingestuft.');
 
         $this->assertSame(Size::Short, $task->fresh()->size);
     }

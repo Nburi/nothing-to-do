@@ -2614,6 +2614,8 @@ document.addEventListener('alpine:init', () => {
         sheetOpen: false,
         toast: null,
         undoUrl: null,
+        /** The toast says something did not work (persona review R3: it showed the ✓ of a success). */
+        error: false,
         timer: null,
         open() {
             // The folded board keeps its top bar in the page (inert, invisible), so a field with a box is not
@@ -2628,6 +2630,7 @@ document.addEventListener('alpine:init', () => {
         },
         saved(message, undoUrl) {
             this.toast = message;
+            this.error = false;
             this.undoUrl = undoUrl || null;
             this.hideAfter(TOAST_MS.undo);
             window.Livewire?.dispatch('capture-saved');
@@ -2635,6 +2638,7 @@ document.addEventListener('alpine:init', () => {
         /** A Livewire action did not go through (step 3.6): one calm line, no raw error. */
         failed() {
             this.toast = config().messages?.failed || null;
+            this.error = true;
             this.undoUrl = null;
             this.hideAfter(TOAST_MS.error);
         },
@@ -2656,8 +2660,10 @@ document.addEventListener('alpine:init', () => {
                 });
                 const body = await response.json().catch(() => ({}));
                 this.toast = body.message || cfg.messages?.offline;
+                this.error = ! response.ok || ! body.message;
             } catch (e) {
                 this.toast = cfg.messages?.offline;
+                this.error = true;
             }
             this.hideAfter(TOAST_MS.plain);
             window.Livewire?.dispatch('capture-saved');

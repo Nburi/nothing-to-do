@@ -228,4 +228,27 @@ class PersonaReviewTest extends TestCase
         $panel->call('restore', $other->id)->assertSee('Diese Aufgabe ist schon zurück oder endgültig gelöscht.');
         $this->assertTrue(Task::withTrashed()->find($other->id)->trashed());
     }
+
+    /** R3d-3: „Kleiner einstufen“ (was „Kleiner machen“, read as „minimise“) changes the size with „Rückgängig“. */
+    public function test_r3_sizing_down_can_be_undone(): void
+    {
+        $exam = $this->task('Mathe-Prüfung', attrs: ['size' => Size::Long]);
+
+        $board = Livewire::actingAs($this->user)->test(Board::class)
+            ->call('shrink', $exam->id)
+            ->assertSet('notice', 'Jetzt als Short eingestuft.')
+            ->assertSeeHtml('data-shrink-undo');
+        $this->assertSame(Size::Short, $exam->fresh()->size);
+
+        $board->call('undoShrink')->assertSet('notice', 'Wieder als Long eingestuft.')->assertSet('undoShrink', null);
+        $this->assertSame(Size::Long, $exam->fresh()->size);
+        $this->assertSame('Kleiner einstufen', __('shell.shrink'));
+    }
+
+    /** R3d-4: a failed action's toast does not show the ✓ of a success (source pin; the toast is Alpine). */
+    public function test_r3_a_failure_toast_has_no_success_check(): void
+    {
+        $this->assertStringContainsString('x-show="! $store.capture.error"', file_get_contents(resource_path('views/shell/capture-sheet.blade.php')));
+        $this->assertStringContainsString('this.error = true;', file_get_contents(resource_path('js/app.js')));
+    }
 }
