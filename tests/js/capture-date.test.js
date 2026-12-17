@@ -20,14 +20,18 @@ const cases = [
     ['Rechnung bis 12.1.27', THURSDAY, '2027-01-12', 'hard', 'Rechnung'],
     ['Abgabe muss bis 20. Januar', THURSDAY, '2027-01-20', 'hard', 'Abgabe'],
     ['Abgabe bis am 20. Jan.', THURSDAY, '2027-01-20', 'hard', 'Abgabe'],
+    ['Englisch Buch lesen am 8.1.', THURSDAY, '2027-01-08', 'hard', 'Englisch Buch lesen'],
     ['Präsentation wäre schön bis Mittwoch', THURSDAY, '2026-12-23', 'soft', 'Präsentation'],
     ['Präsentation, am besten bis Mi', THURSDAY, '2026-12-23', 'soft', 'Präsentation'],
     ['Bericht, spätestens Fr.', THURSDAY, '2026-12-18', 'hard', 'Bericht'],
-    ['Meeting am Freitag vorbereiten', THURSDAY, '2026-12-18', 'soft', 'Meeting vorbereiten'],
+    ['Meeting am Freitag vorbereiten', THURSDAY, '2026-12-18', 'hard', 'Meeting vorbereiten'], // „am“ names a fixed day
     ['Vortrag in 2 Wochen', THURSDAY, '2026-12-31', 'soft', 'Vortrag'],
     ['Vortrag in einer Woche', THURSDAY, '2026-12-24', 'soft', 'Vortrag'],
     ['Projekt 2027-02-01', THURSDAY, '2027-02-01', 'soft', 'Projekt'],
-    ['Steuern bis nächsten Freitag', THURSDAY, '2026-12-18', 'hard', 'Steuern'],
+    ['Steuern bis nächsten Freitag', THURSDAY, '2026-12-25', 'hard', 'Steuern'], // the Friday of next week
+    ['Steuern bis kommenden Freitag', THURSDAY, '2026-12-18', 'hard', 'Steuern'],
+    ['Vortrag nächsten Montag', '2026-12-14', '2026-12-21', 'soft', 'Vortrag'], // on a Monday: next week's Monday
+    ['Mathe-Test am Montag', THURSDAY, '2026-12-21', 'hard', 'Mathe-Test'],
     ['Geschenk kaufen heute', THURSDAY, '2026-12-17', 'soft', 'Geschenk kaufen'],
     ['Steuern bis Freitag, nicht Montag', THURSDAY, '2026-12-18', 'hard', 'Steuern, nicht Montag'],
     ['Steuererklärung bis 31. März', THURSDAY, '2027-03-31', 'hard', 'Steuererklärung'], // persona review R4e-2

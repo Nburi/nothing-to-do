@@ -13,7 +13,7 @@ return [
         'old_app' => 'Old view',
     ],
     'tabs' => [
-        'desk' => 'Desk',
+        'desk' => 'Board',
         'calendar' => 'Week',
         'later' => 'Later',
         'inbox' => 'Inbox',
@@ -225,8 +225,11 @@ return [
     'now' => 'now',
     'session' => [
         // Decision 2: "End session" can be taken back.
+        'stop_resume' => 'Go on with “:title” (the session just ended)',
+        'stop_resume_plain' => 'Go on with the session just ended',
         'stop_undo' => 'Undo',
         'stop_undone' => 'The session goes on.',
+        'stop_undone_paused' => 'The session is back, paused. “Resume” starts it.',
         'stop_undo_gone' => 'The session cannot go on any more. Just start a new one.',
         'live' => 'in session',
         'break' => 'Break',

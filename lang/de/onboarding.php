@@ -36,13 +36,13 @@ return [
 
     'tour_card' => [
         'title' => 'Rundgang',
-        'intro' => 'Drei Schritte, wie die App gedacht ist: festhalten, sortieren, abends loslegen.',
-        'open' => 'Rundgang ansehen',
+        'intro' => 'Die kurze Einführung vom ersten Mal: festhalten, sortieren, abends loslegen.',
+        'open' => 'Einführung nochmal ansehen',
     ],
     // Decision 7: guided tours on the real interface (App\Shell\Tours, resources/js/guided-tour.js).
     'tours' => [
         'title' => 'Rundgänge',
-        'intro' => 'Jeder Rundgang zeigt eine Funktion direkt auf der Oberfläche. Mit Esc oder „Beenden“ hörst du jederzeit auf.',
+        'intro' => 'Jeder Rundgang zeigt eine Funktion direkt auf der Oberfläche. Mit × (oder Esc) hörst du jederzeit auf.',
         'start' => 'Starten',
         'next' => 'Weiter',
         'back' => 'Zurück',
@@ -55,7 +55,7 @@ return [
                 ['title' => 'Erfassen', 'body' => 'Alles, was dir einfällt, kommt hier hinein: am Computer mit der Taste C, am Handy mit dem Plus. Ein Datum wie „bis Freitag“ erkennt die Zeile selbst.'],
                 ['title' => 'Die Inbox', 'body' => 'Neues landet in der Inbox. Von dort sortierst du es zu den To-Dos, zu den Tasks oder nach Später.'],
                 ['title' => 'To-Dos und Tasks', 'body' => 'To-Dos sind Kleines ohne Planung. Tasks haben eine Grösse (Quick, Short, Long, Block) und werden in Sessions geplant.'],
-                ['title' => 'Was jetzt dran ist', 'body' => 'Hier schlägt dir nothing-to-do eine Sache vor. „Anderes“ zeigt etwas anderes, „Start“ beginnt eine Session damit.'],
+                ['title' => 'Was jetzt dran ist', 'body' => 'Sobald du Fokuszeit hast, schlägt dir nothing-to-do hier eine Sache vor; „Anderes“ zeigt etwas anderes. Ohne Wochenplan nimmst du dir direkt etwas aus einer Liste.'],
             ],
         ],
         'session' => [
@@ -71,7 +71,7 @@ return [
             'title' => 'Wochenplan, Kategorien und Bereiche',
             'steps' => [
                 ['title' => 'Zeitplan und Wochenplan', 'body' => 'Der Zeitplan zeigt deine Tage mit Datum, der Wochenplan die Vorlage, die jede Woche gleich ist.'],
-                ['title' => 'Blöcke', 'body' => 'Zieh im Raster einen Block auf. Ein Block in einer Kategorie mit „Blöcke sind Fokuszeit“ ist Fokuszeit: Darin schlägt dir nothing-to-do Tasks vor.'],
+                ['title' => 'Blöcke', 'body' => 'Am Computer ziehst du im Raster einen Block auf, am Handy drückst du lange. Ein Block in einer Kategorie mit „Blöcke sind Fokuszeit“ ist Fokuszeit: Darin schlägt dir nothing-to-do Tasks vor.'],
                 ['title' => 'Ein Block von Hand', 'body' => 'Oder leg ihn mit „Block“ an und wähl Tage und Zeit.'],
                 ['title' => 'Kategorien und Bereiche', 'body' => 'Eine Kategorie ist Zeit im Wochenplan, ein Bereich das Thema deiner Tasks. Nur Bereiche, die mit einer Kategorie verknüpft sind, bekommen Fokuszeit.'],
             ],
@@ -93,7 +93,7 @@ return [
             ],
         ],
         'liste' => [
-            'title' => 'Nur Liste',
+            'title' => 'Nur eine Liste (ohne Wochenplan)',
             'steps' => [
                 ['title' => 'Eine einfache Liste', 'body' => 'Solange dein Wochenplan leer ist, ist das Board eine Liste: erfassen, sortieren, erledigen. Mehr braucht es nicht.'],
                 ['title' => 'Zeit, wenn du willst', 'body' => 'Zeitlinie, Akku und Feierabend erscheinen mit dem ersten Block, oder wenn du sie hier einschaltest.'],

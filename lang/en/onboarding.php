@@ -36,13 +36,13 @@ return [
 
     'tour_card' => [
         'title' => 'Tour',
-        'intro' => 'Three steps on how the app is meant to work: capture, sort, get going in the evening.',
-        'open' => 'Show the tour',
+        'intro' => 'The short introduction from the first time: capture, sort, get going in the evening.',
+        'open' => 'Show the introduction again',
     ],
     // Decision 7: guided tours on the real interface (App\Shell\Tours, resources/js/guided-tour.js).
     'tours' => [
         'title' => 'Tours',
-        'intro' => 'Each tour shows one feature right on the screen. Esc or “End” stops it at any time.',
+        'intro' => 'Each tour shows one feature right on the screen. × (or Esc) stops it at any time.',
         'start' => 'Start',
         'next' => 'Next',
         'back' => 'Back',
@@ -55,7 +55,7 @@ return [
                 ['title' => 'Capture', 'body' => 'Everything on your mind goes in here: the C key on a computer, the plus on a phone. The line reads a date like “bis Freitag” by itself.'],
                 ['title' => 'The Inbox', 'body' => 'New things land in the Inbox. From there you sort them to the To-Dos, the Tasks or Later.'],
                 ['title' => 'To-Dos and Tasks', 'body' => 'To-Dos are small things without planning. Tasks have a size (Quick, Short, Long, Block) and are planned in sessions.'],
-                ['title' => 'What is next', 'body' => 'nothing-to-do suggests one thing here. “Another” shows something else, “Start” begins a session with it.'],
+                ['title' => 'What is next', 'body' => 'As soon as you have focus time, nothing-to-do suggests one thing here; “Another” shows something else. Without a week plan you take something straight from a list.'],
             ],
         ],
         'session' => [
@@ -71,7 +71,7 @@ return [
             'title' => 'Week plan, categories and areas',
             'steps' => [
                 ['title' => 'Schedule and week plan', 'body' => 'The schedule shows your days with dates, the week plan the template that is the same every week.'],
-                ['title' => 'Blocks', 'body' => 'Drag a block in the grid. A block in a category with “Blocks are focus time” is focus time: nothing-to-do suggests tasks in it.'],
+                ['title' => 'Blocks', 'body' => 'On a computer you drag a block in the grid, on a phone you press and hold. A block in a category with “Blocks are focus time” is focus time: nothing-to-do suggests tasks in it.'],
                 ['title' => 'A block by hand', 'body' => 'Or add one with “Block” and pick days and time.'],
                 ['title' => 'Categories and areas', 'body' => 'A category is time in the week plan, an area the topic of your tasks. Only areas linked to a category get focus time.'],
             ],
@@ -93,7 +93,7 @@ return [
             ],
         ],
         'liste' => [
-            'title' => 'List only',
+            'title' => 'Just a list (no week plan)',
             'steps' => [
                 ['title' => 'A plain list', 'body' => 'As long as your week plan is empty, the board is a list: capture, sort, finish. Nothing more needed.'],
                 ['title' => 'Time when you want it', 'body' => 'The time line, battery and call it a day appear with the first block, or when you switch them on here.'],

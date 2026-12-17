@@ -85,6 +85,9 @@ class Week extends Component
     /** Decision 7: an empty account gets the week plan's first run (WeekFirstRun) until it is done or skipped. */
     public bool $firstRun = false;
 
+    /** A new key gives the first run a fresh start after it was skipped (R1: there was no way back). */
+    public int $firstRunKey = 0;
+
     public function mount(?string $view = null): void
     {
         $this->firstRun = WeekFirstRun::wanted($this->user);
@@ -101,6 +104,13 @@ class Week extends Component
     public function firstRunDone(): void
     {
         $this->firstRun = false;
+    }
+
+    /** „Mit Hilfe einrichten“ in the empty hint: the first run again, from the start. */
+    public function startFirstRun(): void
+    {
+        $this->firstRun = WeekFirstRun::wanted($this->user);
+        $this->firstRunKey++;
     }
 
     #[Computed]

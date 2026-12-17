@@ -21,7 +21,7 @@ return [
         'add' => 'Datum',
         'change' => 'Datum ändern',
         'drop' => 'Kein Datum',
-        'from' => 'Erkannt aus',
+        'from' => 'Aus dem Titel genommen:',
         'day_label' => 'Deadline am',
         'other' => 'Anderes Datum',
         'saved_hard' => 'Muss bis :day',

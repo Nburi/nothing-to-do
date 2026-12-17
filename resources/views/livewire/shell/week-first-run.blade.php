@@ -11,7 +11,7 @@
 @unless ($skipped)
     <section class="flex flex-col gap-4 rounded-panel bg-surface p-5 shadow-card wb:p-6" style="border: var(--t-bw) solid var(--t-line)" data-week-first-run data-step="{{ $step }}" aria-labelledby="first-run-title">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <span class="font-mono text-[11px] font-medium uppercase tracking-widest text-ink-faint">{{ __('week.first_run.eyebrow', ['step' => min($step, 2)]) }}</span>
+            <span class="font-mono text-[11px] font-medium uppercase tracking-widest text-ink-faint">{{ $step < 3 ? __('week.first_run.eyebrow', ['step' => $step]) : __('week.plan.title') }}</span>
             @if ($step < 3)
                 <button type="button" wire:click="skip" class="text-xs font-semibold text-ink-soft underline decoration-line underline-offset-4 hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent" data-first-run-skip>{{ __('week.first_run.skip') }}</button>
             @endif

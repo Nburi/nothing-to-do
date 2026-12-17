@@ -99,6 +99,17 @@ class FirstRunAndToursTest extends TestCase
         $this->assertSame(0, EventTemplate::where('user_id', $this->user->id)->count());
     }
 
+    public function test_after_skipping_the_first_run_can_come_back(): void
+    {
+        // R1: after „Überspringen“ there was no way back to the help.
+        Livewire::actingAs($this->user)->test(\App\Livewire\Shell\Week::class, ['view' => 'plan'])
+            ->assertSet('firstRun', true)
+            ->call('firstRunDone')->assertSet('firstRun', false)
+            ->assertSee('data-first-run-again', false)->assertSee('Mit Hilfe einrichten')
+            ->call('startFirstRun')->assertSet('firstRun', true)->assertSet('firstRunKey', 1)
+            ->assertSee('data-week-first-run', false);
+    }
+
     public function test_the_first_run_can_be_skipped_and_is_not_there_once_something_exists(): void
     {
         Livewire::actingAs($this->user)->test(WeekFirstRun::class)->call('skip')->assertSet('skipped', true)->assertDontSee('data-week-first-run', false);

@@ -48,7 +48,7 @@ class TourAndLanguageTest extends TestCase
             ->assertOk()
             ->assertSee('<html lang="en"', false)
             ->assertSee('Language')
-            ->assertSee('Show the tour')
+            ->assertSee('Show the introduction again')
             ->assertDontSee('Rundgang');
 
         $this->assertSame('Monday', Carbon::parse('2026-11-23')->isoFormat('dddd'));
@@ -198,7 +198,7 @@ class TourAndLanguageTest extends TestCase
 
         $this->actingAs($user)->get(route('shell.settings'))
             ->assertOk()
-            ->assertSee('Rundgang ansehen')
+            ->assertSee('Einführung nochmal ansehen')
             ->assertSee(route('shell.board', ['tour' => 1]), false);
     }
 

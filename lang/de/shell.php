@@ -14,7 +14,7 @@ return [
         'old_app' => 'Alte Ansicht',
     ],
     'tabs' => [
-        'desk' => 'Desk',
+        'desk' => 'Board',
         'calendar' => 'Woche',
         'later' => 'Später',
         'inbox' => 'Inbox',
@@ -226,8 +226,11 @@ return [
     'now' => 'jetzt',
     'session' => [
         // Decision 2: „Session beenden“ can be taken back.
+        'stop_resume' => '„:title“ weitermachen (Session von eben)',
+        'stop_resume_plain' => 'Session von eben weitermachen',
         'stop_undo' => 'Rückgängig',
         'stop_undone' => 'Die Session läuft weiter.',
+        'stop_undone_paused' => 'Die Session ist zurück, pausiert. Mit „Weiter“ läuft sie.',
         'stop_undo_gone' => 'Die Session lässt sich nicht mehr fortsetzen. Starte einfach eine neue.',
         'live' => 'in Session',
         'break' => 'Pause',

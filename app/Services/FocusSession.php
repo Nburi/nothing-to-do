@@ -17,7 +17,9 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Refactor step 1.7: the session engine wired to storage (R1, R9; risks F14,
@@ -98,6 +100,7 @@ final class FocusSession
      */
     public function start(User $user, ?int $taskId = null, ?CarbonImmutable $now = null): SessionState
     {
+        Cache::forget(self::undoKey($user)); // decision 2: a new start ends the way back to the session stopped before
         $task = $taskId !== null ? $this->activeTask($user, $taskId) : null;
         $mode = $user->focus_pomodoro === false ? SessionState::FREE : SessionState::POMODORO;
 
@@ -181,13 +184,18 @@ final class FocusSession
         return $this->mutate($user, $now, fn (SessionEngine $e, SessionState $s, CarbonImmutable $t) => $e->toFree($s, $t));
     }
 
+    private static function undoKey(User $user): string
+    {
+        return 'focus-stop-undo:'.$user->id;
+    }
+
     /** How long „Session beenden“ can be taken back (decision 2). */
     public const UNDO_STOP_MINUTES = 10;
 
     /**
      * Decision 2 (Niels, 2026-12-17): stop, keeping what undoStop() needs to let the session run on.
      *
-     * @return array{state: array<string, mixed>, at: int}
+     * @return array{state: array<string, mixed>, at: int, token: string}
      */
     public function stopForUndo(User $user, ?CarbonImmutable $now = null): array
     {
@@ -199,7 +207,11 @@ final class FocusSession
             return $e->stop($s, $t);
         });
 
-        return ['state' => $before->toArray(), 'at' => $now->getTimestamp()];
+        // A token that every start() forgets: once another session started (and maybe ended), nothing comes back.
+        $token = Str::random(20);
+        Cache::put(self::undoKey($user), $token, now()->addMinutes(self::UNDO_STOP_MINUTES + 1));
+
+        return ['state' => $before->toArray(), 'at' => $now->getTimestamp(), 'token' => $token];
     }
 
     /**
@@ -221,6 +233,9 @@ final class FocusSession
             $before = SessionState::fromArray($record['state']);
             if ($e->at($s, $t)->phase !== Phase::Idle || $before->phase === Phase::Idle) {
                 return $s; // something new runs, or there was nothing to take back
+            }
+            if (($record['token'] ?? null) === null || Cache::get(self::undoKey($user)) !== $record['token']) {
+                return $s; // a session started since (and maybe ended)
             }
             if ($before->taskId !== null && ! Task::forUser($user)->active()->whereKey($before->taskId)->exists()) {
                 return $s; // its task was finished or deleted meanwhile

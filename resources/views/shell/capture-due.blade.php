@@ -40,7 +40,7 @@
     @endforeach
     <label class="{{ $dueChip }} border-line bg-paper text-ink-soft">
         <span class="sr-only">{{ __('capture.due.other') }}</span>
-        <input type="date" min="{{ $dueDays[0]['date'] ?? '' }}" @change="pickDue($event.target.value)" data-capture-due-input
+        <input type="date" min="{{ $dueDays[0]['date'] ?? '' }}" @change="pickDue($event.target.value, $event.target)" form="" data-capture-due-input
             class="border-0 bg-transparent p-0 text-sm text-ink focus:ring-0">
     </label>
 </div>

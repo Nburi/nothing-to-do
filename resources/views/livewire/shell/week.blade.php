@@ -106,14 +106,20 @@
 
             @if ($firstRun)
                 {{-- Decision 7: the first run instead of the empty hint (categories first, then blocks). --}}
-                <livewire:shell.week-first-run wire:key="week-first-run" />
+                <livewire:shell.week-first-run :wire:key="'week-first-run-'.$firstRunKey" />
             @elseif ($this->blank)
                 <section class="flex flex-col items-start gap-2 rounded-panel border border-dashed border-line bg-surface/60 p-5" data-week-empty>
                     <h2 class="font-display text-lg text-ink" style="font-weight: var(--t-dw)">{{ __('week.empty.title') }}</h2>
                     <p class="max-w-[64ch] text-sm text-ink-soft">{{ __('week.empty.body') }}</p>
                     <p class="text-sm text-ink-soft"><span class="hidden wb:inline">{{ __('week.empty.draw_desk') }}</span><span class="wb:hidden">{{ __('week.empty.draw_phone') }}</span></p>
                     @if ($categories->isEmpty())
-                        <a href="{{ route('shell.settings') }}#kategorien" wire:navigate class="text-sm font-semibold text-accent-ink underline underline-offset-4">{{ __('week.empty.categories') }}</a>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                            @if (\App\Livewire\Shell\WeekFirstRun::wanted($this->user))
+                                {{-- R1: after „Überspringen“ the first run can come back. --}}
+                                <button type="button" wire:click="startFirstRun" class="text-sm font-semibold text-accent-ink underline underline-offset-4" data-first-run-again>{{ __('week.first_run.again') }}</button>
+                            @endif
+                            <a href="{{ route('shell.settings') }}#kategorien" wire:navigate class="text-sm font-semibold text-accent-ink underline underline-offset-4">{{ __('week.empty.categories') }}</a>
+                        </div>
                     @endif
                 </section>
             @endif

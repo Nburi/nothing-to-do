@@ -5,13 +5,14 @@
  * Rules (docs/steps/persona-decisions.md › 4):
  * - German words and the Swiss/German date format: heute, morgen, übermorgen, weekdays (Montag, Mo, Mo.),
  *   "nächsten Freitag", 12.1. / 12.01. / 12.1.27 / 12.1.2027, 12. Januar, 2027-01-12, in 3 Tagen, in 2 Wochen.
- * - The kind comes from the words before it: "muss bis", "spätestens", "bis" → Muss bis (hard);
+ * - The kind comes from the words before it: "muss bis", "spätestens", "bis", "am" → Muss bis (hard);
  *   "wäre schön bis", "am besten bis", "gern bis" → Wäre schön bis (soft); a bare date → Wäre schön bis.
  * - Never a silent guess: rather nothing than something wrong. So no match after "ab", "seit", "jeden",
  *   "Herr", … ("heute Morgen" is a time of day, "Herr Freitag" a name); the short weekdays (Mo, Fr) only
  *   after a marker or at the very end, and "So"/"Do" only after a marker; a date in the past is no match;
  *   a text that would be nothing but the date is no match.
- * - A weekday is its next one: on a Friday "bis Freitag" is in seven days (today is "heute").
+ * - A weekday is its next one: on a Friday "bis Freitag" is in seven days (today is "heute"). "nächsten Freitag" is
+ *   the Friday of next week (Monday to Sunday); "kommenden"/"diesen Freitag" the next one.
  *
  * Pure function, no DOM: `node --test tests/js` runs its cases.
  */
@@ -76,11 +77,12 @@ export function parseCaptureDate(text, today) {
         if (g.short !== undefined && (!/^[A-Z]/.test(g.short) || (!marker && !atEnd) || (['So', 'Do'].includes(g.short) && !marker))) continue;
 
         const date = resolve(g, base);
+        // „am Montag“ names a fixed day (a test, an appointment): that is a „Muss bis“, like „bis“ (review R4 Lina).
         if (date === null || date < base) continue;
 
         hits.push({
             date: iso(date),
-            kind: hard ? 'hard' : 'soft',
+            kind: hard || on ? 'hard' : 'soft',
             marked: Boolean(soft || hard),
             start: marker ? marker.index + marker[0].indexOf(marker[1]) : match.index,
             end: match.index + match[0].length,
@@ -107,6 +109,11 @@ function resolve(g, base) {
     }
     if (g.day !== undefined || g.short !== undefined) {
         const target = g.day !== undefined ? WEEKDAYS[g.day.toLowerCase()] : SHORT_DAYS[g.short];
+        if (g.next !== undefined && /^nächste/i.test(g.next)) {
+            // „nächsten Freitag“ is the Friday of next week (Monday to Sunday), not tomorrow (review R4 Lina).
+            const monday = addDays(base, 7 - ((base.getUTCDay() + 6) % 7));
+            return addDays(monday, (target + 6) % 7);
+        }
         const ahead = (target - base.getUTCDay() + 7) % 7;
         return addDays(base, ahead === 0 ? 7 : ahead);
     }

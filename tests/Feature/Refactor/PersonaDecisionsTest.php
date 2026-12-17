@@ -119,7 +119,9 @@ class PersonaDecisionsTest extends TestCase
 
         $board = Livewire::actingAs($this->user)->test(Board::class)
             ->call('stop')
-            ->assertSee('data-stop-undo', false);
+            ->assertSee('data-stop-undo', false)
+            // Review R4 Luca: the toast goes, a quiet „weitermachen“ stays for ten minutes.
+            ->assertSee('data-stop-resume', false)->assertSee('„Bericht“ weitermachen');
         $this->assertSame(Phase::Idle, $focus->current($this->user)->phase);
 
         $this->travel(2)->minutes();
@@ -131,6 +133,22 @@ class PersonaDecisionsTest extends TestCase
         $this->assertContains($b->id, $state->plan);
         $worked = intdiv((new \App\Planning\Session\SessionEngine('+01:00'))->workedSeconds($state, CarbonImmutable::now()), 60);
         $this->assertSame(10, $worked, 'the two stopped minutes count as a pause');
+    }
+
+    public function test_a_session_ended_while_paused_comes_back_paused_and_says_so(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-09 20:00', 'Europe/Zurich'));
+        $a = $this->task('Bericht', ['size' => Size::Long]);
+        $focus = app(FocusSession::class);
+        $focus->start($this->user, $a->id);
+        $this->travel(5)->minutes();
+        $focus->pause($this->user);
+
+        Livewire::actingAs($this->user)->test(Board::class)
+            ->call('stop')
+            ->call('undoStop')
+            ->assertSet('notice', 'Die Session ist zurück, pausiert. Mit „Weiter“ läuft sie.');
+        $this->assertTrue($focus->current($this->user)->isPaused());
     }
 
     public function test_the_undo_does_not_override_a_new_session_or_come_back_much_later(): void
@@ -145,6 +163,11 @@ class PersonaDecisionsTest extends TestCase
         $focus->start($this->user, $b->id);
         $this->assertFalse($focus->undoStop($this->user, $record));
         $this->assertSame($b->id, $focus->current($this->user)->taskId);
+
+        // Another session ran and ended in between: the old one does not come back over it.
+        $focus->stop($this->user);
+        $this->assertFalse($focus->undoStop($this->user, $record));
+        $this->assertSame(Phase::Idle, $focus->current($this->user)->phase);
 
         $focus->stop($this->user);
         $focus->start($this->user, $a->id);

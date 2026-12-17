@@ -608,6 +608,7 @@ class Board extends Component
     public function start(?int $taskId = null): void
     {
         $this->notice = null;
+        $this->stopUndo = null; // a new session: the one ended before is not brought back any more
         $taskId ??= $this->session->phase === Phase::Idle ? $this->suggestion->task?->id : null;
 
         if ($taskId === null && $this->session->taskId === null) {
@@ -903,7 +904,7 @@ class Board extends Component
         $this->fresh();
         $this->notice = $title === null ? __('shell.session.stopped_plain') : __('shell.session.stopped', ['title' => Str::limit($title, 60)]);
         // Decision 2: ended by mistake? „Rückgängig“ lets it run on, nothing lost.
-        $this->stopUndo = $idle ? null : ['record' => $record, 'notice' => $this->notice];
+        $this->stopUndo = $idle ? null : ['record' => $record, 'notice' => $this->notice, 'title' => $title];
         $this->dispatch('shell-peek-close');
     }
 
@@ -918,7 +919,9 @@ class Board extends Component
 
         $ran = app(FocusSession::class)->undoStop($this->user, $undo['record'], CarbonImmutable::now());
         $this->fresh();
-        $this->notice = __($ran ? 'shell.session.stop_undone' : 'shell.session.stop_undo_gone');
+        // R2: a session ended while paused comes back paused; say so instead of „läuft weiter“.
+        $paused = $ran && app(FocusSession::class)->current($this->user, CarbonImmutable::now())->isPaused();
+        $this->notice = __($ran ? ($paused ? 'shell.session.stop_undone_paused' : 'shell.session.stop_undone') : 'shell.session.stop_undo_gone');
     }
 
     /** A capture landed or the sort moved something: render the lists again. */

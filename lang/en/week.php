@@ -193,7 +193,7 @@ return [
     // Decision 7: the week plan's first run (App\Livewire\Shell\WeekFirstRun).
     'first_run' => [
         'eyebrow' => 'Week plan · step :step of 2',
-        'skip' => 'Set it up myself',
+        'skip' => 'Skip, I will set it up myself',
         'what_title' => 'What do you plan time for?',
         'what_body' => 'A category is a kind of time that comes back every week. With “Blocks are focus time” nothing-to-do suggests tasks in it; without, it only keeps the time free.',
         'name' => 'Name of the category',
@@ -205,7 +205,8 @@ return [
         'next' => 'Next',
         'add' => 'Another category',
         'when_title' => 'When?',
-        'when_body' => 'These times repeat every week. Afterwards you move and change them in the grid.',
+        'when_body' => 'These times repeat every week; 18:00–19:30 are three sessions of 25 minutes with breaks. Afterwards you move and change them in the grid.',
+        'again' => 'Set it up with help',
         'is_focus' => 'focus time',
         'is_plain' => 'no suggestions',
         'from' => 'From',

@@ -2691,18 +2691,32 @@ document.addEventListener('alpine:init', () => {
         },
         detect() {
             if (this.text.trim() === '') this.dismissed = null;
-            if (this.due && this.due.phrase === null) return; // picked by hand: typing does not change it
+            if (this.due?.manual) {
+                // Picked or changed by hand: typing does not change the date, but recognised words still leave the title.
+                const hit = this.due.phrase ? parseCaptureDate(this.text, config().due?.today) : null;
+                this.due = { ...this.due, phrase: hit?.phrase === this.due.phrase ? hit.phrase : null, title: hit?.phrase === this.due.phrase ? hit.title : null };
+                return;
+            }
             const hit = this.target === 'reminder' ? null : parseCaptureDate(this.text, config().due?.today);
             this.due = hit && hit.phrase !== this.dismissed
-                ? { date: hit.date, kind: hit.kind, phrase: hit.phrase, title: hit.title }
+                ? { date: hit.date, kind: hit.kind, phrase: hit.phrase, title: hit.title, manual: false }
                 : null;
         },
         setKind(kind) {
             if (this.due) this.due = { ...this.due, kind };
         },
-        pickDue(date) {
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '') || date < (config().due?.today || '')) return;
-            this.due = { date, kind: this.due?.kind || 'hard', phrase: null, title: null };
+        pickDue(date, input = null) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return;
+            if (date < (config().due?.today || '')) {
+                this.error = config().due?.past || '';
+                // R2: a past value left in the date field made the form invalid, and Enter then did nothing.
+                if (input) input.value = '';
+                return;
+            }
+            this.error = '';
+            // A changed recognised date keeps its words out of the title; by hand it starts as „Wäre schön bis“,
+            // like every date that does not say „muss“ or „bis“.
+            this.due = { date, kind: this.due?.kind || 'soft', phrase: this.due?.phrase || null, title: this.due?.title || null, manual: true };
             this.dateOpen = false;
             this.$refs.input?.focus();
         },
@@ -2716,10 +2730,13 @@ document.addEventListener('alpine:init', () => {
             const cfg = config().due || {};
             const date = this.due?.date;
             if (!date) return '';
-            if (date === cfg.today) return cfg.todayLabel;
-            if (date === cfg.tomorrow) return cfg.tomorrowLabel;
             const d = new Date(date + 'T00:00:00Z');
-            return `${(cfg.weekdays || [])[d.getUTCDay()] || ''} ${d.getUTCDate()}.${d.getUTCMonth() + 1}.`.trim();
+            // Always the weekday and the date („morgen, Fr 18.12.“), the year only when it is not this one.
+            const year = date.slice(0, 4) !== (cfg.today || '').slice(0, 4) ? String(d.getUTCFullYear()) : '';
+            const day = `${(cfg.weekdays || [])[d.getUTCDay()] || ''} ${d.getUTCDate()}.${d.getUTCMonth() + 1}.${year}`.trim();
+            if (date === cfg.today) return `${cfg.todayLabel}, ${day}`;
+            if (date === cfg.tomorrow) return `${cfg.tomorrowLabel}, ${day}`;
+            return day;
         },
         get hint() {
             const hints = config().hints || {};
@@ -2755,7 +2772,7 @@ document.addEventListener('alpine:init', () => {
         },
         /** What goes to the server: a recognised date leaves the title, the deadline goes along explicitly. */
         payload() {
-            const body = { text: this.due?.phrase ? this.due.title : this.text };
+            const body = { text: this.due?.phrase && this.due?.title ? this.due.title : this.text };
             if (this.target) {
                 body.target = this.target;
                 body.remind_on = this.target === 'reminder' ? this.day : null;

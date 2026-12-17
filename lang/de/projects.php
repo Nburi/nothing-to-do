@@ -115,7 +115,7 @@ return [
         ],
     ],
     'waits_on' => 'Wartet auf',
-    'waits_on_none' => 'auf nichts',
+    'waits_on_none' => 'nichts',
     'waits_on_chip' => 'wartet auf: :title',
     'start' => 'Starten',
     'done' => 'Erledigt',

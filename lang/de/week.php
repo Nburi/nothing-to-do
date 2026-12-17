@@ -193,7 +193,7 @@ return [
     // Decision 7: the week plan's first run (App\Livewire\Shell\WeekFirstRun).
     'first_run' => [
         'eyebrow' => 'Wochenplan · Schritt :step von 2',
-        'skip' => 'Selbst einrichten',
+        'skip' => 'Überspringen, ich richte es selbst ein',
         'what_title' => 'Wofür planst du Zeit?',
         'what_body' => 'Eine Kategorie ist eine Art Zeit, die jede Woche wiederkommt. Mit „Blöcke sind Fokuszeit“ schlägt dir nothing-to-do darin Tasks vor; ohne hält sie die Zeit nur frei.',
         'name' => 'Name der Kategorie',
@@ -205,7 +205,8 @@ return [
         'next' => 'Weiter',
         'add' => 'Noch eine Kategorie',
         'when_title' => 'Wann?',
-        'when_body' => 'Diese Zeiten wiederholen sich jede Woche. Danach verschiebst und änderst du sie im Raster.',
+        'when_body' => 'Diese Zeiten wiederholen sich jede Woche; 18:00–19:30 sind drei Sessions zu 25 Minuten mit Pausen. Danach verschiebst und änderst du sie im Raster.',
+        'again' => 'Mit Hilfe einrichten',
         'is_focus' => 'Fokuszeit',
         'is_plain' => 'ohne Vorschläge',
         'from' => 'Von',

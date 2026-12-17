@@ -15,6 +15,7 @@
             'tomorrow' => $captureToday->copy()->addDay()->toDateString(),
             'todayLabel' => __('capture.days.today'),
             'tomorrowLabel' => __('capture.days.tomorrow'),
+            'past' => __('capture.due.past'),
             'weekdays' => array_map(fn (int $i) => \Illuminate\Support\Carbon::create(2026, 1, 4)->addDays($i)->locale(app()->getLocale())->isoFormat('dd'), range(0, 6)),
         ];
     }

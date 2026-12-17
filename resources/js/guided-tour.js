@@ -75,7 +75,10 @@ document.addEventListener('alpine:init', () => {
             params.delete(PARAM);
             params.delete(STEP_PARAM);
             const rest = params.toString();
-            history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+            const clean = location.pathname + (rest ? '?' + rest : '') + location.hash;
+            history.replaceState(history.state, '', clean);
+            // Livewire may write its own URL right after a page change: clean it again, so a reload does not restart.
+            setTimeout(() => { if (location.search.includes(PARAM + '=')) history.replaceState(history.state, '', clean); }, 500);
             this.start(id, step);
         },
 

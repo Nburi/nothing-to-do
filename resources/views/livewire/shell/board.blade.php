@@ -60,7 +60,7 @@
     <h1 tabindex="-1" class="sr-only" data-page-title>{{ $inSession ? __($this->timer['paused'] ? 'shell.session.paused_page' : 'shell.session.running').($this->sessionTask ? ': '.$this->sessionTask->title : '') : __('shell.nav.board') }}</h1>
     <div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4" role="status" data-notice>
         @if ($notice)
-            <p wire:key="notice-{{ md5($notice) }}" x-data="autoDismiss({ clear: 'notice' })" x-show="show" x-transition.opacity class="pointer-events-auto flex max-w-md items-center gap-3 rounded-card bg-deep px-4 py-2.5 text-sm font-medium text-on-deep shadow-card">
+            <p wire:key="notice-{{ md5($notice) }}" x-data="autoDismiss({ clear: 'notice'{{ $stopUndo && $notice === $stopUndo['notice'] ? ', ms: 15000' : '' }} })" x-show="show" x-transition.opacity class="pointer-events-auto flex max-w-md items-center gap-3 rounded-card bg-deep px-4 py-2.5 text-sm font-medium text-on-deep shadow-card">
                 {{ $notice }}
                 @if ($planUndo && $notice === $planUndo['notice'])
                     <button type="button" wire:click="undoPlanRemoval" wire:loading.attr="disabled" data-plan-undo class="shrink-0 font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep disabled:opacity-60">{{ __('shell.undo') }}</button>
@@ -117,6 +117,13 @@
                             @include('shell.idea', ['layout' => 'werkbank', 'idea' => $idea, 'free' => $timeline['free'], 'freePlain' => $freePlain])
                         @else
                             @include('shell.suggestion', ['listOnly' => $listOnly, 'layout' => 'werkbank', 'suggestion' => $suggestion, 'counts' => $counts, 'idea' => $idea])
+                        @endif
+                        @if ($stopUndo && ! $inSession && now()->timestamp - $stopUndo['record']['at'] <= \App\Services\FocusSession::UNDO_STOP_MINUTES * 60)
+                            {{-- Review R4 Luca: the toast's „Rückgängig“ can be gone before the hand gets there; this stays (10 min). --}}
+                            <button type="button" wire:click="undoStop" wire:loading.attr="disabled" data-stop-resume
+                                class="inline-flex min-h-11 wb:min-h-9 items-center gap-1.5 self-start text-sm font-semibold text-accent-ink underline decoration-line underline-offset-4 hover:decoration-accent focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60">
+                                @include('shell.icon', ['name' => 'play', 'class' => 'size-4']){{ $stopUndo['title'] ? __('shell.session.stop_resume', ['title' => \Illuminate\Support\Str::limit($stopUndo['title'], 40)]) : __('shell.session.stop_resume_plain') }}
+                            </button>
                         @endif
                     </div>
                     @if ($showReminder)
@@ -266,6 +273,13 @@
                             @else
                                 @include('shell.suggestion', ['listOnly' => $listOnly, 'layout' => 'stapel', 'suggestion' => $suggestion, 'counts' => $counts, 'idea' => $idea])
                             @endif
+                        @if ($stopUndo && ! $inSession && now()->timestamp - $stopUndo['record']['at'] <= \App\Services\FocusSession::UNDO_STOP_MINUTES * 60)
+                            {{-- Review R4 Luca: the toast's „Rückgängig“ can be gone before the hand gets there; this stays (10 min). --}}
+                            <button type="button" wire:click="undoStop" wire:loading.attr="disabled" data-stop-resume
+                                class="inline-flex min-h-11 wb:min-h-9 items-center gap-1.5 self-start text-sm font-semibold text-accent-ink underline decoration-line underline-offset-4 hover:decoration-accent focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60">
+                                @include('shell.icon', ['name' => 'play', 'class' => 'size-4']){{ $stopUndo['title'] ? __('shell.session.stop_resume', ['title' => \Illuminate\Support\Str::limit($stopUndo['title'], 40)]) : __('shell.session.stop_resume_plain') }}
+                            </button>
+                        @endif
                         </div>
                     </div>
                     @unless ($listOnly)
@@ -312,7 +326,7 @@
         @if ($inSession)
             <section data-region="session" wire:key="stapel-session" class="flex min-h-dvh flex-col">
                 <header class="fold-arrive flex items-center gap-2 px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))]">
-                    <p class="font-mono text-[11px] uppercase tracking-widest text-ink-faint">{{ __('shell.session.running') }}</p>
+                    <p class="font-mono text-[11px] uppercase tracking-widest text-ink-faint">{{ __($this->timer['paused'] ? 'shell.session.paused_page' : 'shell.session.running') }}</p>
                     @include('shell.family-apps', ['layout' => 'stapel', 'mode' => 'session'])
                     <div class="ml-auto flex items-center gap-2">
                         {{-- Step focus-flex: one tap from the focus screen, also when the plan below is long. --}}
