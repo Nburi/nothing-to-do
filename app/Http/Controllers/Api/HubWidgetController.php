@@ -30,9 +30,14 @@ class HubWidgetController extends Controller
 {
     public const TODAY_LIMIT = 8;
 
+    /** Hub family run: the widget looks two weeks ahead (an item due in 8 days was missing); the app's panel keeps 7. */
+    public const DEADLINE_DAYS = 14;
+
+    public const OPEN_LIMIT = 8;
+
     public function deadlines(Request $request, DueSoon $due): JsonResponse
     {
-        $groups = $due->for($request->user());
+        $groups = $due->for($request->user(), days: self::DEADLINE_DAYS);
         $rows = collect($groups)->flatMap(fn (array $g) => $g['tasks']);
 
         return response()->json([
@@ -82,16 +87,53 @@ class HubWidgetController extends Controller
 
         return response()->json([
             'toast' => Str::limit(__($done ? 'family.widget.done' : 'family.widget.reopened', ['title' => Str::limit($changed->title, 40)]), 117),
-            'refresh' => ['today', 'deadlines'],
+            'refresh' => ['today', 'deadlines', 'open'],
         ]);
     }
 
+    /**
+     * Hub family run: open To-Dos and Inbox items to tick off in the hub (the "Heute" card only shows what is marked
+     * for today). Inbox first (unsorted), then the To-Dos in board order.
+     */
+    public function open(Request $request): JsonResponse
+    {
+        $rows = Task::forUser($request->user())->active()->whereIn('list', ['inbox', 'todos'])
+            ->get()
+            ->sortBy(fn (Task $t) => [$t->list === 'inbox' ? 0 : 1, $t->board_position ?? PHP_INT_MAX, $t->sort_order, $t->id])
+            ->values();
+
+        return response()->json([
+            'items' => $rows->take(self::OPEN_LIMIT)->map(fn (Task $t) => array_filter([
+                'id' => (string) $t->id,
+                'title' => Str::limit($t->title, 117),
+                'done' => false,
+                'meta' => __($t->list === 'inbox' ? 'family.widget.in_inbox' : 'family.widget.todo'),
+                'href' => url('/board?item='.$t->id),
+                'hub_link' => $t->hub_link_id,
+            ], fn ($v) => $v !== null))->values()->all(),
+            'total' => $rows->count(),
+        ]);
+    }
+
+    /** Hub family run: a deadline right at capture (one step), „Muss bis“ or „Wäre schön bis“. */
     public function capture(Request $request, Capture $capture): JsonResponse
     {
-        $data = $request->validate(['title' => ['required', 'string', 'max:200']], [], ['title' => __('family.widget.capture_field')]);
-        $capture->inbox($request->user(), $data['title']);
+        $user = $request->user();
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:200'],
+            'due' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.$user->localToday()->toDateString()],
+            'due_kind' => ['nullable', 'in:hard,soft'],
+        ], ['due.after_or_equal' => __('capture.due.past'), 'due.*' => __('capture.due.invalid')], ['title' => __('family.widget.capture_field')]);
+        $task = $capture->inbox($user, $data['title']);
 
-        return response()->json(['toast' => __('family.widget.captured'), 'refresh' => []]);
+        $toast = __('family.widget.captured');
+        if (($data['due'] ?? null) !== null) {
+            $hard = ($data['due_kind'] ?? 'hard') === 'hard';
+            $task->forceFill([$hard ? 'hard_deadline' : 'soft_deadline' => $data['due']])->save();
+            $toast .= ' '.rtrim(__($hard ? 'capture.due.saved_hard' : 'capture.due.saved_soft', ['day' => \App\Http\Controllers\ShellCaptureController::dueLabel($user, $data['due'])]), '.').'.';
+        }
+
+        return response()->json(['toast' => $toast, 'refresh' => ['open', 'deadlines']]);
     }
 
     /**

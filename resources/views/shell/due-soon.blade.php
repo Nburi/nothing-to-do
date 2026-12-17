@@ -4,7 +4,7 @@
      `due_soon` entry points (event `due-open`), closed with Escape, the backdrop or the close button.
      It is read only while open (Board::$dueOpen): a calm skeleton shows until the server has answered.
      @param $groups (DueSoon::for), $loaded (bool), $inSession (bool), $planIds (list<int>), $currentId (?int) --}}
-<div x-data="{ open: false, close() { this.open = false; $wire.$set('dueOpen', false, false) } }" @due-open.window="open = true; $wire.$set('dueOpen', true)" @due-close.window="close()" @keydown.escape.window="if (open) close()"
+<div x-data="{ open: @js((bool) $loaded), close() { this.open = false; $wire.$set('dueOpen', false, false) } }" @due-open.window="open = true; $wire.$set('dueOpen', true)" @due-close.window="close()" @keydown.escape.window="if (open) close()"
     x-show="open" x-cloak class="fixed inset-0 z-50 flex justify-end wb:items-stretch max-wb:items-end" role="dialog" aria-modal="true" aria-labelledby="due-title" data-due-soon>
     <div class="absolute inset-0 bg-black/40" @click="close()" x-show="open" x-transition.opacity></div>
     <div x-show="open" x-trap.noscroll="open"

@@ -156,6 +156,8 @@ Route::middleware(['auth:sanctum', RejectNarrowTokens::class])->group(function (
 Route::middleware([\App\Http\Middleware\RequireHubUserToken::class, 'hub', 'throttle:120,1'])->prefix('hub')->group(function () {
     Route::get('widgets/deadlines', [\App\Http\Controllers\Api\HubWidgetController::class, 'deadlines']);
     Route::get('widgets/today', [\App\Http\Controllers\Api\HubWidgetController::class, 'today']);
+    Route::get('widgets/open', [\App\Http\Controllers\Api\HubWidgetController::class, 'open']);
+    Route::put('widgets/open/{task}/done', [\App\Http\Controllers\Api\HubWidgetController::class, 'toggle'])->whereNumber('task');
     Route::put('widgets/today/{task}/done', [\App\Http\Controllers\Api\HubWidgetController::class, 'toggle'])->whereNumber('task');
     Route::post('widgets/capture', [\App\Http\Controllers\Api\HubWidgetController::class, 'capture']);
     Route::get('resources/{resource}', [\App\Http\Controllers\Api\HubWidgetController::class, 'resource'])->whereIn('resource', ['deadline', 'block']);

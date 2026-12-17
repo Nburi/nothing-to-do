@@ -298,14 +298,17 @@ class FamilyTest extends TestCase
 
         $dir = $this->hubSchemaDirectory();
         $example = json_decode((string) file_get_contents(dirname($dir).'/examples/nothing-to-do.manifest.json'), true);
-        // The widgets as in the example; only `today` links to the board (the example's /app/today is the old app).
-        $without = fn (array $widgets) => array_map(fn ($w) => array_diff_key($w, ['link' => 1, 'empty' => 1]), $widgets);
-        $this->assertSame($without($example['widgets']), $without($manifest['widgets']));
-        $this->assertSame(array_column($example['widgets'], 'id'), array_column($manifest['widgets'], 'id'));
-        $this->assertSame($example['events']['emits'], $manifest['events']['emits']);
+        // Hub family run (2026-12-17): the app is ahead of the family example: the `open` checklist, the deadline at
+        // capture and the glossary words („Deadlines“, „In die Inbox“). The example's widgets are all still there,
+        // and every event keeps its resource, shape and kinds.
+        $this->assertSame([], array_values(array_diff(array_column($example['widgets'], 'id'), array_column($manifest['widgets'], 'id'))));
+        $this->assertContains('open', array_column($manifest['widgets'], 'id'));
+        $keys = fn (array $events) => array_map(fn ($e) => array_intersect_key($e, ['resource' => 1, 'shape' => 1, 'kinds' => 1, 'snapshot' => 1]), $events);
+        $this->assertSame($keys($example['events']['emits']), $keys($manifest['events']['emits']));
         // Both sinks, the second step (`appointments`, link 7) included since it is built.
         $this->assertSame(['inbox', 'appointments'], array_column($manifest['events']['accepts'], 'sink'));
-        $this->assertSame($example['events']['accepts'], $manifest['events']['accepts']);
+        $sinkKeys = fn (array $sinks) => array_map(fn ($a) => array_intersect_key($a, ['sink' => 1, 'shape' => 1, 'kinds' => 1, 'url' => 1]), $sinks);
+        $this->assertSame($sinkKeys($example['events']['accepts']), $sinkKeys($manifest['events']['accepts']), 'labels follow the glossary („Inbox“)');
         $this->assertContains(url('/auth/hub/callback'), $manifest['auth']['redirect_uris']);
     }
 
@@ -437,7 +440,52 @@ class FamilyTest extends TestCase
 
         $this->actingAs($this->user)->get('/board/settings')->assertOk()
             ->assertSee('data-hub-status="unreachable"', false)
-            ->assertSee('Der Hub ist gerade nicht erreichbar');
+            ->assertSee('Der nothing-to-do hub ist gerade nicht erreichbar');
+    }
+
+    // ---- Hub family run (2026-12-17) ----------------------------------------------------------
+
+    public function test_open_to_dos_can_be_ticked_off_in_the_hub(): void
+    {
+        $this->hub();
+        $this->connect($this->user);
+        $inbox = $this->task('Gedanke', 'inbox');
+        $todo = $this->task('Brot kaufen', 'todos');
+        $this->task('Bericht', 'tasks');
+
+        $open = $this->asHub('hub-lea')->getJson('/api/hub/widgets/open')->assertOk();
+        $this->assertMatchesHubSchema('widget-checklist', $open->json());
+        $this->assertSame(['Gedanke', 'Brot kaufen'], array_column($open->json('items'), 'title'), 'Inbox first, then the To-Dos; no Tasks');
+        $this->assertSame(['Inbox', 'To-Do'], array_column($open->json('items'), 'meta'));
+
+        $this->asHub('hub-lea')->putJson("/api/hub/widgets/open/{$todo->id}/done", ['done' => true])->assertOk()->assertJsonPath('refresh', ['today', 'deadlines', 'open']);
+        $this->assertTrue($todo->fresh()->is_completed);
+        $this->assertSame(['Gedanke'], array_column($this->asHub('hub-lea')->getJson('/api/hub/widgets/open')->json('items'), 'title'));
+        $this->assertNotNull($inbox->fresh());
+    }
+
+    public function test_the_deadlines_card_looks_two_weeks_ahead_and_capture_takes_a_deadline(): void
+    {
+        $this->hub();
+        $this->connect($this->user);
+        $this->task('In acht Tagen', 'tasks', hard: '2026-11-17');
+
+        $this->assertSame(['In acht Tagen'], array_column($this->asHub('hub-lea')->getJson('/api/hub/widgets/deadlines')->json('items'), 'title'));
+
+        $this->asHub('hub-lea')->postJson('/api/hub/widgets/capture', ['title' => 'Steuern', 'due' => '2026-11-13', 'due_kind' => 'soft'])
+            ->assertOk()->assertJsonPath('toast', 'In der Inbox. Wäre schön bis Fr 13.11.');
+        $this->assertSame('2026-11-13', Task::where('title', 'Steuern')->sole()->soft_deadline->toDateString());
+        $this->asHub('hub-lea')->postJson('/api/hub/widgets/capture', ['title' => 'Alt', 'due' => '2026-11-01'])->assertUnprocessable();
+
+        $manifest = $this->getJson('/.well-known/nothing-to-do.json')->json();
+        $deadlines = collect($manifest['widgets'])->firstWhere('id', 'deadlines');
+        $this->assertSame('/board?due=1', $deadlines['link']);
+        $capture = collect($manifest['widgets'])->firstWhere('id', 'capture');
+        $this->assertSame('In die Inbox', $capture['actions']['submit']['label']);
+        $this->assertSame(['title', 'due', 'due_kind'], array_column($capture['actions']['submit']['fields'], 'name'));
+
+        // The link opens „Demnächst fällig“ right away.
+        Livewire::withQueryParams(['due' => '1'])->actingAs($this->user)->test(\App\Livewire\Shell\Board::class)->assertSet('dueOpen', true);
     }
 
     private function task(string $title, string $list, ?string $hard = null): Task

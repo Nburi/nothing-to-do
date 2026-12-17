@@ -14,6 +14,7 @@ return [
         'soft' => 'nice by',
         'today' => 'today',
         'overdue' => 'overdue',
+        'in_inbox' => 'Inbox',
         'todo' => 'To-do',
         'done' => '“:title” done.',
         'reopened' => '“:title” is open again.',
@@ -52,6 +53,7 @@ return [
 
     'switcher' => [
         'open' => 'Your apps',
+        'here' => 'here',
         'current' => 'current app',
     ],
 
@@ -69,5 +71,10 @@ return [
         'set_password_intro' => 'Your account has no password of its own yet, because you sign in through the nothing-to-do hub.',
         'delete_confirm_email' => 'Type your email address to confirm.',
         'delete_email_mismatch' => 'That is not the email address of this account.',
+    ],
+    // Hub family run: the hub sign-in button while it waits.
+    'sign_in' => [
+        'going' => 'Connecting to the nothing-to-do hub …',
+        'slow' => 'The first time this can take up to 20 seconds.',
     ],
 ];

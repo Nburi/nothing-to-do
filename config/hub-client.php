@@ -105,39 +105,57 @@ return [
         ],
         'widgets' => [
             [
-                'id' => 'deadlines', 'type' => 'agenda', 'title' => 'Fristen',
-                'description' => 'Aufgaben mit fester oder weicher Frist in den nächsten Tagen',
+                'id' => 'deadlines', 'type' => 'agenda', 'title' => 'Deadlines',
+                'description' => 'Was in den nächsten zwei Wochen fällig ist: „Muss bis“ und „Wäre schön bis“',
                 'sizes' => ['m', 'l'],
                 'data' => ['url' => '/api/hub/widgets/deadlines', 'refresh' => 300],
-                'link' => '/board',
-                'empty' => ['text' => 'Keine Fristen in Sicht.', 'action' => ['label' => 'Zum Board', 'href' => '/board']],
+                'link' => '/board?due=1',
+                'empty' => ['text' => 'Keine Deadlines in den nächsten zwei Wochen.', 'action' => ['label' => 'Zum Board', 'href' => '/board']],
+            ],
+            [
+                // Hub family run: open To-Dos to tick off in the hub, not only what is marked for today.
+                'id' => 'open', 'type' => 'checklist', 'title' => 'Offene To-Dos',
+                'description' => 'Was in der Inbox und bei den To-Dos wartet, zum Abhaken',
+                'sizes' => ['s', 'm'],
+                'data' => ['url' => '/api/hub/widgets/open', 'refresh' => 120],
+                'link' => '/board?open=todos',
+                'empty' => ['text' => 'Nichts offen. Neues erfasst du unten oder im Board.', 'action' => ['label' => 'Zum Board', 'href' => '/board']],
+                'actions' => ['toggle' => ['url' => '/api/hub/widgets/open/{id}/done', 'method' => 'PUT', 'undo' => true]],
             ],
             [
                 'id' => 'today', 'type' => 'checklist', 'title' => 'Heute',
-                'description' => 'Was du dir für heute vorgenommen hast',
+                'description' => 'Was heute fällig oder für heute vorgemerkt ist',
                 'sizes' => ['s', 'm'],
                 'data' => ['url' => '/api/hub/widgets/today', 'refresh' => 120],
                 'link' => '/board',
-                'empty' => ['text' => 'Für heute ist nichts markiert.', 'action' => ['label' => 'Zum Board', 'href' => '/board']],
+                'empty' => ['text' => 'Heute ist nichts fällig. Deine offenen To-Dos stehen bei „Offene To-Dos“.', 'action' => ['label' => 'Zum Board', 'href' => '/board']],
                 'actions' => ['toggle' => ['url' => '/api/hub/widgets/today/{id}/done', 'method' => 'PUT', 'undo' => true]],
             ],
             [
                 'id' => 'capture', 'type' => 'form', 'title' => 'Schnell erfassen',
-                'description' => 'Ein Gedanke, ein Satz – er landet im Eingang und wird später sortiert',
+                'description' => 'Ein Gedanke, ein Satz – er landet in der Inbox und wird später sortiert',
                 'sizes' => ['s', 'm'],
                 'actions' => ['submit' => [
-                    'url' => '/api/hub/widgets/capture', 'method' => 'POST', 'label' => 'In den Eingang',
-                    'fields' => [['name' => 'title', 'label' => 'Was steht an?', 'input' => 'text', 'required' => true, 'max' => 200, 'placeholder' => 'z. B. Turnsack mitnehmen']],
+                    'url' => '/api/hub/widgets/capture', 'method' => 'POST', 'label' => 'In die Inbox',
+                    'fields' => [
+                        ['name' => 'title', 'label' => 'Was steht an?', 'input' => 'text', 'required' => true, 'max' => 200, 'placeholder' => 'z. B. Turnsack mitnehmen'],
+                        // Hub family run: a deadline in the same step.
+                        ['name' => 'due', 'label' => 'Deadline', 'input' => 'date', 'help' => 'Optional'],
+                        ['name' => 'due_kind', 'label' => 'Art', 'input' => 'select', 'options' => [
+                            ['value' => 'hard', 'label' => 'Muss bis'],
+                            ['value' => 'soft', 'label' => 'Wäre schön bis'],
+                        ]],
+                    ],
                 ]],
             ],
         ],
         'events' => [
             'emits' => [
-                ['resource' => 'deadline', 'shape' => 'dated-item', 'label' => 'Fristen', 'kinds' => ['deadline'], 'snapshot' => '/api/hub/resources/deadline'],
+                ['resource' => 'deadline', 'shape' => 'dated-item', 'label' => 'Deadlines', 'kinds' => ['deadline'], 'snapshot' => '/api/hub/resources/deadline'],
                 ['resource' => 'block', 'shape' => 'dated-item', 'label' => 'Blöcke im Wochenplan', 'kinds' => ['event'], 'snapshot' => '/api/hub/resources/block'],
             ],
             'accepts' => [
-                ['sink' => 'inbox', 'shape' => 'task', 'label' => 'Eingang', 'url' => '/api/hub/sinks/inbox'],
+                ['sink' => 'inbox', 'shape' => 'task', 'label' => 'Inbox', 'url' => '/api/hub/sinks/inbox'],
                 // Link 7, the second step: appointments from the Kalender as read-only Termine in the week plan.
                 ['sink' => 'appointments', 'shape' => 'dated-item', 'label' => 'Termine', 'kinds' => ['event'], 'url' => '/api/hub/sinks/appointments'],
             ],

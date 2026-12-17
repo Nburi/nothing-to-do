@@ -25,11 +25,11 @@ final class DueSoon
     /**
      * @return list<array{key: string, label: string, overdue: bool, tasks: Collection<int, array{task: Task, hard: bool, date: string, for: ?Task}>}>
      */
-    public function for(User $user, ?CarbonImmutable $now = null): array
+    public function for(User $user, ?CarbonImmutable $now = null, int $days = self::DAYS): array
     {
         $now = UserClock::now($user, $now);
         $today = $now->toDateString();
-        $last = $now->addDays(self::DAYS - 1)->toDateString();
+        $last = $now->addDays(max(1, $days) - 1)->toDateString();
 
         $rows = Task::forUser($user)->active()->whereIn('list', Task::BOARD_LISTS)
             ->where(fn ($q) => $q->whereNotNull('hard_deadline')->orWhereNotNull('soft_deadline')
