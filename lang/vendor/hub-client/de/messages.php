@@ -26,5 +26,5 @@ return [
 
     // App switcher
     'family_label' => 'Deine Apps',
-    'dashboard' => 'Zum Hub',
+    'dashboard' => 'Zum nothing-to-do hub',
 ];

@@ -154,7 +154,18 @@ class NudgeTimes extends Component
             'hasAny' => $hasAny,
             'zone' => UserClock::timezone($user, $now),
             'devices' => $user->pushSubscriptions()->count(),
-            'keyProblem' => PushKeys::problem(),
+            'keyProblem' => $this->keyProblem(),
         ]);
+    }
+
+    /** Hub family run: a key problem goes to the log (at most hourly), with the command; the person sees a plain sentence. */
+    private function keyProblem(): ?string
+    {
+        $problem = PushKeys::problem();
+        if ($problem !== null && \Illuminate\Support\Facades\Cache::add('push-key-problem-logged', true, 3600)) {
+            Log::warning('Push keys: '.$problem.'. Run php artisan app:push-doctor.');
+        }
+
+        return $problem;
     }
 }

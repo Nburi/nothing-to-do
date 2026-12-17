@@ -79,8 +79,11 @@
         <p class="text-center text-xs text-ink-faint" data-testid="app-version">{{ __('shell.settings.version', ['version' => config('app.version')]) }}</p>
     </main>
 
-    {{-- Capture on every page (R3): + on mobile here too. --}}
-    <button type="button" x-data @click="$store.capture.sheetOpen = true" aria-label="{{ __('capture.line.label') }}"
+    {{-- Capture on every page (R3): + on mobile here too. Hub family run: it steps aside while a field is being typed in
+         (it covered „Passwort wiederholen“ at 390 px). --}}
+    <button type="button" x-data="{ typing: false }" x-show="! typing" x-transition.opacity
+        @focusin.window="typing = $event.target.matches('input:not([type=checkbox]):not([type=radio]), textarea, select')" @focusout.window="typing = false"
+        @click="$store.capture.sheetOpen = true" aria-label="{{ __('capture.line.label') }}"
         class="fixed right-4 bottom-[max(20px,env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-full bg-accent text-accent-fg shadow-card focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent wb:hidden">
         @include('shell.icon', ['name' => 'plus', 'class' => 'size-6'])
     </button>

@@ -31,7 +31,7 @@
                 @php
                     $accent = $safeColor($app['accent'] ?? null);
                 @endphp
-                <a role="menuitem" href="{{ $app['start_url'] }}" @if ($app['current'] ?? false) aria-current="page" @endif class="{{ $item }}" wire:key="family-{{ $layout ?? 'page' }}-{{ $app['id'] }}">
+                <a role="menuitem" href="{{ $app['start_url'] }}" @if ($app['current'] ?? false) aria-current="page" data-family-current @endif class="{{ $item }} {{ ($app['current'] ?? false) ? 'bg-accent-soft font-semibold text-accent-ink' : '' }}" wire:key="family-{{ $layout ?? 'page' }}-{{ $app['id'] }}">
                     <span class="grid size-6 shrink-0 place-items-center overflow-hidden rounded-[6px] bg-paper text-[11px] font-semibold text-ink-soft" aria-hidden="true">
                         @if (! empty($app['icon_url']) && str_starts_with((string) $app['icon_url'], 'http'))
                             <img src="{{ $app['icon_url'] }}" alt="" class="size-6 object-cover" loading="lazy">
@@ -40,7 +40,8 @@
                         @endif
                     </span>
                     <span class="min-w-0 flex-1 truncate">{{ $app['name'] }}</span>
-                    @if ($app['current'] ?? false)<span class="sr-only">({{ __('family.switcher.current') }})</span>@endif
+                    {{-- Hub family run: the current app is marked for everyone, not only for screen readers. --}}
+                    @if ($app['current'] ?? false)<span class="shrink-0 rounded-full border border-accent px-1.5 text-[10.5px] font-semibold text-accent-ink">{{ __('family.switcher.here') }}</span><span class="sr-only">({{ __('family.switcher.current') }})</span>@endif
                     @if ($accent)<span class="size-2 shrink-0 rounded-full" style="background: {{ $accent }}" aria-hidden="true"></span>@endif
                 </a>
             @endforeach

@@ -6,11 +6,13 @@
  * (pushEnable / pushCard); tests/Feature/PushSubscribeErrorsTest.php keeps both languages complete.
  */
 return [
+    // Hub family run: the operator's command only for admins (and in the log), never in a person's hint.
+    'admin_hint' => 'For admins: “php artisan app:push-doctor” shows what is missing and how to fix it.',
     'reasons' => [
         // The server side: the visitor cannot fix these, the operator can.
-        'no_key' => 'Notifications are not set up on this server yet: the push keys are missing. This is not a problem with your device. Whoever runs the server sets them up with “php artisan app:push-doctor”.',
-        'bad_key_server' => 'The push keys of this server are entered wrongly or do not belong together. This is not a problem with your device. Whoever runs the server finds the error with “php artisan app:push-doctor”.',
-        'bad_key' => 'Your browser rejected the server’s push key. Reload the page and try again. If it stays this way, tell the operator: “php artisan app:push-doctor” shows the error.',
+        'no_key' => 'Notifications are not set up in this app yet. This is not a problem with your device. Please tell whoever runs the app.',
+        'bad_key_server' => 'Notifications are set up wrongly in this app right now. This is not a problem with your device. Please tell whoever runs the app.',
+        'bad_key' => 'Your browser refused to set up notifications. Reload the page and try again. If it stays this way, please tell whoever runs the app.',
         'server' => 'Your device signed up, but the server did not save it. The sign-up was undone. Reload the page and try again. If it stays this way, sign out and back in.',
 
         // The browser or the device.

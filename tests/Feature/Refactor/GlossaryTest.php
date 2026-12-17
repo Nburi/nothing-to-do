@@ -20,6 +20,8 @@ class GlossaryTest extends TestCase
         '/Eingang/u' => 'Inbox',
         '/Abschalten/u' => 'Feierabend',
         '/To-do/u' => 'To-Do',
+        // Hub family run: the hub is always the „nothing-to-do hub“.
+        '/(?<!nothing-to-do )\\bHub\\b/u' => 'nothing-to-do hub',
     ];
 
     /**
@@ -32,7 +34,7 @@ class GlossaryTest extends TestCase
     public function test_lang_de_uses_the_glossary(): void
     {
         $found = [];
-        foreach (glob(lang_path('de/*.php')) as $file) {
+        foreach ([...glob(lang_path('de/*.php')), lang_path('vendor/hub-client/de/messages.php')] as $file) {
             $name = basename($file, '.php');
             foreach ($this->flatten(require $file) as $key => $text) {
                 if (isset(self::EXCEPTIONS["{$name}.{$key}"])) {
@@ -47,6 +49,27 @@ class GlossaryTest extends TestCase
         }
 
         $this->assertSame([], $found, "Retired words in lang/de (CONVENTIONS.md › Glossar):\n".implode("\n", $found));
+    }
+
+    /** Hub family run: the texts the hub shows come from the manifest (config/hub-client.php), not from lang/. */
+    public function test_the_manifest_speaks_the_glossary_too(): void
+    {
+        $texts = [];
+        $manifest = (array) config('hub-client.manifest');
+        array_walk_recursive($manifest, function ($v, $k) use (&$texts) {
+            if (is_string($v) && in_array($k, ['title', 'description', 'label', 'text', 'placeholder', 'help'], true)) {
+                $texts[] = $v;
+            }
+        });
+        $found = [];
+        foreach ($texts as $text) {
+            foreach (self::RETIRED as $pattern => $instead) {
+                if (preg_match($pattern, $text, $m)) {
+                    $found[] = "„{$m[0]}“ in „{$text}“ → {$instead}";
+                }
+            }
+        }
+        $this->assertSame([], $found);
     }
 
     public function test_the_exceptions_still_exist(): void
