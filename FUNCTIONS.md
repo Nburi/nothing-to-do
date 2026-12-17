@@ -16,6 +16,9 @@ the board order and grows with every step. The step notes in `docs/steps/` stay 
 - **„Abschalten" by hand pauses the pomodoro.** Started while work runs, the timer waits for the ten minutes and runs on
   afterwards (time up, „Schon fertig", a stopped session and a reload are all covered). A break and a pause the
   user made are left alone.
+- **A new, empty account sees its board first.** On the evening an account was made, with no task and no block yet,
+  the evening reset is not offered by itself (the nudge link and „Abschalten" still work); from the second evening as
+  usual (2.3.0, 4.5 #14).
 
 ## Board order and the calm board (step 4.8)
 
@@ -131,7 +134,7 @@ What the app can do is possible over REST and MCP too; `docs/steps/api-parity.md
 - **Free-time card.** „Doch eine Idee zeigen“ only appears when it would show an idea. The Stapel pile says „Heute“; „Heute Abend kommt keine Idee mehr“ only from 17:00; no „Meins behalten“ before 06:00.
 - **Areas page.** Settings → Kategorien has a „Bereiche“ section: rename (Enter or blur; empty and duplicate names are refused), delete with „Rückgängig“ (tasks lose only the area; undo restores area, tasks and category links).
 - **Week.** The block chips add up to the day chip when blocks of one category overlap. A block of one hour or less is one line. The week summary says „10 Sessions“. The copy says „Änderungen gelten ab jetzt“ (the template is read live; rows changed on purpose stay).
-- **Board.** The column count has a tooltip about the „Wichtig“ band; „+ N weitere“ in the Inbox opens the sort; long titles are clamped (the full title is the tooltip); the phone lists say once how to move a card; the block plan shows only the minutes that fit into the block.
+- **Board.** The column count has a tooltip about the „Wichtig“ band; „+ N weitere“ in the Inbox opens the sort; another list with more than 40 loose tasks ends in „Alle zeigen (+ N)“, which shows the rest in place („Weniger zeigen“ folds back; page state, 2.3.0); on the desktop board every startable row shows its Start in the row (2.3.0); long titles are clamped (the full title is the tooltip); the phone lists say once how to move a card; the block plan shows only the minutes that fit into the block.
 - **Wording (German).** Hard deadline = „Muss bis“, soft = „Wäre schön bis“, also in the crunch screen. The reset question uses the board's battery words.
 - **Failed action.** After a server error a Livewire component is re-rendered once (the button no longer stays disabled); the calm toast stays.
 

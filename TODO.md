@@ -175,7 +175,8 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 ## Part 3 of the overnight run (paused 2026-12-17 ~00:42 at 84 % of the 5-hour limit)
 - [x] Audits: `5fb1cf6` (npm + composer within ranges, audits clean; composer.lock uncommitted with the SDK).
 - [x] End-to-end with the hub: `e832676`, `docs/steps/family.md` (passes b, c, d, widgets, reports). Hub left running as 4 processes behind the proxy on 8190 (+ hub queue worker); this app on 8101 with its queue worker.
-- [ ] Next after "WEITER", one commit each with tests: ~~O17 (layout at ~1037 px)~~ done; O2, O8/O9 and O11 were already fixed on `feature/review-findings` (`docs/steps/3.6-review.md`), only the line in 3.6 above was stale; 4.5 #14 (first start of an empty account), „Alle zeigen“ for lists over 40, dock label „Wicht…“, a visible Play in every desktop row; cheap API gaps.
+- [x] Refactor leftovers (2.3.0_1): O17 top bar, 4.5 #11 „Wicht…“ tab and phone head, „Alle zeigen“ (4.5 #7), visible row Start (C192, Niels' call, own commit), first evening of an empty account (4.5 #14, Niels' call, own commit). O2, O8/O9 and O11 were already fixed on `feature/review-findings`. No API gap was cheap without a decision (lines 25, 142, 150, 151 above), so none was built.
+- [ ] Niels: keep or revert the two commits that pre-empt his calls (row Start = C192, first evening = 4.5 #14); the hover icons over the title and the „Woche geht auf“ line (C192) stay open.
 - [x] E2E pass (a) (register here, then connect) in the browser: passed 2026-12-17 (`docs/steps/family.md`).
 
 ## Open questions for Niels

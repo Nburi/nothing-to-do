@@ -2,6 +2,22 @@
 
 Notable changes per version. Format of the version number: `docs/VERSIONING.md`.
 
+## 2.3.0_1 (2026-12-17)
+
+Refactor leftovers from the reviews 3.6 and 4.5, dependency updates (branch `feature/focus-and-family`, part 3).
+
+- New: a list with more than 40 loose tasks ends in „Alle zeigen (+ N)“ instead of a plain „+ N weitere“; „Weniger
+  zeigen“ folds back (4.5 #7).
+- New: on the desktop board every startable row shows its Start (quiet, in the row, not over the title), like on the
+  phone (4.5 round 4, TESTBERICHT C192 — Niels' call, own commit).
+- New: a brand-new account with no task and no block is not offered the evening reset on its first evening; the board
+  and the tour come first (4.5 #14 — Niels' call, own commit).
+- Fixed: the Werkbank top bar fits from 720 px to 1280 px (it scrolled sideways up to about 1100 px), the To-do session
+  start button wraps in a narrow column (O17).
+- Fixed: the list sheet's tabs fit a 390 px phone („Wichtig“ was cut to „Wicht…“), the phone head keeps the name on one
+  line with the app switcher (4.5 #11).
+- Dependencies: npm and composer updates within their version ranges; `npm audit` and `composer audit` clean.
+
 ## 2.2.0_1 (2026-12-17)
 
 nothing-to-do in the app family (`docs/steps/family.md`, the hub's `docs/family.md`).
