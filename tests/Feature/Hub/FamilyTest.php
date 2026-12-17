@@ -227,7 +227,7 @@ class FamilyTest extends TestCase
         $this->asHub('hub-lea')->putJson("/api/hub/widgets/today/{$other->id}/done", ['done' => true])->assertNotFound();
 
         $this->asHub('hub-lea')->postJson('/api/hub/widgets/capture', ['title' => ''])->assertUnprocessable()->assertJsonValidationErrors('title');
-        $this->asHub('hub-lea')->postJson('/api/hub/widgets/capture', ['title' => 'Turnsack mitnehmen'])->assertOk()->assertJsonPath('toast', 'Im Eingang.');
+        $this->asHub('hub-lea')->postJson('/api/hub/widgets/capture', ['title' => 'Turnsack mitnehmen'])->assertOk()->assertJsonPath('toast', 'In der Inbox.');
         $this->assertSame('inbox', Task::where('title', 'Turnsack mitnehmen')->sole()->list);
     }
 
@@ -385,6 +385,59 @@ class FamilyTest extends TestCase
             'HTTP_WEBHOOK_TIMESTAMP' => $time,
             'HTTP_WEBHOOK_SIGNATURE' => WebhookSignature::sign((string) config('hub-client.webhook_secret'), $id, $time, $body),
         ], $body);
+    }
+
+    // ---- Hub persona review, „Für die App-Sessions“ (2026-12-17) ------------------------------
+
+    public function test_widget_cards_link_to_their_entry_and_say_the_deadline_like_the_app(): void
+    {
+        $this->hub();
+        $this->connect($this->user);
+        $hard = $this->task('Vortrag', 'tasks', hard: '2026-11-11');
+        $soft = Task::forceCreate(['user_id' => $this->user->id, 'title' => 'Lesen', 'list' => 'todos', 'soft_deadline' => '2026-11-12', 'board_position' => 2]);
+
+        $items = $this->asHub('hub-lea')->getJson('/api/hub/widgets/deadlines')->assertOk()->json('items');
+        $this->assertSame('muss bis 11.11. · Tasks', $items[0]['subtitle']);
+        $this->assertSame('wäre schön bis 12.11. · To-Dos', $items[1]['subtitle']);
+        $this->assertSame(url('/board?item='.$hard->id), $items[0]['href']);
+        $this->assertSame(url('/board?item='.$soft->id), $items[1]['href']);
+        $brot = $this->task('Brot kaufen', 'todos');
+        $today = collect($this->asHub('hub-lea')->getJson('/api/hub/widgets/today')->json('items'))->firstWhere('title', 'Brot kaufen');
+        $this->assertSame(url('/board?item='.$brot->id), $today['href']);
+
+        // The link opens the board with that entry's sheet.
+        Livewire::withQueryParams(['item' => (string) $hard->id])->actingAs($this->user)->test(\App\Livewire\Shell\ItemEditor::class)
+            ->assertSet('open', true)->assertSet('taskId', $hard->id);
+    }
+
+    public function test_the_konto_card_is_honest_when_the_hub_no_longer_knows_the_connection(): void
+    {
+        $this->hub();
+        $this->connect($this->user);
+
+        $known = false;
+        Http::fake([self::HUB.'/api/v1/launcher*' => function () use (&$known) {
+            return $known ? Http::response(['apps' => []]) : Http::response(['message' => 'unknown'], 404);
+        }]);
+        $this->actingAs($this->user)->get('/board/settings')->assertOk()
+            ->assertSee('data-hub-status="gone"', false)
+            ->assertSee('Der nothing-to-do hub kennt diese Verbindung nicht mehr.')
+            ->assertDontSee('Verbunden mit dem nothing-to-do hub.');
+
+        // „gone“ is not cached: once the hub knows it again, the card says so at once.
+        $known = true;
+        $this->actingAs($this->user)->get('/board/settings')->assertSee('data-hub-status="ok"', false)->assertSee('Verbunden mit dem nothing-to-do hub.');
+    }
+
+    public function test_an_unreachable_hub_is_not_called_connected_or_gone(): void
+    {
+        $this->hub();
+        $this->connect($this->user);
+        Http::fake([self::HUB.'/api/v1/launcher*' => Http::response('down', 503)]);
+
+        $this->actingAs($this->user)->get('/board/settings')->assertOk()
+            ->assertSee('data-hub-status="unreachable"', false)
+            ->assertSee('Der Hub ist gerade nicht erreichbar');
     }
 
     private function task(string $title, string $list, ?string $hard = null): Task

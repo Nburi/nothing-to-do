@@ -20,8 +20,15 @@
     @if ($this->hub)
         <section class="flex flex-col gap-3 rounded-card bg-paper p-4" aria-labelledby="hub-title" data-hub-account>
             <h4 id="hub-title" class="text-sm font-semibold text-ink">{{ __('family.account.hub_title') }}</h4>
-            @if ($this->connected)
-                <p class="text-sm text-ink-soft">{{ __('hub-client::messages.connected_as') }}</p>
+            @if ($this->connected && $this->hubStatus === 'gone')
+                {{-- Hub review: the hub no longer knows this connection; say so instead of „Verbunden“. --}}
+                <div class="flex flex-col gap-2 rounded-card bg-paper p-3" data-hub-status="gone" role="status" style="border: var(--t-bw) solid color-mix(in srgb, var(--t-warn) 40%, var(--t-line))">
+                    <p class="text-sm font-semibold text-ink">{{ __('family.account.status_gone') }}</p>
+                    <p class="text-sm text-ink-soft">{{ __('family.account.status_gone_hint') }}</p>
+                    <a href="{{ route('hub-client.connect', ['return' => '/board/settings#konto']) }}" class="{{ $btn }} self-start">{{ __('family.account.reconnect') }}</a>
+                </div>
+            @elseif ($this->connected)
+                <p class="text-sm text-ink-soft" data-hub-status="{{ $this->hubStatus }}">{{ __('hub-client::messages.connected_as') }}@if ($this->hubStatus === 'unreachable') <span class="text-ink-faint">{{ __('family.account.status_unreachable') }}</span>@endif</p>
                 <div class="flex flex-col gap-1 text-sm text-ink-soft">
                     <p>{{ __('family.account.links_from_here') }}</p>
                     <p>{{ __('family.account.links_to_here') }}</p>

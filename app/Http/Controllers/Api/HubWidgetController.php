@@ -39,10 +39,11 @@ class HubWidgetController extends Controller
             'items' => $rows->take(12)->map(fn (array $r) => array_filter([
                 'id' => (string) $r['task']->id,
                 'title' => Str::limit($r['task']->title, 117),
-                'subtitle' => Str::limit(__($r['hard'] ? 'family.widget.hard' : 'family.widget.soft').' · '.__('shell.lists.'.$r['task']->list), 117),
+                // Hub review: the same words as the app's row („muss bis 18.12.“ / „wäre schön bis 18.12.“).
+                'subtitle' => Str::limit($this->deadlineText($r).' · '.__('shell.lists.'.$r['task']->list), 117),
                 'start' => $r['date'],
                 'all_day' => true,
-                'href' => url('/board'),
+                'href' => url('/board?item='.$r['task']->id),
                 'hub_link' => $r['task']->hub_link_id,
             ], fn ($v) => $v !== null))->values()->all(),
             'total' => $rows->count(),
@@ -60,7 +61,7 @@ class HubWidgetController extends Controller
                 'done' => (bool) $r['task']->is_completed,
                 'meta' => $r['meta'],
                 'tone' => $r['tone'],
-                'href' => url('/board'),
+                'href' => url('/board?item='.$r['task']->id),
                 'hub_link' => $r['task']->hub_link_id,
             ], fn ($v) => $v !== null))->values()->all(),
             'total' => $rows->count(),
@@ -91,6 +92,15 @@ class HubWidgetController extends Controller
         $capture->inbox($request->user(), $data['title']);
 
         return response()->json(['toast' => __('family.widget.captured'), 'refresh' => []]);
+    }
+
+    /**
+     * The deadline as the app says it on a row (TaskFace, `shell.hard` / `shell.soft`): „muss bis 18.12.“ or „wäre schön
+     * bis 18.12.“, with the date that binds (DueSoon; for a blocker the date of what waits on it).
+     */
+    private function deadlineText(array $row): string
+    {
+        return __($row['hard'] ? 'shell.hard' : 'shell.soft', ['date' => \App\Support\Dates::short($row['date'])]);
     }
 
     /** Snapshot of a reported resource: what exists when a link is switched on (`deadline`, `block`). */

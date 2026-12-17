@@ -78,6 +78,18 @@ class ItemEditor extends Component
         return Area::forUser($this->user)->ordered()->get();
     }
 
+    /**
+     * Hub review: a widget card links to its own entry (/board?item=ID), so the board opens with that item's sheet,
+     * not just the list. An item that is gone says so calmly (gone()).
+     */
+    public function mount(): void
+    {
+        $item = request()->query('item');
+        if (is_string($item) && ctype_digit($item)) {
+            $this->edit((int) $item);
+        }
+    }
+
     #[On('item-edit')]
     public function edit(int $id): void
     {

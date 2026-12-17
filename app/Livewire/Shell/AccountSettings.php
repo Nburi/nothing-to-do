@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Shell;
 
+use App\Hub\HubConnection;
 use App\Hub\HubReporter;
 use App\Models\HubReport;
 use Illuminate\Contracts\View\View;
@@ -39,6 +40,13 @@ class AccountSettings extends Component
     public function connected(): bool
     {
         return $this->hub && HubAccounts::isConnected(Auth::user());
+    }
+
+    /** Hub review: is the connection still known in the hub? (App\Hub\HubConnection: ok, gone, unreachable, off) */
+    #[Computed]
+    public function hubStatus(): string
+    {
+        return $this->connected ? app(HubConnection::class)->status(Auth::user()) : 'off';
     }
 
     #[Computed]
