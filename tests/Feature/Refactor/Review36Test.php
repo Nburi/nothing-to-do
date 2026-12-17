@@ -44,9 +44,12 @@ class Review36Test extends TestCase
             ->call('start', $task->id)
             ->call('shrink', $task->id);
         $this->assertNotNull($board->get('notice'));
+        $inSession = $board->get('notice');
 
+        // Since the persona review the stop says so itself; the session's own notice must still not follow.
         $board->call('stop');
-        $this->assertNull($board->get('notice'));
+        $this->assertNotSame($inSession, $board->get('notice'));
+        $this->assertSame('Session beendet. „Laborbericht“ bleibt offen.', $board->get('notice'));
         $this->assertSame(Phase::Idle, $board->instance()->session->phase);
     }
 

@@ -18,7 +18,7 @@
                 <li wire:key="trash-{{ $task->id }}" class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line py-3 first:border-t-0" data-trash-row="{{ $task->id }}">
                     <div class="min-w-40 flex-1">
                         <p class="line-clamp-2 text-sm font-medium text-ink wrap-break-word" title="{{ $task->title }}">{{ $task->title }}</p>
-                        <p class="text-xs text-ink-faint">{{ __('shell.lists.'.$task->list) }} · {{ __('shell.trash.deleted_at', ['date' => $task->deleted_at->locale(app()->getLocale())->isoFormat('D. MMM, HH:mm')]) }}</p>
+                        <p class="text-xs text-ink-faint">{{ __('shell.lists.'.$task->list) }} · {{ __('shell.trash.deleted_at', ['date' => \App\Support\UserClock::now(auth()->user(), \Carbon\CarbonImmutable::instance($task->deleted_at))->locale(app()->getLocale())->isoFormat('D. MMM, HH:mm')]) }}</p>
                     </div>
                     <button type="button" wire:click="restore({{ $task->id }})" wire:loading.attr="disabled" wire:target="restore({{ $task->id }})"
                         aria-label="{{ __('shell.trash.restore_label', ['title' => \Illuminate\Support\Str::limit($task->title, 60)]) }}"

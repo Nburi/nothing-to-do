@@ -122,3 +122,67 @@ away and back.
 | R3d-9 | Login tab titled „Laravel“ | low | fixed with R0b-3. |
 | R3d-10 | Flag and ⋯ stay over the title after a click | low | open (C192, Niels' call). |
 
+### R3 Where the UI lies, phone 390 (fs-ui-luegenpruefer, 12 min)
+
+Held what it promised: the block form refuses an end before the start, a tap in the empty grid makes one hour, „Heute
+nicht“ with undo, „Nicht mehr nötig – löschen“ with undo and then „Zuletzt gelöscht“ → „Wiederherstellen“, offline
+„Pause“ says so and the timer stays honest, the timer keeps time, „Demnächst fällig“ has the right days.
+
+| # | Finding | Severity | State |
+|---|---|---|---|
+| R3m-1 | „Zuletzt gelöscht“ showed the deletion time in UTC (one hour early) | medium | fixed: the person's time. |
+| R3m-2 | Crunch: „Zuerst lockern“ only pushes the gap to a later date; the bars add up to 8 sessions for 55 minutes and still „2 Sessions fehlen“, without saying capacity is tied to categories; „2 Sessions (45 min)“ reads odd | medium | open for Niels (same as R3d-1/2: the crunch should say which area has no work time). |
+| R3m-3 | The To-dos pile says 5 and „+ 3 warten“, the sheet shows 4 (the fifth sits in „Wichtig“, a project step labelled „To-dos“ sits in its project under Tasks) | medium | open for Niels (what a list counts; same as R1d-M9). |
+| R3m-4 | „Nach Tasks“ offered on a project step that already shows under Tasks (it was a To-do inside a project card in the Tasks column) | medium | open (the move menu should follow where the card is shown, or the card should follow the step's list). |
+| R3m-5 | The „Wichtig“ strip on the „Heute“ card disappeared after a session ended while the task stayed marked | medium | open (the marked To-do moved into the To-do session card, which the strip leaves out); to check in the next pass. |
+| R3m-6 | „Session beenden“ without a question, message, undo or word about the task begun | medium | partly fixed (fourth time: R0a, R1d, R3d, R3m): it now says „Session beendet. „X“ bleibt offen.“ An undo (restart the session) is for Niels. |
+| R3m-7 | „Gerade kein Arbeitsblock“ while the week plan has a block named „Arbeit“ at 07:30 (a job block, not work time) | medium | open for Niels (wording „Arbeitsblock“ vs the category „Arbeit“; same family as R1d-M4). |
+| R3m-8 | „Aus dem Wochenplan entfernen“ on Thursday removes the block on all its days without naming them | low | open. |
+| R3m-9 | After restoring, the empty line said „In den letzten 30 Tagen hast du nichts gelöscht.“ | low | fixed: „Hier liegt gerade nichts zum Wiederherstellen.“ |
+| R3m-10 | The phone tab bar loses „Projekte“ on the week pages; the current tab does not look current | low | open. |
+| R3m-11 | The „+“ cuts the hint line in the week grid | low | open. |
+| R3m-12 | For about a second after „Rückgängig“ the crunch hint shows the old date | low | open. |
+
+### R4 Persona 1: Lina, 16, Gymnasium, phone, comes from the hub (fs-nutzer-simulant, 5 min, stopped by its action limit)
+
+Lina signed in at the hub, connected nothing-to-do there, added its three widgets, followed „In nothing-to-do anmelden“,
+signed in with the hub button, read the tour, captured her three homeworks, set „muss bis“ on Mathe and „wäre schön
+bis“ on Französisch, and signed out of both. She understood the hub as „my one account for the school apps with their
+widgets“ and liked „Muss bis“ / „Wäre schön bis“ at once. She did not find out when to do what.
+
+| # | Finding | Severity | State |
+|---|---|---|---|
+| R4s-1 | Right after „nothing-to-do ist verbunden“ in the hub, the widgets say „Kein Zugriff in nothing-to-do“ (the app account is only made at the first hub login in the app) | medium | hub side (the connect in the hub could sign her in once, or the widget could say „Einmal in nothing-to-do anmelden“); reported. |
+| R4s-2 | „In nothing-to-do anmelden“ opened the landing page; she needed „Anmelden“ and then the hub button: three logins for one thing | medium | fixed in the app: the manifest's `start_url` is `/board`, so a signed-out person lands on the login with „Mit nothing-to-do hub anmelden“ (one tap). Takes effect when the hub reads the manifest again. |
+| R4s-3 | Hub and app are both „nothing-to-do …“; she thought she was already in the app | medium | for Niels (naming of the family). |
+| R4s-4 | No date when capturing; „bis Freitag“ in the text is not understood; the date is only in ⋯ › Bearbeiten, a tap on the card opens nothing | medium | open for Niels (date at capture or natural-language dates; tap to edit). |
+| R4s-5 | To-do vs Task, „Short“, „Session“, „Arbeitsblock“, „Frei ab 06:00“, „Abends“ stay unexplained | medium | open for Niels (glossary pass, same as R1m-M7). |
+| R4s-6 | With three deadlines and no block: „Engpass bis Montag: 2 Sessions fehlen“, which alarmed her without telling her what to do | medium | fixed: without any block the line says „Für deine Fristen ist noch keine Arbeitszeit geplant“ with „Wochenplan öffnen“. |
+| R4s-7 | The hub's „Auch im Hub abmelden?“ page runs off the screen at 390 px (horizontal scroll) | low | hub side, reported. |
+
+Would she come back? „Eher vielleicht“: capturing was quick and the two kinds of dates are good, but after ten minutes she
+still does not know when she does Mathe, and „2 Sessions fehlen“ without a plan stressed her.
+
+### R4 Persona 2: Thomas, 48, wants a plain list, laptop (fs-nutzer-simulant, 5 min)
+
+Note: the agent says its run saw the developer's project context (refactor plan, commit list) beside the brief; it
+says it played the user anyway. Read its judgement with that in mind.
+
+Thomas registered (straight onto the new board, no mail), skipped through the tour, captured ten things in one go with
+the line kept open, ticked off three with „Rückgängig“ each, deleted one (later found it in „Zuletzt gelöscht“), gave
+the tax return „Muss bis 31.03.2027“ and signed out. **Nobody pushed him into sessions, battery, „Abschalten“ or the
+week plan; he never had to touch them.** They stay visible though: the 25:00 timer in the tour, the time line with
+„Frei ab 06:00“, „Abschalten“, „Akku: Okay“, the card about the week plan, and a pomodoro switch already on.
+
+| # | Finding | Severity | State |
+|---|---|---|---|
+| R4e-1 | A „Muss bis“ set on an Inbox item showed nowhere on its card | medium | fixed: an Inbox card shows its date (still no size, it is unsorted). |
+| R4e-2 | „Steuererklärung bis 31. März“ in the text is not understood as a date | low | open for Niels (natural-language dates, same as R4s-4). |
+| R4e-3 | A click on a card's text opens nothing; the date is only in ⋯ › Bearbeiten | medium | open for Niels (same as R4s-4). |
+| R4e-4 | After a tick the next row slides under the pointer and shows the green hover check, which looks ticked | low | open (hover look of the circle). |
+| R4e-5 | „Abmelden“ is hard to find: mid-page in Einstellungen › Konto, under colour themes | low | open (an „Abmelden“ near the top or in a menu). |
+| R4e-6 | Time line, „Abschalten“, „Akku“, „Arbeitsblock“ and the switched-on pomodoro mean nothing to someone who only wants a list | medium | for Niels: a „nur Liste“ mode (hide the time line, battery, reset and the block card until the first block exists) would fit this person; product decision. |
+
+Would he come back? „Eher ja, mit Vorbehalt“: capture and ticking off are quick and calm; the hidden date was the one
+real annoyance (now shown), the rest he would ignore as long as it does not interrupt him.
+

@@ -12,6 +12,7 @@ use App\Services\FocusSession;
 use App\Services\Planning\DueSoon;
 use App\Services\Planning\SetAside;
 use App\Services\Planning\WeekPlanEditor;
+use App\Shell\TaskFace;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -250,5 +251,59 @@ class PersonaReviewTest extends TestCase
     {
         $this->assertStringContainsString('x-show="! $store.capture.error"', file_get_contents(resource_path('views/shell/capture-sheet.blade.php')));
         $this->assertStringContainsString('this.error = true;', file_get_contents(resource_path('js/app.js')));
+    }
+
+    /** R3m-1: „Zuletzt gelöscht“ shows when it was deleted in the person's time, not UTC. */
+    public function test_r3m_the_deletion_time_is_the_persons_time(): void
+    {
+        $velo = $this->task('Velo-Schlauch flicken', 'todos', ['size' => Size::Quick]);
+        $this->travelTo(CarbonImmutable::parse('2026-12-17 04:16', 'Europe/Zurich'));
+        $velo->delete();
+
+        Livewire::actingAs($this->user)->test(RecentlyDeleted::class)
+            ->assertSee('gelöscht am 17. Dez, 04:16')
+            ->assertDontSee('03:16');
+    }
+
+    /** R0a, R1, R3: „Session beenden“ says that the session ended and that the task begun stays open. */
+    public function test_ending_a_session_says_what_happened(): void
+    {
+        $a = $this->task('Bericht', 'tasks');
+
+        Livewire::actingAs($this->user)->test(Board::class)
+            ->call('start', $a->id)
+            ->call('stop')
+            ->assertSet('notice', 'Session beendet. „Bericht“ bleibt offen.');
+        $this->assertFalse($a->fresh()->is_completed);
+    }
+
+    /** R4 Schülerin: the hub opens the app at /board, so a signed-out person lands on the login with the hub button. */
+    public function test_r4_the_hub_opens_the_app_at_the_board(): void
+    {
+        $this->assertStringEndsWith('/board', config('hub-client.manifest.app.start_url'));
+        $this->get('/board')->assertRedirect(route('login'));
+    }
+
+    /** R4 Schülerin: with deadlines but no block at all the board says what is missing, not „2 Sessions fehlen“. */
+    public function test_r4_deadlines_without_any_block_lead_to_the_week_plan(): void
+    {
+        $fresh = User::factory()->create(['timezone_offset' => 1, 'timezone_auto_dst' => true]);
+        Task::forceCreate(['user_id' => $fresh->id, 'title' => 'Mathe-Serie 7', 'list' => 'tasks', 'size' => Size::Long, 'hard_deadline' => '2026-11-10']);
+
+        Livewire::actingAs($fresh)->test(Board::class)
+            ->assertSeeHtml('data-crunch-line="no-plan"')
+            ->assertSee('Für deine Fristen ist noch keine Arbeitszeit geplant')
+            ->assertDontSee('Sessions fehlen');
+    }
+
+    /** R4 Erwachsener: a date set on an Inbox item shows on its card (still no size there). */
+    public function test_r4_a_date_on_an_inbox_item_shows_on_its_card(): void
+    {
+        $tax = $this->task('Steuererklärung', 'inbox', ['size' => null, 'hard_deadline' => '2027-03-31']);
+        $plain = $this->task('Garage aufräumen', 'inbox', ['size' => null]);
+
+        $this->assertStringContainsString('31.3.', TaskFace::meta($tax));
+        $this->assertStringNotContainsString('Short', TaskFace::meta($tax));
+        $this->assertSame('', TaskFace::meta($plain));
     }
 }

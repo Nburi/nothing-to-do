@@ -229,6 +229,8 @@ return [
         'continue' => 'Continue with this task',
         'next_session' => 'Next session',
         'stop' => 'End session',
+        'stopped' => 'Session ended. “:title” stays open.',
+        'stopped_plain' => 'Session ended.',
         'then' => 'Then: :title',
         'then_free' => 'Then: free',
         'break_body' => 'Stand up, drink something. The next session waits.',
@@ -302,6 +304,8 @@ return [
     'crunch' => [
         'line_hard' => '{1} Crunch by :day: 1 session short|[2,*] Crunch by :day: :count sessions short',
         'line_soft' => 'Soft deadlines do not quite fit',
+        'line_no_plan' => 'No work time is planned for your deadlines yet',
+        'open_plan' => 'Open the week plan',
         'open' => 'Look',
         'dot' => 'Crunch',
         'title' => 'Crunch',
@@ -414,7 +418,7 @@ return [
     'trash' => [
         'title' => 'Recently deleted',
         'intro' => 'Deleted tasks stay here for :days days. After that they are gone for good.',
-        'empty' => 'You have not deleted anything in the last 30 days.',
+        'empty' => 'Nothing to restore right now.',
         'deleted_at' => 'deleted on :date',
         'restore' => 'Restore',
         'restoring' => 'Restoring …',

@@ -96,6 +96,10 @@ return [
         'app' => [
             'id' => env('HUB_APP_ID') ?: 'nothing-to-do',
             'name' => 'nothing-to-do',
+            // Persona review (Schülerin): the hub's „In nothing-to-do anmelden“ and the switcher open start_url. The
+            // landing page at / sent a signed-out person through „Anmelden“ first; /board goes straight to the login
+            // with „Mit nothing-to-do hub anmelden“ (and to the board when signed in).
+            'start_url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/board',
             'description' => 'Aufgaben, Board, Wochenplan und Fokus-Sessions.',
             'icons' => [['src' => '/icons/icon-512.png', 'type' => 'image/png', 'sizes' => '512x512']],
             'theme_color' => '#1F6B3B',

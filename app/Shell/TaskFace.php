@@ -49,15 +49,15 @@ final class TaskFace
     {
         $parts = [];
 
-        if ($task->list !== 'inbox') {
-            if ($task->list !== Task::LATER) {
-                $parts[] = self::size($task);
-            }
-            if ($hard = self::hard($task)) {
-                $parts[] = $hard;
-            } elseif ($soft = self::soft($task)) {
-                $parts[] = $soft;
-            }
+        // An unsorted Inbox item has no size yet, but a date set on it shows (persona review: a set „Muss bis“
+        // was nowhere to be seen on the card).
+        if ($task->list !== 'inbox' && $task->list !== Task::LATER) {
+            $parts[] = self::size($task);
+        }
+        if ($hard = self::hard($task)) {
+            $parts[] = $hard;
+        } elseif ($soft = self::soft($task)) {
+            $parts[] = $soft;
         }
 
         return implode(' · ', $parts);

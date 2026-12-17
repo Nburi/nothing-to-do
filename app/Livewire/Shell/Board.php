@@ -861,8 +861,11 @@ class Board extends Component
     public function stop(): void
     {
         $this->notice = null;
+        // Persona review (R0a, R1, R3): „Session beenden“ ended without a word. Say what happened to the task begun.
+        $title = $this->session->phase === Phase::Idle ? null : $this->sessionTask?->title;
         app(FocusSession::class)->stop($this->user, CarbonImmutable::now());
         $this->fresh();
+        $this->notice = $title === null ? __('shell.session.stopped_plain') : __('shell.session.stopped', ['title' => Str::limit($title, 60)]);
         $this->dispatch('shell-peek-close');
     }
 

@@ -230,6 +230,8 @@ return [
         'continue' => 'Weiter mit dieser Aufgabe',
         'next_session' => 'Nächste Session',
         'stop' => 'Session beenden',
+        'stopped' => 'Session beendet. „:title“ bleibt offen.',
+        'stopped_plain' => 'Session beendet.',
         'then' => 'Dann: :title',
         'then_free' => 'Dann: frei',
         'break_body' => 'Steh auf, trink etwas. Die nächste Session wartet.',
@@ -303,6 +305,8 @@ return [
     'crunch' => [
         'line_hard' => '{1} Engpass bis :day: 1 Session fehlt|[2,*] Engpass bis :day: :count Sessions fehlen',
         'line_soft' => '„Wäre schön“-Fristen passen nicht ganz',
+        'line_no_plan' => 'Für deine Fristen ist noch keine Arbeitszeit geplant',
+        'open_plan' => 'Wochenplan öffnen',
         'open' => 'Ansehen',
         'dot' => 'Engpass',
         'title' => 'Engpass',
@@ -415,7 +419,7 @@ return [
     'trash' => [
         'title' => 'Zuletzt gelöscht',
         'intro' => 'Gelöschte Aufgaben bleiben :days Tage hier. Danach sind sie endgültig weg.',
-        'empty' => 'In den letzten 30 Tagen hast du nichts gelöscht.',
+        'empty' => 'Hier liegt gerade nichts zum Wiederherstellen.',
         'deleted_at' => 'gelöscht am :date',
         'restore' => 'Wiederherstellen',
         'restoring' => 'Wird zurückgeholt …',
