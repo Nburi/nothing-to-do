@@ -6,19 +6,11 @@ hub's `docs/family.md` (§2–10, checklist §10, row „nothing-to-do“), the 
 branch `feature/hub-connection` (old `main`) was the template for Passport and the hub login side by side; nothing was
 merged from it. Version `2.2.0_1`.
 
-## SDK, not committed yet
+## SDK
 
-The SDK 0.2 is not on GitHub yet. In this worktree it is installed from the local path:
-
-```powershell
-composer config repositories.hub-client path "C:/projects/01 projects/hub-client"
-composer require nothing-to-do/hub-client:^0.2
-```
-
-`composer.json` and `composer.lock` stay **changed but uncommitted** here (orchestrator's rule): the orchestrator commits
-the final requirement once the SDK is published. Everything else is committed. New packages: `nothing-to-do/hub-client`,
-`laravel/socialite`, `league/oauth1-client`. `composer audit` reports advisories in 20 packages, none of them new ones
-(laravel/framework, symfony/*, guzzle, livewire, …): see TODO.
+Since 2026-12-17 the SDK comes from GitHub: `Nburi/hub-client`, branch `0.2.x` (f1efa8d), constraint `^0.2@dev`
+(commit `58bc700`). **Tag v0.2.0 there and switch to `^0.2` before production.** New packages: `nothing-to-do/hub-client`,
+`laravel/socialite`, `league/oauth1-client`. `composer audit` is clean (guzzle 7.19.1 for GHSA-jxpx-53gf-mvvw).
 
 ## What was built
 
@@ -61,14 +53,34 @@ migration's `down()`.
 | F4 | **Inbox tasks stay editable** (sort, size, area) — title, notes, due and done follow the source on every delivery. | Read-only tasks (the Inbox is meant to be sorted). |
 | F5 | **New card „Konto“ with „Abmelden“** in the new settings; profile, password and deleting stay on `/profile` for now. | Waiting for a full account page in the new shell (the switch to the new app would leave nobody a way to log out). |
 | F6 | `api/hub/*` is **not in the public API reference** (it is the hub's protocol, with the hub's tokens). | Listing it next to the token API (people could not call it anyway). |
-| F7 | **Second step `appointments` not built** (calendar events as read-only appointments in the week plan). It needs a new kind of week-plan entry that counts against capacity; not in the manifest until it exists (contract 6.2). | Declaring it now (the hub would fail on it all the time). |
+| F7 | **Second step `appointments`: built 2026-12-17** (see „Termine aus dem Kalender“ below): an appointment is a read-only Termin of the week plan, its buffers count as busy, all-day ones take no hours. | A new kind of entry; all-day appointments as pause days. |
 
 ## Not done / open
 
 - The end-to-end run with the real hub and the other three apps (contract §9, persona passes a–f) was not done here: the
   hub and the apps run on the orchestrator's ports. All hub calls are covered with faked hub answers and keys.
-- `appointments` sink (second step), see F7.
-- `composer.json` / `composer.lock` uncommitted (SDK not published yet).
+- hub-client is a dev constraint until v0.2.0 is tagged.
+
+## Termine aus dem Kalender (second step, link 7, 2026-12-17)
+
+The sink `appointments` (`POST`/`PUT`/`DELETE /api/hub/sinks/appointments/{linkId}`, shape `dated-item`, `kinds: ["event"]`,
+in the manifest) takes the Kalender's own appointments. How they fit nothing-to-do's model:
+
+| Question | Decision |
+|---|---|
+| Where it lives | As a **Termin of the week plan**: a `schedule_events` row without category on its day, in the person's time (UTC from the hub is converted with the person's offset). So it is on the time line, in the week plan and on the day, like every Termin. |
+| Capacity and work time | Like every Termin it **cuts the work time** of a block it overlaps (fixed appointments win, `SlotCalculator`), so capacity, the crunch and the suggestions see it. Its **buffers count as busy** (the way there and back): `WeekPlanReader` reads such a row with its footprint (`occupied*`). The week grid shows the busy span and names the appointment's own time on its thread line. |
+| All-day appointments | **Not kept**: they take no hours (a holiday is a pause day, the person's call). A delivery that turns a timed appointment into an all-day one removes the row. |
+| Over midnight | A Termin lives on one day: an end on a later day stops at 24:00. No end: 60 minutes. |
+| Idempotent | Stored under the link id (`schedule_events.hub_link_id`, unique per person): a repeated delivery updates the same row; `DELETE` removes it (the Kalender is the truth, so a hard delete loses nothing). |
+| Read-only | `WeekPlanEditor::updateOnce` refuses it; opening it in the week plan shows „Dieser Termin kommt aus „Kalender“. Ändern kannst du ihn dort.“ with „In „Kalender“ öffnen“ (the delivered `url`). Deleting it here stays possible (contract 6.2: then pause the link in the hub). |
+| Loop protection | Never reported back: `HubReporter` leaves hub rows out of the `block` reports and the snapshot; it is no task, so never a `deadline`. |
+| The thread | „↳ aus Kalender · 20:00–20:30“ on the block, the source's name, colours and `url` kept (migration `2026_12_17_000003`, additive). |
+| Settings (6.3) | „Hierher: … Termine aus dem Kalender stehen in deinem Wochenplan und nehmen dort Arbeitszeit weg, mit dem Weg davor und danach; ändern kannst du sie im Kalender.“ |
+
+Tests: `AppointmentsSinkTest` (time zone, repeat, buffers cut the slots, no report back, all-day and delete, read-only
+with the thread and the link, bad deliveries, the settings text); `FamilyTest` checks the manifest against the
+family example with both sinks. Not run end to end: the Kalender app is not running here.
 
 ## End-to-end run with the hub (2026-12-17)
 

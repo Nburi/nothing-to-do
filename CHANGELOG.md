@@ -2,6 +2,15 @@
 
 Notable changes per version. Format of the version number: `docs/VERSIONING.md`.
 
+## 2.5.0_1 (2026-12-17)
+
+Termine aus dem Kalender (the hub's link 7, `docs/steps/family.md` › Termine aus dem Kalender).
+
+- New: appointments from the Kalender arrive through the hub as read-only Termine in the week plan. They show on the
+  time line, the week and the day, take the work time they overlap (with the way there and back) and say where they
+  come from („↳ aus Kalender“, a link back). All-day appointments take no hours. They are never reported back.
+- Changed: hub-client 0.2 comes from GitHub (dev constraint until v0.2.0 is tagged); guzzle 7.19.1 (security).
+
 ## 2.4.0_1 (2026-12-17)
 
 Fixes from the persona review (`docs/steps/persona-review.md`, branch `feature/focus-and-family`, part 4).

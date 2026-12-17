@@ -168,7 +168,7 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 - [x] Built: hub login next to Passport, accounts only via `hub_sub`, Konto card (Abmelden, connect / disconnect, Passwort festlegen), switcher in both layouts, logout via the hub, widgets deadlines / today / capture, emitters deadline / block with snapshots and loop protection, sink inbox with the thread, K4 „Erneut senden“. Notes: `docs/steps/family.md`.
 - [ ] Orchestrator: commit `composer.json` / `composer.lock` with the published SDK (`nothing-to-do/hub-client:^0.2` from GitHub, not the local path).
 - [ ] End-to-end run with the hub and the three other apps (hub `docs/family.md` §9, persona passes a–f).
-- [ ] Second step: sink `appointments` (calendar events as read-only appointments in the week plan, counting against capacity); into the manifest only once built.
+- [x] Second step: sink `appointments` built 2026-12-17 (`docs/steps/family.md` › Termine aus dem Kalender); in the manifest. Was: (calendar events as read-only appointments in the week plan, counting against capacity); into the manifest only once built.
 - [ ] `composer audit`: advisories in 20 existing packages (laravel/framework, symfony/*, guzzle, livewire, phpseclib, …), none from the SDK. Update them in their own change.
 - [ ] Niels: decisions F1–F7 in `docs/steps/family.md`.
 
