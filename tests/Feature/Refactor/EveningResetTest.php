@@ -64,6 +64,8 @@ class EveningResetTest extends TestCase
 
     public function test_the_first_visit_of_the_evening_shows_the_calm_reset_screen_over_the_board(): void
     {
+        // Hub family run: the evening offer is for someone who works in sessions.
+        \App\Models\PomodoroSession::query()->forceCreate(['user_id' => $this->user->id, 'state' => \App\Planning\Session\SessionState::idle()->toArray()]);
         $html = $this->actingAs($this->user)->get('/board')->assertOk()
             ->assertSee('data-reset="offer"', false)
             ->assertSee(['Zehn Minuten nur für dich.', '10:00', 'Duschen', 'Etwas essen', 'Kurz raus', 'Los', 'Überspringen'])

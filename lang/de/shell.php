@@ -265,6 +265,8 @@ return [
         'ideas_label' => 'Zum Beispiel',
         'ideas' => ['Duschen', 'Etwas essen', 'Kurz raus'],
         'go' => 'Los',
+        'never' => 'Nicht mehr anbieten',
+        'never_done' => 'Der Feierabend wird nicht mehr von selbst angeboten. Zeiten setzt du in den Einstellungen.',
         'skip' => 'Überspringen',
         'end_early' => 'Schon fertig',
         'running' => 'Läuft. Das Board wartet.',

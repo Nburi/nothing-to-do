@@ -65,6 +65,12 @@ class WeekFirstRun extends Component
     /** Only for an account without categories and blocks (Week shows it then). */
     public static function wanted(User $user): bool
     {
+        return $user->week_first_run_dismissed_at === null && self::possible($user);
+    }
+
+    /** An account without categories and blocks, where the first run fits (dismissed or not). */
+    public static function possible(User $user): bool
+    {
         return ! EventCategory::forUser($user)->exists()
             && ! EventTemplate::where('user_id', $user->id)->exists()
             && ! ScheduleEvent::where('user_id', $user->id)->exists();
@@ -216,6 +222,10 @@ class WeekFirstRun extends Component
 
     public function skip(): void
     {
+        // Hub family run: skipped is skipped for good, until „Mit Hilfe einrichten“ asks for it again.
+        if ($this->made === null) {
+            $this->user->forceFill(['week_first_run_dismissed_at' => now()])->save();
+        }
         $this->skipped = true;
         $this->dispatch('week-first-run-skipped');
     }

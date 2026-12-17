@@ -552,6 +552,7 @@ class User extends Authenticatable
             'planner_enabled' => 'boolean',
             'focus_pomodoro' => 'boolean',
             'show_time_tools' => 'boolean',
+            'week_first_run_dismissed_at' => 'datetime',
             'focus_timer_up' => 'boolean',
             'hidden_modules' => 'array',
             'onboarding_completed_at' => 'datetime',

@@ -82,6 +82,11 @@
                         class="rounded-card px-3 py-2 text-sm font-semibold text-ink-soft underline decoration-line underline-offset-4 transition hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60">
                         {{ __('shell.reset.skip') }}
                     </button>
+                    {{-- Hub family run: each prompt can be dismissed for good (times come back in the settings). --}}
+                    <button type="button" wire:click="neverOfferReset" wire:loading.attr="disabled" data-reset-never
+                        class="rounded-card px-3 py-1 text-xs text-ink-faint underline decoration-line underline-offset-4 transition hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60">
+                        {{ __('shell.reset.never') }}
+                    </button>
                 </div>
             @endif
         @endif

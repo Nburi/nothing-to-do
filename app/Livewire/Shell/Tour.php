@@ -25,7 +25,8 @@ class Tour extends Component
     {
         $user = Auth::user();
 
-        $this->open = $user !== null && ($user->needsShellTour() || request()->boolean('tour'));
+        // Hub family run: never over the settings (where „Abmelden“ is), unless asked for there with ?tour=1.
+        $this->open = $user !== null && (request()->boolean('tour') || ($user->needsShellTour() && ! request()->routeIs('shell.settings')));
     }
 
     public function finish(): void

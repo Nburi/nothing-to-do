@@ -123,6 +123,8 @@ class Board extends Component
         $this->touring = request()->filled('rundgang');
         $open = request()->query('open');
         $this->open = is_string($open) && in_array($open, Task::LISTS, true) ? $open : null;
+        // Hub family run: the „Deadlines“ widget opens „Demnächst fällig“ (/board?due=1).
+        $this->dueOpen = request()->boolean('due');
     }
 
     // ---- reads -------------------------------------------------------------------------------
@@ -157,7 +159,9 @@ class Board extends Component
         $stage = app(EveningReset::class)->stage($this->user, $this->resetRequested, $this->inSession(), $this->now);
 
         // Decision 5: „Nur Liste“ offers no „Feierabend“ by itself (asked for with ?reset=1, it still comes).
-        return $stage === ResetStage::Offer && ! $this->resetRequested && ($this->listOnly || $this->touring) ? ResetStage::Hidden : $stage;
+        // Hub family run: the daily prompts only for someone who works in sessions (or switched the time tools on).
+        return $stage === ResetStage::Offer && ! $this->resetRequested && ($this->listOnly || $this->touring || ! $this->usesFocus())
+            ? ResetStage::Hidden : $stage;
     }
 
     /**
@@ -675,8 +679,29 @@ class Board extends Component
     /** "Überspringen" or "Schon fertig": silent, nothing is counted (R2). */
     public function closeReset(): void
     {
+        // Hub family run: skipping the offer is the end of it; the battery question follows only a reset that ran.
+        $skipped = $this->resetStage === ResetStage::Offer;
         app(EveningReset::class)->close($this->user, CarbonImmutable::now());
+        if ($skipped) {
+            app(EveningReset::class)->answerBattery($this->user, null, CarbonImmutable::now());
+        }
         $this->fresh();
+    }
+
+    /** Hub family run: „Nicht mehr anbieten“ – no evening offer by itself on any day (times in the settings bring it back). */
+    public function neverOfferReset(): void
+    {
+        app(\App\Services\Planning\EveningNudge::class)->save($this->user, array_fill_keys(\App\Services\Planning\EveningNudge::WEEKDAYS, ''));
+        app(EveningReset::class)->close($this->user, CarbonImmutable::now());
+        app(EveningReset::class)->answerBattery($this->user, null, CarbonImmutable::now());
+        $this->fresh();
+        $this->notice = __('shell.reset.never_done');
+    }
+
+    /** Someone who has worked in a session at least once, or switched the time tools on. */
+    private function usesFocus(): bool
+    {
+        return (bool) $this->user->show_time_tools || \App\Models\PomodoroSession::where('user_id', $this->user->id)->exists();
     }
 
     /** The battery question at the end of the reset; "later" counts as Okay (G4). */

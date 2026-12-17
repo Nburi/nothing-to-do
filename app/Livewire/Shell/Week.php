@@ -109,6 +109,7 @@ class Week extends Component
     /** „Mit Hilfe einrichten“ in the empty hint: the first run again, from the start. */
     public function startFirstRun(): void
     {
+        $this->user->forceFill(['week_first_run_dismissed_at' => null])->save();
         $this->firstRun = WeekFirstRun::wanted($this->user);
         $this->firstRunKey++;
     }

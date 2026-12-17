@@ -264,6 +264,8 @@ return [
         'ideas_label' => 'For example',
         'ideas' => ['Shower', 'Eat something', 'Step outside'],
         'go' => 'Go',
+        'never' => 'Do not offer again',
+        'never_done' => 'Calling it a day is not offered by itself any more. Set times in the settings.',
         'skip' => 'Skip',
         'end_early' => 'Done already',
         'running' => 'Running. The board can wait.',

@@ -114,7 +114,7 @@
                     <p class="text-sm text-ink-soft"><span class="hidden wb:inline">{{ __('week.empty.draw_desk') }}</span><span class="wb:hidden">{{ __('week.empty.draw_phone') }}</span></p>
                     @if ($categories->isEmpty())
                         <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-                            @if (\App\Livewire\Shell\WeekFirstRun::wanted($this->user))
+                            @if (\App\Livewire\Shell\WeekFirstRun::possible($this->user))
                                 {{-- R1: after „Überspringen“ the first run can come back. --}}
                                 <button type="button" wire:click="startFirstRun" class="text-sm font-semibold text-accent-ink underline underline-offset-4" data-first-run-again>{{ __('week.first_run.again') }}</button>
                             @endif
