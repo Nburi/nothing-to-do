@@ -49,19 +49,20 @@ address, not a text), help-centre articles in the database (the admin edits them
 
 - `resources/js/capture-date.js` reads a date in the text while typing: heute, morgen, übermorgen, weekdays
   (Montag, Mo, Mo.), „nächsten Freitag“, 12.1. / 12.01. / 12.1.27 / 12.1.2027, „31. März“, 2027-01-12,
-  „in 3 Tagen“, „in 2 Wochen“. The words before it decide the kind: „muss bis“, „spätestens“, „bis“ → Muss bis;
-  „wäre schön bis“, „am besten bis“, „gern bis“ → Wäre schön bis; a bare date → Wäre schön bis.
+  „in 3 Tagen“, „in 2 Wochen“. The words before it decide the kind: „muss bis“, „spätestens“, „bis“ and „am“ (a
+  named day: a test, an appointment) → Muss bis; „wäre schön bis“, „am besten bis“, „gern bis“ → Wäre schön bis; a
+  bare date („Arzt morgen“) → Wäre schön bis.
 - Rather nothing than wrong: no date after „ab“, „seit“, „jeden“, „Herr“, „Frau“ …; „am Morgen“ / „heute Morgen“
   are times of day; the short weekdays only after a marker or at the very end („So“ and „Do“ only after a marker);
   no date in the past; no match if nothing would be left as the title. A weekday is its next one (on a Friday
-  „bis Freitag“ is in seven days).
+  „bis Freitag“ is in seven days); „nächsten Freitag“ is the Friday of next week, „kommenden Freitag“ the next one.
 - The chip under the line shows the kind (two buttons, one tap apart), the date („Fr 18.12.“), × („Kein Datum“,
   stays off for these words) and „Erkannt aus „bis Freitag““. On save the date words leave the title.
 - „Datum“ (sheet) or the calendar button (top-bar line) picks a date by hand: today and the next six days, or any
   date. Not for „Erinnerung“, which has its own day.
 - The server never reads the text: it takes `due_on` + `due_kind` (validated: a date, not in the past, hard or
   soft) and says it in the answer („In der Inbox. Muss bis morgen.“).
-- Tests: `tests/js/capture-date.test.js` (40 cases, `npm run test:js`, also in CI) and `CaptureDueTest`.
+- Tests: `tests/js/capture-date.test.js` (44 cases, `npm run test:js`, also in CI) and `CaptureDueTest`.
 
 ## 1 Engpass ohne Fokuszeit für einen Bereich
 
@@ -139,3 +140,70 @@ empty hint, on Zeitplan and Wochenplan, the same on the Werkbank and the phone.
 - `#abschalten` stays as the settings anchor (an address).
 - EN wording for the deadline kinds: „Due by“ / „Nice by“.
 - The recognised date shows „morgen“ for tomorrow (not „Fr 18.12.“); say if both should show.
+
+## Review (2026-12-17)
+
+### R1 phone (fs-ablauf-tester, Sonnet, 390×844)
+
+| Finding | Severity | State |
+|---|---|---|
+| A recognised date changed by hand left its words in the title („Steuern bis Freitag“) | medium | fixed: the words still leave the title; the chip says „Aus dem Titel genommen: „bis Freitag““ |
+| The chip said only „morgen“, no weekday; „12.1.“ without year | medium | fixed: „morgen, Fr 18.12.“, the year when it is not this one |
+| Bare dates are „Wäre schön bis“, the date by hand was „Muss bis“: read as a sticky toggle | medium | fixed: by hand starts as „Wäre schön bis“ too; only „muss“, „spätestens“, „bis“ make „Muss bis“ |
+| A past date by hand: no chip, no word | medium | fixed: „Dieses Datum ist schon vorbei.“ |
+| After „Selbst einrichten“ no way back to the first run; the done card still said „Schritt 2 von 2“ | medium | fixed: „Überspringen, ich richte es selbst ein“, the empty hint offers „Mit Hilfe einrichten“, the done card says „Wochenplan“ |
+| Default 18:00–19:30 unexplained | low | fixed: „drei Sessions zu 25 Minuten mit Pausen“ |
+| Tours: „Esc“ on a phone; „Zieh … auf“ on a phone; step „Was jetzt dran ist“ promised buttons a list-only board has not; „Nur Liste“ unclear; a reload restarted the tour | medium | fixed: texts for both devices, title „Nur eine Liste (ohne Wochenplan)“, the URL is cleaned again after a page change |
+| „Wartet auf auf nichts“ in the step menu | medium | fixed: „nichts“ |
+| „Desk“ in the phone tabs | low | fixed: „Board“ |
+| Phone header „Session läuft“ while paused | medium | fixed: „Session pausiert“ |
+| „Mo anrufen“ gives no chip | low | as designed (a short weekday in front could be a name) |
+| Full board: „Meins behalten“, „Pausentage“, crunch line unexplained; the plus button covers a step's start on the phone; „1 erledigt heute“ cut at the left | medium | open (older, not part of these decisions) |
+
+### R4 Thomas, 48, wants a plain list (fs-nutzer-simulant, Opus, laptop)
+
+Goal reached in about three minutes: account, eight entries (two with dates, both recognised: „Steuererklärung bis
+31. März“ → „muss bis 31.3.“, „Garage räumen am Samstag“ → „wäre schön bis 19.12.“), two ticked off with
+„Rückgängig“. Nothing pushed itself on him: no time line, battery, Feierabend or pop-up. What still felt like more
+than a list: the words in the old three-step introduction and in the settings (Pomodoro-Rhythmus, Kategorien,
+Fokuszeit), the empty columns next to the Inbox and the green „Sortieren (6)“. „am Samstag“ as „wäre schön bis“ is the
+designed meaning (the app has deadlines, no „planned for“ date); open for Niels whether „am …“ should rather set no
+kind at all. Older, not part of these decisions: the next row slides under the pointer after ticking one off and shows
+its hover check.
+
+### R4 Lina, 16, pupil, phone (fs-nutzer-simulant, Opus)
+
+Goal reached in about three minutes: five dated entries, all with the right day in the end; the chip „Mo 21.12. ·
+Aus dem Titel genommen: „am Montag““ was clear and one tap fixed what was wrong. Fixed after her run:
+
+| Finding | State |
+|---|---|
+| „nächsten Freitag“ on a Thursday became tomorrow; she meant next week's | fixed: „nächsten …“ is the day of next week (Mon–Sun), „kommenden …“ the next one |
+| „Mathe-Test am Montag“ came as „Wäre schön bis“ | fixed: „am …“ names a fixed day → „Muss bis“ (Thomas' „Garage räumen am Samstag“ now too; open for Niels) |
+| In Rundgänge she tapped „Rundgang ansehen“ and got the old three-step introduction again | fixed: that button is now „Einführung nochmal ansehen“, under the six tours |
+| The Inbox keeps capture order, not date order | older, as designed (sorting happens when leaving the Inbox) |
+
+### R4 Luca, 19, apprentice with a side project, laptop (fs-nutzer-simulant, Opus)
+
+Partly reached. „Wartet auf“ in his project worked at once (grey step, „wartet auf: …“), „Ohne Takt weiter“ was
+„genau das“, the 20-minute session too. Found:
+
+| Finding | State |
+|---|---|
+| The „Rückgängig“ after „Session beenden“ was gone before he got there; ▶ then started a new 25-minute session | fixed: the toast stays 15 s, and the board keeps a quiet „„…“ weitermachen (Session von eben)“ for ten minutes; a new start (any way) ends the way back, so an old session never comes back over a newer one |
+| A loose task on the board has no „Wartet auf“ | as decided (8: only inside a project or group) |
+| Before working: the evening „Feierabend“ screen and the battery question | older, as designed (the evening offer) |
+| A „25 min“ chip looked outlined while „Offen“ was chosen | not reproduced (likely the keyboard focus ring) |
+| The counts over the columns changed after setting „Wartet auf“ | older: a waiting step leaves the board bundle and the next one shows |
+
+### R2 fix check (fs-fix-verifizierer, Sonnet)
+
+All eight fixes of R1/R4 confirmed in the browser (date chip and title, year, „am“ / „nächsten“, date by hand and a
+past date, first run again and its done card, tour texts and no restart on reload, „nichts“, „Board“ / „Woche“,
+„Session pausiert“, toast 15 s and „… weitermachen“). Found and fixed after it:
+
+| Finding | State |
+|---|---|
+| A past date left in the date field made the capture form invalid; Enter then did nothing, without a word | fixed: the field is emptied with the message, and it no longer belongs to the form |
+| A session ended while paused came back paused, but the line said „läuft weiter“ | fixed: „Die Session ist zurück, pausiert. Mit „Weiter“ läuft sie.“ |
+| A new account sees the old three-step introduction over the week plan's first run | older introduction, as designed (it opens once on the first page); noted |
