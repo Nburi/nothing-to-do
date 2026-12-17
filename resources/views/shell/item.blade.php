@@ -113,7 +113,7 @@
     @php
         $flagClass = implode(' ', array_filter([
             'task-action size-7 wb:size-9 wb:bg-surface',
-            $canStart ? 'wb:right-[3.125rem]' : 'wb:right-1.5',
+            $canStart ? 'wb:right-[3.5rem]' : 'wb:right-1.5',
             $marked ? 'bg-warn-soft text-warn hover:brightness-95' : 'text-ink-faint hover:bg-warn-soft hover:text-warn',
         ]));
     @endphp
@@ -126,7 +126,7 @@
         $menuClass = implode(' ', [
             'grid size-7 wb:size-9 shrink-0 cursor-pointer place-items-center rounded-full text-ink-faint transition hover:bg-paper hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent',
             'wb:absolute wb:top-1.5 wb:m-0 wb:bg-surface wb:opacity-0 wb:shadow-card wb:group-hover:opacity-100 wb:group-focus-within:opacity-100 wb:focus-visible:opacity-100',
-            $canStart ? 'wb:right-[5.875rem]' : 'wb:right-[3.125rem]',
+            $canStart ? 'wb:right-[6.25rem]' : 'wb:right-[3.125rem]',
         ]);
     @endphp
     @include('shell.item-menu', ['task' => $task, 'layout' => $layout, 'mode' => $mode, 'trigger' => $menuClass])
@@ -135,6 +135,12 @@
     @if ($canStart)
         @php
             $startClass = 'task-action size-10 bg-accent-soft text-accent-ink hover:brightness-95 wb:size-9 wb:right-1.5 wb:bg-surface wb:text-ink-faint wb:hover:bg-accent-soft wb:hover:text-accent-ink wb:hover:brightness-100 disabled:hover:bg-transparent';
+            // 4.5 round 4 (TESTBERICHT C192): on the board the desktop Start is always there, quiet, in the row
+            // like on the phone (not a hover icon over the title). In a session the rows' Start is disabled,
+            // so there it stays a hover icon instead of a column of greyed-out buttons.
+            if ($mode === 'board') {
+                $startClass .= ' wb:static wb:opacity-100 wb:shadow-none';
+            }
             $startTitle = ($locked ?? false) ? __('shell.session.not_now') : __('shell.start_this');
         @endphp
         @if ($mode === 'board')

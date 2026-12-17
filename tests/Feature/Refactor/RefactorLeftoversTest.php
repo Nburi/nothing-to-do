@@ -108,6 +108,31 @@ class RefactorLeftoversTest extends TestCase
             ->assertSee('Alle zeigen (+ 3)');
     }
 
+    /**
+     * 4.5 round 4 (C192): on the desktop board every startable row shows its Start in the row, not only on
+     * hover; in a session the rows' (disabled) Start stays a hover icon.
+     */
+    public function test_c192_the_row_start_is_visible_on_the_desktop_board(): void
+    {
+        $this->task('Brot kaufen');
+        $this->task('Bericht schreiben', 'tasks', ['size' => Size::Short]);
+        $this->task('Idee', 'later');
+
+        $html = Livewire::actingAs($this->user)->test(Board::class)->html();
+        $visible = substr_count($html, 'wb:static wb:opacity-100 wb:shadow-none');
+
+        // Each startable row is drawn for the Werkbank column and the Stapel sheet; Later has no Start.
+        $this->assertSame(4, $visible);
+
+        $session = Livewire::actingAs($this->user)->test(Board::class)
+            ->call('start', Task::where('title', 'Bericht schreiben')->value('id'))->html();
+        preg_match_all('/<li\s+wire:key="(?:werkbank|stapel)-session-[^"]*item-\d+".*?<\/li>/s', $session, $rows);
+        $this->assertNotEmpty($rows[0], 'the session panels list rows');
+        foreach ($rows[0] as $row) {
+            $this->assertStringNotContainsString('wb:static', $row, 'a session row keeps its Start as a hover icon');
+        }
+    }
+
     /** 4.5 #7: the list of what is shown is server-written; the browser cannot set it. */
     public function test_4_5_7_show_all_cannot_be_set_from_the_browser(): void
     {

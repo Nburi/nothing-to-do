@@ -194,7 +194,7 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 ## Review findings pass (feature/review-findings, 2026-12-01)
 - [x] Open lists O1 to O20 (3.6) and 1 to 28 (4.5) worked off; every item is fixed, decided or listed in `docs/steps/3.6-review.md` and `docs/steps/4.5-review.md`. Round 4 of 4.5 ran (B141, B142).
 - [ ] Niels: TESTBERICHT C190 to C192 (calm after Fertig at battery Leer, areas page, the three round 4 points that are his call).
-- [ ] Still open: ~~O17 (layout at about 1037 px)~~ fixed on `feature/focus-and-family`, 4.5 #14 (first run of an empty account), ~~„Alle zeigen“ for lists over 40 items~~ built, ~~the dock label „Wicht…“~~ fixed, a „Woche geht auf“ line, a visible Play on every desktop row.
+- [ ] Still open: ~~O17 (layout at about 1037 px)~~ fixed on `feature/focus-and-family`, 4.5 #14 (first run of an empty account), ~~„Alle zeigen“ for lists over 40 items~~ built, ~~the dock label „Wicht…“~~ fixed, a „Woche geht auf“ line, ~~a visible Play on every desktop row~~ built (own commit, C192 decides).
 
 ## Known issues carried over
 - ~~`lang/` ... validation messages are still English~~ Done in the shell since phase 2 (locale `de`, `lang/de/validation.php`); in 5.1 the locale is per user and `LangParityTest` keeps `de` and `en` in step.
