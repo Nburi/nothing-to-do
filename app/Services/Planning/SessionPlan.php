@@ -61,9 +61,9 @@ final readonly class SessionPlan
             $currentLeft,
             $upcoming,
             $currentLeft + (int) $upcoming->sum('minutes'),
-            // floor, like the timer's mm:ss; but the last seconds still count as 1, so the plan never says „Zeit um“
-            // while the timer still runs (persona review R0a).
-            $left === null ? null : ($left > 0 ? max(1, intdiv($left, 60)) : 0),
+            // Rounded up (persona review R0a/R1): a plan that just fits is not „1 min mehr geplant“ seconds after the start,
+            // and the plan never says „Zeit um“ while the timer still runs.
+            $left === null ? null : intdiv($left + 59, 60),
             $currentOver,
         );
     }

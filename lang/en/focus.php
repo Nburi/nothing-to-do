@@ -140,6 +140,7 @@ return [
         'blocker_planned' => 'It takes its place in the plan.',
         'blocker_first' => 'It will be suggested first.',
         'waiting' => '“:title” rests until :day.',
+        'waiting_deadline' => '“:title” rests until :day – sooner, because its deadline is then.',
         'not_today' => '“:title” comes back tomorrow.',
         'too_big' => '“:title” waits on its first piece “:piece”. It is planned in.',
         'not_needed' => '“:title” is deleted.',

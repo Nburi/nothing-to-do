@@ -140,6 +140,7 @@ return [
         'blocker_planned' => 'Es steht an seiner Stelle im Plan.',
         'blocker_first' => 'Es wird zuerst vorgeschlagen.',
         'waiting' => '„:title“ ruht bis :day.',
+        'waiting_deadline' => '„:title“ ruht bis :day – früher, weil die Frist dann ist.',
         'not_today' => '„:title“ kommt morgen wieder.',
         'too_big' => '„:title“ wartet auf das erste Stück „:piece“. Es ist eingeplant.',
         'not_needed' => '„:title“ ist gelöscht.',

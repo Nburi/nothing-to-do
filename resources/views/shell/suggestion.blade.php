@@ -72,9 +72,14 @@
     @elseif ($s->status === \App\Services\Planning\SuggestionStatus::OutsideBlocks)
         <span class="font-mono text-[11px] font-medium uppercase tracking-widest text-ink-faint">{{ __('shell.outside_blocks.eyebrow') }}</span>
         <h2 class="font-display text-[20px] leading-tight text-ink" style="font-weight: var(--t-dw)">{{ __('shell.outside_blocks.title') }}</h2>
-        <p class="text-sm text-ink-soft">
-            {{ $s->nextBlockAt ? __('shell.outside_blocks.next', ['when' => $this->whenLabel($s->nextBlockAt)]) : __('shell.outside_blocks.none') }}
+        {{-- Persona review R1: an account without any block hears how to get suggestions, not „kein Block mehr heute“. --}}
+        @php($noPlan = $s->nextBlockAt === null && ! $this->user->eventTemplates()->exists() && ! $this->user->scheduleEvents()->whereNotNull('category_id')->exists())
+        <p class="text-sm text-ink-soft" @if ($noPlan) data-no-plan @endif>
+            {{ $s->nextBlockAt ? __('shell.outside_blocks.next', ['when' => $this->whenLabel($s->nextBlockAt)]) : ($noPlan ? __('shell.outside_blocks.no_plan') : __('shell.outside_blocks.none')) }}
         </p>
+        @if ($noPlan)
+            <a href="{{ route('shell.week') }}" wire:navigate class="self-start text-sm font-semibold text-accent-ink underline decoration-line underline-offset-4 hover:decoration-accent focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">{{ __('shell.outside_blocks.open_plan') }}</a>
+        @endif
         <p class="text-sm text-ink-faint">{{ __('shell.outside_blocks.manual') }}</p>
         @if (($idea ?? null)?->status === \App\Services\Planning\IdeaStatus::Deadlines)
             {{-- Step 3.4: free time, but deadline work is not covered; say why there is no idea. --}}

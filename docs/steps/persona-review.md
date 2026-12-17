@@ -63,3 +63,23 @@ with data and empty states, the settings text and the version were all seen work
 | side | The hub logout URL carries `id_token_hint` (a JWT with name and email) in the query string | note | OIDC standard; for the hub owner. |
 | side | The switcher lists Agenda and Voci even when they do not run | note | the hub's list; nothing to do here. |
 
+### R1 Flow, desktop 1280 (fs-ablauf-tester, empty / full / misused, 13 min)
+
+No finding blocks or loses data. Worked: capture with C (empty input gets an inline message, 437 characters with
+umlauts and emoji are kept), sorting by keyboard, delete and undo, double clicks finish one task only, a reload keeps the
+session, the block form's inline errors.
+
+| # | Finding | Severity | State |
+|---|---|---|---|
+| R1d-M1 | „Wartet auf …“ lets a task with a hard deadline sleep past it, without a word | medium (near high) | fixed: it comes back on its hard deadline at the latest; the notice says „– früher, weil die Frist dann ist“ (also through the API, same service). |
+| R1d-M2 | Empty account: the way to the first work block crosses several pages with contradicting hints (crunch panel „im Wochenplan anlegen“, the Zeitplan „Zuerst Kategorien anlegen (Einstellungen)“, a link that leaves the block form, no way back after creating a category) | medium | open for Niels (first-run flow of the week plan; ties in with 4.5 #14). |
+| R1d-M3 | „Woche“ opens „Zeitplan“; the repeating plan is the tab „Wochenplan“; both have „+ Block“ with other defaults (Termin vs category) and other buttons | medium | open for Niels (information architecture of the week pages). |
+| R1d-M4 | „Pomodoro“ means two things: the person's rhythm switch and the category switch „Pomodoro-Sessions · Arbeitszeit“; a session without pomodoro can only be chosen in the settings | medium | open for Niels (wording of the category switch). |
+| R1d-M5 | „1 min mehr geplant, als Zeit bleibt.“ appears 15 s after starting a plan that fits exactly | medium | fixed: the time left is rounded up. |
+| R1d-M6 | After sorting: „Das Board schlägt dir jetzt etwas vor.“, but outside a block it suggests nothing | medium | fixed: „In deinen Arbeitsblöcken schlägt dir das Board vor, was dran ist.“ |
+| R1d-M7 | At 03:30 in an account without blocks: „Heute kommt kein Arbeitsblock mehr. Der Rest des Abends gehört dir.“ | medium | fixed: without any block the card says how to get suggestions and links „Wochenplan öffnen“; otherwise „Der Rest des Tages gehört dir.“ |
+| R1d-M8 | The To-do session preview says „2 · 20 min“, the started plan has 3 tasks and 30 min (the plan fills the 25 minutes) | medium | open for Niels (should the preview show the fill-up?). |
+| R1d-M9 | The To-dos column is hard to read: „+3 To-dos warten“ with 2 visible (the third sits in „Wichtig“), „Heute im Block“ lists Tasks too | medium | open for Niels. |
+| R1d-M10 | A running session is invisible on the project pages; their Start buttons are disabled with the reason only in a tooltip | medium | open. |
+| R1d-low | English size and phase labels (IN SESSION, Quick/Short/Long/Block); „Pausetage …“ vs „Pausentage“; „Akku: Okay“ is cryptic without a click; the board time line colours blocks unlike the week plan; „Session beenden“ without feedback; in the remove panel „Ohne Grund rausnehmen“ is the dark main button; after „Beiseitelegen“ the search opens by itself; a dangling „BM ·“ before a line break; hover icons over the title (C192); toasts sometimes top, sometimes bottom (bottom ones cover „Session starten“); 21× `day is not defined` in the console after leaving the week page (nothing visible) | low | open, listed for the next pass; the Laravel tab title is fixed (R0b-3). |
+

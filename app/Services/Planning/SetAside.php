@@ -74,6 +74,14 @@ final class SetAside
                     ])->validate();
                     $note = trim((string) ($data['note'] ?? '')) ?: null;
                     $until = CarbonImmutable::parse($today)->addDays((int) $data['days'])->toDateString();
+                    // Persona review R1: a hard deadline is never slept through. The task comes back on its deadline at the
+                    // latest (tomorrow at the earliest), and the notice says why it comes back sooner.
+                    $planned = $task->toPlannedTask();
+                    $hard = $planned->bindingIsHard() ? $planned->bindingDeadline() : null;
+                    if ($hard !== null && $until > $hard) {
+                        $until = max(CarbonImmutable::parse($today)->addDay()->toDateString(), $hard);
+                        $record['capped'] = true;
+                    }
                     $task->forceFill(['snoozed_until' => $until, 'waiting_for' => $note])->save();
                     $record['title'] = $until;
                     break;

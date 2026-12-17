@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Planning\Size;
 use App\Services\FocusSession;
 use App\Services\Planning\DueSoon;
+use App\Services\Planning\SetAside;
 use App\Services\Planning\WeekPlanEditor;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -144,5 +145,52 @@ class PersonaReviewTest extends TestCase
     {
         $this->assertStringContainsString(':data-open="open"', file_get_contents(resource_path('views/shell/family-apps.blade.php')));
         $this->assertStringContainsString('header:has([data-family-apps][data-open="true"])', file_get_contents(resource_path('css/app.css')));
+    }
+
+    /** R1d M1: „Wartet auf …“ never lets a task sleep past its hard deadline; it comes back on that day. */
+    public function test_r1_waiting_never_sleeps_past_a_hard_deadline(): void
+    {
+        $journal = $this->task('Lehrjournal', attrs: ['hard_deadline' => '2026-11-10']);
+        $soft = $this->task('Vortrag', attrs: ['soft_deadline' => '2026-11-10']);
+
+        $record = app(SetAside::class)->apply($this->user, $journal->id, 'waiting', ['days' => 3]);
+        $this->assertSame('2026-11-10', $journal->fresh()->snoozed_until->toDateString());
+        $this->assertTrue($record['capped'] ?? false);
+
+        app(SetAside::class)->apply($this->user, $soft->id, 'waiting', ['days' => 3]);
+        $this->assertSame('2026-11-12', $soft->fresh()->snoozed_until->toDateString(), 'a soft date does not hold it back');
+        $this->assertNotSame(__('focus.notice.waiting_deadline'), 'focus.notice.waiting_deadline');
+    }
+
+    /** R1d M5: a plan that just fits the session is not „1 min mehr geplant“ seconds after the start. */
+    public function test_r1_a_plan_that_fits_is_not_over_a_few_seconds_in(): void
+    {
+        $this->user->forceFill(['focus_pomodoro' => false])->save();
+        $a = $this->task('A', 'todos', ['size' => Size::Quick]);
+        $sessions = app(FocusSession::class);
+        $sessions->start($this->user, $a->id);
+        $sessions->setLength($this->user->fresh(), 25);
+
+        $this->travel(15)->seconds();
+        $plan = $sessions->plan($this->user->fresh(), $sessions->current($this->user->fresh()));
+
+        $this->assertSame(25, $plan->workMinutesLeft);
+        $this->assertSame(0, $plan->overBy());
+    }
+
+    /** R1d M7: outside blocks an account without any block hears how to get suggestions, with a link to the week plan. */
+    public function test_r1_an_account_without_blocks_is_told_how_to_get_suggestions(): void
+    {
+        $fresh = User::factory()->create(['timezone_offset' => 1, 'timezone_auto_dst' => true]);
+        Task::forceCreate(['user_id' => $fresh->id, 'title' => 'Erste Aufgabe', 'list' => 'tasks', 'size' => Size::Short]);
+
+        Livewire::actingAs($fresh)->test(Board::class)
+            ->assertSeeHtml('data-no-plan')
+            ->assertSee('Du hast noch keinen Arbeitsblock.')
+            ->assertSee('Wochenplan öffnen')
+            ->assertDontSee('Der Rest des Abends gehört dir.');
+
+        $this->travelTo(CarbonImmutable::parse('2026-11-13 23:00', 'Europe/Zurich'));
+        Livewire::actingAs($this->user)->test(Board::class)->assertDontSeeHtml('data-no-plan');
     }
 }

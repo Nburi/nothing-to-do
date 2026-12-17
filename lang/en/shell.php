@@ -139,7 +139,9 @@ return [
         'eyebrow' => 'Free right now',
         'title' => 'No work block right now',
         'next' => 'The next one starts :when.',
-        'none' => 'No work block left today. The rest of the evening is yours.',
+        'none' => 'No work block left today. The rest of the day is yours.',
+        'no_plan' => 'You have no work block yet. Set in the week plan when you want to work, and the board suggests what is next in that time.',
+        'open_plan' => 'Open the week plan',
         'manual' => 'Want to anyway? Start a task straight from a list.',
     ],
     'empty_board' => [

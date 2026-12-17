@@ -42,7 +42,7 @@ return [
     'undo' => 'Undo',
     'undone' => 'Back in the Inbox.',
     'done_title' => 'Inbox is empty',
-    'done_body' => 'Everything has a place. The board suggests something now.',
+    'done_body' => 'Everything has a place. In your work blocks the board suggests what is next.',
     'back_to_board' => 'To the board',
     'gone' => 'That was sorted already. On to the next one.',
     'errors' => [

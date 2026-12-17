@@ -140,7 +140,9 @@ return [
         'eyebrow' => 'Gerade frei',
         'title' => 'Gerade kein Arbeitsblock',
         'next' => 'Der nächste beginnt :when.',
-        'none' => 'Heute kommt kein Arbeitsblock mehr. Der Rest des Abends gehört dir.',
+        'none' => 'Heute kommt kein Arbeitsblock mehr. Der Rest des Tages gehört dir.',
+        'no_plan' => 'Du hast noch keinen Arbeitsblock. Lege im Wochenplan fest, wann du arbeiten willst, dann schlägt dir das Board in dieser Zeit vor, was dran ist.',
+        'open_plan' => 'Wochenplan öffnen',
         'manual' => 'Willst du trotzdem? Starte eine Aufgabe direkt aus einer Liste.',
     ],
     'empty_board' => [
