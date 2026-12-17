@@ -63,7 +63,7 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 - [ ] Outside blocks, the plain card says "Der Rest des Abends gehört dir." also in the morning and next to the 3.4 deadline line ("Keine Idee aus Später, solange …"); the copy could say less there.
 - [ ] 3.5 Beta 2 (two weeks of tired evenings, Niels).
 - [x] 3.6 review rounds 0 to 4 of phase 3 (2026-12-01, `feature/review-3-6`): 12 findings fixed with tests (`Review36Test`), 20 left open with severity in `docs/steps/3.6-review.md` (O1–O20, none loses data). Niels to decide O4, O5, O6, O15 (C172) and check C170, C171, C173.
-- [ ] 3.6 open, worth a pass soon: O2 Save stays disabled after a 500 on the nudge card (cause not found), O8/O9 peek tab and hover-only Start on list rows, O11 Done has no undo, O17 layout at ~1037 px.
+- [x] 3.6 open, worth a pass soon: O2, O8/O9 and O11 fixed on `feature/review-findings`; O17 fixed on `feature/focus-and-family` (all in `docs/steps/3.6-review.md`).
 
 ## Refactor: phase 4, step 4.1 (2026-11-17)
 - [x] 4.1 Week plan editor (`feature/week-editor`): Zeitplan `/board/week`, Wochenplan `/board/week/plan`, drawing, pause calendar, undo, categories in the settings. Notes in `docs/steps/4.1.md`.
@@ -175,7 +175,7 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 ## Part 3 of the overnight run (paused 2026-12-17 ~00:42 at 84 % of the 5-hour limit)
 - [x] Audits: `5fb1cf6` (npm + composer within ranges, audits clean; composer.lock uncommitted with the SDK).
 - [x] End-to-end with the hub: `e832676`, `docs/steps/family.md` (passes b, c, d, widgets, reports). Hub left running as 4 processes behind the proxy on 8190 (+ hub queue worker); this app on 8101 with its queue worker.
-- [ ] Next after "WEITER", one commit each with tests: O17 (layout at ~1037 px), O2 (nudge card: saving stays disabled after a 500), O8/O9 (peek tab; Start only on hover in list rows), O11 (Fertig without Rückgängig), 4.5 #14 (first start of an empty account), „Alle zeigen“ for lists over 40, dock label „Wicht…“, a visible Play in every desktop row; cheap API gaps.
+- [ ] Next after "WEITER", one commit each with tests: ~~O17 (layout at ~1037 px)~~ done; O2, O8/O9 and O11 were already fixed on `feature/review-findings` (`docs/steps/3.6-review.md`), only the line in 3.6 above was stale; 4.5 #14 (first start of an empty account), „Alle zeigen“ for lists over 40, dock label „Wicht…“, a visible Play in every desktop row; cheap API gaps.
 - [ ] E2E pass (a) (register here, then connect) in the browser.
 
 ## Open questions for Niels
@@ -194,7 +194,7 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 ## Review findings pass (feature/review-findings, 2026-12-01)
 - [x] Open lists O1 to O20 (3.6) and 1 to 28 (4.5) worked off; every item is fixed, decided or listed in `docs/steps/3.6-review.md` and `docs/steps/4.5-review.md`. Round 4 of 4.5 ran (B141, B142).
 - [ ] Niels: TESTBERICHT C190 to C192 (calm after Fertig at battery Leer, areas page, the three round 4 points that are his call).
-- [ ] Still open: O17 (layout at about 1037 px), 4.5 #14 (first run of an empty account), „Alle zeigen“ for lists over 40 items, the dock label „Wicht…“, a „Woche geht auf“ line, a visible Play on every desktop row.
+- [ ] Still open: ~~O17 (layout at about 1037 px)~~ fixed on `feature/focus-and-family`, 4.5 #14 (first run of an empty account), „Alle zeigen“ for lists over 40 items, the dock label „Wicht…“, a „Woche geht auf“ line, a visible Play on every desktop row.
 
 ## Known issues carried over
 - ~~`lang/` ... validation messages are still English~~ Done in the shell since phase 2 (locale `de`, `lang/de/validation.php`); in 5.1 the locale is per user and `LangParityTest` keeps `de` and `en` in step.
