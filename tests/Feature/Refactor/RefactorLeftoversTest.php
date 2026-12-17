@@ -6,7 +6,9 @@ use App\Livewire\Shell\Board;
 use App\Models\EventCategory;
 use App\Models\Task;
 use App\Models\User;
+use App\Planning\ResetStage;
 use App\Planning\Size;
+use App\Services\Planning\EveningReset;
 use App\Services\Planning\WeekPlanEditor;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -131,6 +133,42 @@ class RefactorLeftoversTest extends TestCase
         foreach ($rows[0] as $row) {
             $this->assertStringNotContainsString('wb:static', $row, 'a session row keeps its Start as a hover icon');
         }
+    }
+
+    /**
+     * 4.5 #14: a brand-new account with no task and no block sees its board first: the evening reset (and the
+     * battery question at its end) is not offered on its first evening. The nudge link still asks for it, and
+     * from the second evening it is offered as usual.
+     */
+    public function test_4_5_14_an_empty_account_is_not_offered_the_reset_on_its_first_evening(): void
+    {
+        $reset = app(EveningReset::class);
+        $this->travelTo(CarbonImmutable::parse('2026-11-09 19:00', 'Europe/Zurich'));
+        $fresh = User::factory()->create(['timezone_offset' => 1, 'timezone_auto_dst' => true]);
+        $this->travelTo(CarbonImmutable::parse('2026-11-09 21:00', 'Europe/Zurich'));
+
+        $this->assertSame(ResetStage::Hidden, $reset->stage($fresh));
+        $this->assertSame(ResetStage::Offer, $reset->stage($fresh, requested: true), 'the nudge link still asks');
+        Livewire::actingAs($fresh)->test(Board::class)->assertSeeHtml('data-reset="hidden"');
+
+        $this->travelTo(CarbonImmutable::parse('2026-11-10 21:00', 'Europe/Zurich'));
+        $this->assertSame(ResetStage::Offer, $reset->stage($fresh), 'from the second evening as usual');
+    }
+
+    /** 4.5 #14: an account made today that already has a task or a block gets the reset as before. */
+    public function test_4_5_14_a_new_account_with_a_task_or_a_block_gets_the_reset(): void
+    {
+        $reset = app(EveningReset::class);
+        $this->travelTo(CarbonImmutable::parse('2026-11-09 19:00', 'Europe/Zurich'));
+        $withTask = User::factory()->create(['timezone_offset' => 1, 'timezone_auto_dst' => true]);
+        Task::forceCreate(['user_id' => $withTask->id, 'title' => 'Erste Aufgabe', 'list' => 'inbox']);
+        $withBlock = User::factory()->create(['timezone_offset' => 1, 'timezone_auto_dst' => true]);
+        (new WeekPlanEditor)->addRepeating($withBlock, [1], '19:30', '21:30', EventCategory::factory()->for($withBlock)->pomodoro()->create()->id);
+        $this->travelTo(CarbonImmutable::parse('2026-11-09 21:00', 'Europe/Zurich'));
+
+        $this->assertSame(ResetStage::Offer, $reset->stage($withTask));
+        $this->assertSame(ResetStage::Offer, $reset->stage($withBlock));
+        $this->assertSame(ResetStage::Offer, $reset->stage($this->user), 'an older account is not touched');
     }
 
     /** 4.5 #7: the list of what is shown is server-written; the browser cannot set it. */
