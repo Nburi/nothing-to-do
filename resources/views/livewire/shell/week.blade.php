@@ -44,7 +44,7 @@
                     <p class="truncate font-mono text-[11.5px] text-ink-soft" data-week-range>{{ $short($dates[0]) }} – {{ $short($dates[6]) }}@if ($todayIndex === false) <button type="button" wire:click="goWeek(0)" class="ml-1 font-sans text-xs font-semibold text-accent-ink underline underline-offset-4">{{ __('week.zeit.today') }}</button>@endif</p>
                 @endunless
             </div>
-            <nav class="flex rounded-full bg-surface p-0.5" style="border: var(--t-bw) solid var(--t-line)" aria-label="{{ __('week.switch') }}">
+            <nav class="flex rounded-full bg-surface p-0.5" style="border: var(--t-bw) solid var(--t-line)" aria-label="{{ __('week.switch') }}" data-guide="week-tabs">
                 <a href="{{ route('shell.week') }}" wire:navigate class="{{ $seg(! $isPlan) }} !px-2.5 !py-1 !text-xs" @if (! $isPlan) aria-current="page" @endif>{{ __('week.zeit.title') }}</a>
                 <a href="{{ route('shell.week', ['view' => 'plan']) }}" wire:navigate class="{{ $seg($isPlan) }} !px-2.5 !py-1 !text-xs" @if ($isPlan) aria-current="page" @endif>{{ __('week.plan.title') }}</a>
             </nav>
@@ -76,7 +76,7 @@
             {{-- Werkbank head row --}}
             <div class="hidden flex-wrap items-center gap-x-3 gap-y-2 wb:flex">
                 <h1 class="font-display text-2xl text-ink" style="font-weight: var(--t-dw)">{{ $isPlan ? __('week.plan.title') : __('week.zeit.title') }}</h1>
-                <nav class="flex rounded-full bg-surface p-0.5" style="border: var(--t-bw) solid var(--t-line)" aria-label="{{ __('week.switch') }}">
+                <nav class="flex rounded-full bg-surface p-0.5" style="border: var(--t-bw) solid var(--t-line)" aria-label="{{ __('week.switch') }}" data-guide="week-tabs">
                     <a href="{{ route('shell.week') }}" wire:navigate class="{{ $seg(! $isPlan) }}" @if (! $isPlan) aria-current="page" @endif>{{ __('week.zeit.title') }}</a>
                     <a href="{{ route('shell.week', ['view' => 'plan']) }}" wire:navigate class="{{ $seg($isPlan) }}" @if ($isPlan) aria-current="page" @endif>{{ __('week.plan.title') }}</a>
                 </nav>
@@ -104,7 +104,10 @@
                 </button>
             </div>
 
-            @if ($this->blank)
+            @if ($firstRun)
+                {{-- Decision 7: the first run instead of the empty hint (categories first, then blocks). --}}
+                <livewire:shell.week-first-run wire:key="week-first-run" />
+            @elseif ($this->blank)
                 <section class="flex flex-col items-start gap-2 rounded-panel border border-dashed border-line bg-surface/60 p-5" data-week-empty>
                     <h2 class="font-display text-lg text-ink" style="font-weight: var(--t-dw)">{{ __('week.empty.title') }}</h2>
                     <p class="max-w-[64ch] text-sm text-ink-soft">{{ __('week.empty.body') }}</p>

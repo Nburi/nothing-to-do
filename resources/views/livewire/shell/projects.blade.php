@@ -13,7 +13,7 @@
     <div class="hidden wb:block">@include('shell.topbar', ['active' => 'projects'])</div>
     {{-- Stapel: title and the two "new" buttons share the header row (TEST_NOTES item 2). --}}
     <x-shell.stapel-head :title="__('projects.title')">
-        <button type="button" wire:click="open('project')" class="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-card bg-accent px-2.5 text-sm font-semibold text-accent-fg hover:brightness-110 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">@include('shell.icon', ['name' => 'plus', 'class' => 'size-4']) {{ __('projects.new_project') }}</button>
+        <button type="button" wire:click="open('project')" data-guide="projects-new" class="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-card bg-accent px-2.5 text-sm font-semibold text-accent-fg hover:brightness-110 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">@include('shell.icon', ['name' => 'plus', 'class' => 'size-4']) {{ __('projects.new_project') }}</button>
         <button type="button" wire:click="open('group')" class="ml-1.5 inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-card border border-line bg-surface px-2.5 text-sm font-semibold text-ink hover:bg-paper focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">@include('shell.icon', ['name' => 'plus', 'class' => 'size-4']) {{ __('projects.new_group') }}</button>
     </x-shell.stapel-head>
 
@@ -32,7 +32,7 @@
                 <h1 class="font-display text-2xl text-ink" style="font-weight: var(--t-dw)">{{ __('projects.title') }}</h1>
                 <p class="text-sm text-ink-soft">{{ __('projects.intro') }}</p>
             </div>
-            <div class="flex gap-2">
+            <div class="flex gap-2" data-guide="projects-new">
                 <button type="button" wire:click="open('project')" class="{{ $btn }} bg-accent text-accent-fg hover:brightness-110">@include('shell.icon', ['name' => 'plus', 'class' => 'size-4']) {{ __('projects.new_project') }}</button>
                 <button type="button" wire:click="open('group')" class="{{ $btn }} border border-line bg-surface text-ink hover:bg-paper">@include('shell.icon', ['name' => 'plus', 'class' => 'size-4']) {{ __('projects.new_group') }}</button>
             </div>

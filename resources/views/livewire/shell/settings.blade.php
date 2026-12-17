@@ -50,13 +50,26 @@
             <a href="{{ route('docs.api') }}" wire:navigate
                 class="inline-flex min-h-11 w-fit items-center rounded-card border border-line px-4 text-sm font-medium text-ink transition hover:border-ink-faint focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">{{ __('shell.settings.api_open') }}</a>
         </section>
-        <section class="flex flex-col gap-4 rounded-panel bg-surface p-5 shadow-card wb:p-7" style="border: var(--t-bw) solid var(--t-line)">
+        <section id="rundgang" class="scroll-mt-20 flex flex-col gap-4 rounded-panel bg-surface p-5 shadow-card wb:p-7" style="border: var(--t-bw) solid var(--t-line)">
             <div>
-                <h3 class="mb-1 text-base font-medium text-ink">{{ __('onboarding.tour_card.title') }}</h3>
-                <p class="text-sm leading-relaxed text-ink-soft">{{ __('onboarding.tour_card.intro') }}</p>
+                <h3 class="mb-1 text-base font-medium text-ink">{{ __('onboarding.tours.title') }}</h3>
+                <p class="text-sm leading-relaxed text-ink-soft">{{ __('onboarding.tours.intro') }}</p>
             </div>
-            <a href="{{ route('shell.board', ['tour' => 1]) }}" wire:navigate
+            {{-- Decision 7: one guided tour per main feature, on the real interface (App\Shell\Tours). --}}
+            <ul class="flex flex-col divide-y divide-line" data-guide-list>
+                @foreach (\App\Shell\Tours::STEPS as $tourId => $tourSteps)
+                    <li class="flex items-center justify-between gap-3 py-2">
+                        <span class="min-w-0 text-sm text-ink">{{ __('onboarding.tours.'.$tourId.'.title') }}</span>
+                        <a href="{{ route($tourSteps[0]['route'], ($tourSteps[0]['params'] ?? []) + ['rundgang' => $tourId]) }}" wire:navigate
+                            class="inline-flex min-h-11 wb:min-h-9 shrink-0 items-center rounded-card border border-line px-3 text-sm font-medium text-ink transition hover:border-ink-faint focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">{{ __('onboarding.tours.start') }}</a>
+                    </li>
+                @endforeach
+            </ul>
+            <div class="flex flex-col gap-2">
+                <p class="text-sm text-ink-soft">{{ __('onboarding.tour_card.intro') }}</p>
+                <a href="{{ route('shell.board', ['tour' => 1]) }}" wire:navigate
                 class="inline-flex min-h-11 w-fit items-center rounded-card border border-line px-4 text-sm font-medium text-ink transition hover:border-ink-faint focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">{{ __('onboarding.tour_card.open') }}</a>
+            </div>
         </section>
 
         <p class="text-sm text-ink-faint">

@@ -1,6 +1,7 @@
 import Sortable from 'sortablejs';
 import { dismissTimer, TOAST_MS } from './toast-timer';
 import { parseCaptureDate } from './capture-date';
+import './guided-tour';
 import './week-editor';
 import './step-drag';
 import './board-order';

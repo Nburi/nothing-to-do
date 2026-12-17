@@ -82,11 +82,25 @@ class Week extends Component
     #[Locked]
     public ?array $undo = null;
 
+    /** Decision 7: an empty account gets the week plan's first run (WeekFirstRun) until it is done or skipped. */
+    public bool $firstRun = false;
+
     public function mount(?string $view = null): void
     {
+        $this->firstRun = WeekFirstRun::wanted($this->user);
         $this->view = $view === 'plan' ? 'plan' : 'zeit';
         $this->week = $this->monday($this->week);
         $this->pauseOpen = $this->view === 'zeit' && request()->boolean('pause');
+    }
+
+    /** The first run made or took back its blocks: render the grid again (computed values are fresh per request). */
+    #[\Livewire\Attributes\On('week-plan-created')]
+    public function planCreated(): void {}
+
+    #[\Livewire\Attributes\On('week-first-run-skipped')]
+    public function firstRunDone(): void
+    {
+        $this->firstRun = false;
     }
 
     #[Computed]
