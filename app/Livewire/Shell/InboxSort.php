@@ -217,6 +217,19 @@ class InboxSort extends Component
         $this->firstStep = null;
         $this->more = false;
         $this->resetErrorBag();
+
+        // Persona review R2: a date, area or first step set on the Inbox item before sorting is kept, not wiped by
+        // an empty form. Shown in the details, so it can still be changed here.
+        unset($this->current);
+        $task = $this->current;
+        if ($task !== null) {
+            $this->size = $task->size?->value;
+            $this->hardDeadline = $task->hard_deadline?->format('Y-m-d');
+            $this->softDeadline = $task->soft_deadline?->format('Y-m-d');
+            $this->areaId = $task->area_id;
+            $this->firstStep = $task->first_step;
+            $this->more = $this->hardDeadline !== null || $this->softDeadline !== null || $this->areaId !== null || $this->firstStep !== null;
+        }
     }
 
     private function blankToNull(?string $value): ?string

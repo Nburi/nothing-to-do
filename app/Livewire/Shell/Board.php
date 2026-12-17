@@ -74,7 +74,7 @@ class Board extends Component
      * @var array{id: int, size: ?string, notice: string}|null
      */
     #[Locked]
-    public ?array $undoShrink = null;
+    public ?array $shrinkUndo = null;
 
     /** The exact notice the undo belongs to: any other notice replaces it and the button goes. */
     public ?string $undoNotice = null;
@@ -767,15 +767,15 @@ class Board extends Component
             $this->notice = $after === $before
                 ? __('shell.cannot_shrink')
                 : __('shell.shrunk', ['size' => __('shell.sizes.'.$after->value)]);
-            $this->undoShrink = $after === $before ? null : ['id' => $task->id, 'size' => $stored, 'notice' => $this->notice];
+            $this->shrinkUndo = $after === $before ? null : ['id' => $task->id, 'size' => $stored, 'notice' => $this->notice];
         });
     }
 
     /** „Rückgängig“ on the „Kleiner einstufen“ notice: the size it had before. */
     public function undoShrink(): void
     {
-        $undo = $this->undoShrink;
-        $this->undoShrink = null;
+        $undo = $this->shrinkUndo;
+        $this->shrinkUndo = null;
         $task = $undo === null ? null : Task::forUser($this->user)->active()->whereKey($undo['id'])->first();
 
         if ($task === null) {

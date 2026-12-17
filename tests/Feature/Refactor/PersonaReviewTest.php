@@ -3,6 +3,7 @@
 namespace Tests\Feature\Refactor;
 
 use App\Livewire\Shell\Board;
+use App\Livewire\Shell\InboxSort;
 use App\Livewire\Shell\RecentlyDeleted;
 use App\Models\EventCategory;
 use App\Models\Task;
@@ -241,7 +242,7 @@ class PersonaReviewTest extends TestCase
             ->assertSeeHtml('data-shrink-undo');
         $this->assertSame(Size::Short, $exam->fresh()->size);
 
-        $board->call('undoShrink')->assertSet('notice', 'Wieder als Long eingestuft.')->assertSet('undoShrink', null);
+        $board->call('undoShrink')->assertSet('notice', 'Wieder als Long eingestuft.')->assertSet('shrinkUndo', null);
         $this->assertSame(Size::Long, $exam->fresh()->size);
         $this->assertSame('Kleiner einstufen', __('shell.shrink'));
     }
@@ -329,5 +330,40 @@ class PersonaReviewTest extends TestCase
         $this->user->forceFill(['focus_pomodoro' => false])->save();
         Livewire::actingAs($this->user->fresh())->test(Board::class)->call('start', $task->id)
             ->assertDontSee('Lieber ohne 25-Minuten-Takt? Umstellen');
+    }
+
+    /**
+     * R2: „Rückgängig“ after „Kleiner einstufen“ did nothing in the browser: a public property and a method shared a
+     * name, and wire:click found the property. No Livewire component of the shell may do that.
+     */
+    public function test_r2_no_shell_component_has_a_property_named_like_a_method(): void
+    {
+        foreach (glob(app_path('Livewire/Shell/*.php')) as $file) {
+            $class = 'App\\Livewire\\Shell\\'.basename($file, '.php');
+            $reflection = new \ReflectionClass($class);
+            $methods = array_map(fn ($m) => strtolower($m->getName()), $reflection->getMethods(\ReflectionMethod::IS_PUBLIC));
+            foreach ($reflection->getProperties(\ReflectionProperty::IS_PUBLIC) as $property) {
+                $this->assertNotContains(strtolower($property->getName()), $methods, "{$class}::\${$property->getName()} shares its name with a method");
+            }
+        }
+    }
+
+    /** R2: sorting an Inbox item keeps the date, area and first step set on it before (the form starts from them). */
+    public function test_r2_sorting_keeps_what_was_set_on_the_inbox_item(): void
+    {
+        $tax = $this->task('Steuererklärung', 'inbox', ['size' => null, 'hard_deadline' => '2026-11-20', 'first_step' => 'Belege suchen']);
+
+        Livewire::actingAs($this->user)->test(InboxSort::class)->call('start')
+            ->assertSet('hardDeadline', '2026-11-20')
+            ->assertSet('firstStep', 'Belege suchen')
+            ->assertSet('more', true)
+            ->set('list', 'tasks')
+            ->call('place')
+            ->assertHasNoErrors();
+
+        $tax = $tax->fresh();
+        $this->assertSame('tasks', $tax->list);
+        $this->assertSame('2026-11-20', $tax->hard_deadline->toDateString());
+        $this->assertSame('Belege suchen', $tax->first_step);
     }
 }

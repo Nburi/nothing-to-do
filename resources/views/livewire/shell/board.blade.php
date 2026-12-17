@@ -63,7 +63,7 @@
                 @if ($planUndo && $notice === $planUndo['notice'])
                     <button type="button" wire:click="undoPlanRemoval" wire:loading.attr="disabled" data-plan-undo class="shrink-0 font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep disabled:opacity-60">{{ __('shell.undo') }}</button>
                 @endif
-                @if ($undoShrink && $notice === $undoShrink['notice'])
+                @if ($shrinkUndo && $notice === $shrinkUndo['notice'])
                     <button type="button" wire:click="undoShrink" wire:loading.attr="disabled" data-shrink-undo class="shrink-0 font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep disabled:opacity-60">{{ __('shell.undo') }}</button>
                 @endif
                 @if ($undoDoneId && $notice === $undoNotice)
