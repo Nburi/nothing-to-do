@@ -176,7 +176,7 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 - [x] Audits: `5fb1cf6` (npm + composer within ranges, audits clean; composer.lock uncommitted with the SDK).
 - [x] End-to-end with the hub: `e832676`, `docs/steps/family.md` (passes b, c, d, widgets, reports). Hub left running as 4 processes behind the proxy on 8190 (+ hub queue worker); this app on 8101 with its queue worker.
 - [ ] Next after "WEITER", one commit each with tests: ~~O17 (layout at ~1037 px)~~ done; O2, O8/O9 and O11 were already fixed on `feature/review-findings` (`docs/steps/3.6-review.md`), only the line in 3.6 above was stale; 4.5 #14 (first start of an empty account), „Alle zeigen“ for lists over 40, dock label „Wicht…“, a visible Play in every desktop row; cheap API gaps.
-- [ ] E2E pass (a) (register here, then connect) in the browser.
+- [x] E2E pass (a) (register here, then connect) in the browser: passed 2026-12-17 (`docs/steps/family.md`).
 
 ## Open questions for Niels
 - `main` merged into `refactor/refactor` on 2026-11-16 (`feature/merge-main`): all 21 newer migrations are in; main's features for Projekte, Gruppen, Agenda, Notfallmodus and Vorbereiten were dropped, their tables stay and the data export still reads them. Open from it:

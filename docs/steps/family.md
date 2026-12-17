@@ -78,6 +78,7 @@ the HUB_* block only in this worktree's `.env`, queue workers in both.
 
 | Pass | Result |
 |---|---|
+| (a) register here (`e2e-a@focus-flex.test`), then Einstellungen → Konto → „Mit nothing-to-do hub verbinden“, in the hub as `admin@hub.test` „Mit nothing-to-do verbinden und anmelden“ (2026-12-17) | back on Einstellungen#konto with „Der nothing-to-do hub ist jetzt mit deinem Konto verbunden.“, the card says what goes where, „Trennen“ is offered, the switcher appears. The account keeps its password (`hub_password_unset` stays false), `hub_sub` is set. Abmelden asks nothing (signed in locally, §5 is only for a hub login); „Mit nothing-to-do hub anmelden“ then lands on the board in the same account (no second one). Screen: `docs/screens/family-04-pass-a-connected.png`. Seen on the way: after registering, a local run without `APP_SWITCHED` lands on the old `/app/onboarding` (the switch of step 5.4, not part of this step). |
 | (b) „Mit nothing-to-do hub anmelden“ as `user@hub.test` | new account here (`hub_password_unset`), lands on the board; the switcher lists Agenda, Voci and nothing-to-do (current). |
 | Reports | 1 `deadline` + 10 `block` reports went out, all `sent`; the hub recorded 11 inbound events. Delivery into a calendar could not be seen: for this person the hub offers no link deadline/block → Kalender (Kalender is not in the catalog, hub side). |
 | Widgets | „Fristen“ shows the task with its date and „muss · Tasks“; „Heute“ answers („1 offen“ at size s). |
@@ -92,7 +93,7 @@ Found on the way (hub side, reported, no hub code changed):
   and the hub may show „nicht erreichbar“ once; a reload works.
 - At widget size s the „Schnell erfassen“ field is not visible (hub UI); the endpoint itself is tested here.
 
-Not done: pass (a) (register here, then connect) through the browser — the refusal rules are covered by `FamilyTest`.
+Passes (e) and (f) of the hub contract need the other apps' sides and were not run here.
 
 ## Review
 
