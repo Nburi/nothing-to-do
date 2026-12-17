@@ -12,7 +12,7 @@
         $item = 'flex min-h-11 w-full items-center gap-2.5 rounded-[6px] px-2.5 text-left text-sm text-ink transition hover:bg-paper focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent wb:min-h-9';
         $safeColor = fn ($c) => is_string($c) && preg_match('/^#[0-9A-Fa-f]{6}$/', $c) ? $c : null;
     @endphp
-    <div class="contents" data-family-apps x-data="popover()"
+    <div class="contents" data-family-apps x-data="popover()" :data-open="open"
         @keydown.escape.window="if (open) { open = false; $refs.trigger.focus() }" @click.outside="open = false">
         <x-shell.action key="apps" :layout="$layout ?? null" :mode="$mode ?? null" x-ref="trigger" @click="toggle()" ::aria-expanded="open" aria-haspopup="menu"
             :aria-label="__('family.switcher.open')" :title="__('family.switcher.open')"

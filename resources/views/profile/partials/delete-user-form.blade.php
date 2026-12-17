@@ -18,7 +18,9 @@
             <h2 class="text-base font-medium text-ink">Konto wirklich löschen?</h2>
 
             <p class="mt-2 text-sm text-ink-soft">
-                Alle Aufgaben und Daten werden unwiderruflich gelöscht. Gib dein Passwort ein, um das Löschen zu bestätigen.
+                Alle Aufgaben und Daten werden unwiderruflich gelöscht.
+                {{-- Persona review R0b: an account of the hub confirms with its address, so it is not asked for a password. --}}
+                {{ \NothingToDo\HubClient\HubAccounts::hasLocalPassword(auth()->user()) ? 'Gib dein Passwort ein, um das Löschen zu bestätigen.' : '' }}
             </p>
 
             {{-- Step family (docs/family.md 3.5): an account of the nothing-to-do hub has no password: it confirms with its address. --}}

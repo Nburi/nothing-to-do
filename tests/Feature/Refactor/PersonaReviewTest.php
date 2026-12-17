@@ -118,4 +118,31 @@ class PersonaReviewTest extends TestCase
         $this->travel(20)->seconds();
         $this->assertSame(0, $sessions->plan($this->user->fresh(), $sessions->current($this->user->fresh()))->workMinutesLeft);
     }
+
+    /** R0b-1: the „Konto löschen“ dialog lies above its backdrop (Tailwind 4: `transform` alone makes no layer any more). */
+    public function test_r0b_the_delete_dialog_lies_above_its_backdrop(): void
+    {
+        $this->actingAs($this->user)->get('/profile')
+            ->assertOk()
+            ->assertSee('class="relative mb-6 transform overflow-hidden rounded-card', false);
+    }
+
+    /** R0b-2: an account of the hub (no password here) is not asked for a password in the delete dialog. */
+    public function test_r0b_a_hub_account_is_not_asked_for_a_password_when_deleting(): void
+    {
+        $hub = User::factory()->create(['hub_sub' => 'hub-42', 'hub_password_unset' => true]);
+
+        $this->actingAs($hub)->get('/profile')->assertOk()
+            ->assertDontSee('Gib dein Passwort ein, um das Löschen zu bestätigen.')
+            ->assertSee('name="email" type="email"', false);
+        $this->actingAs($this->user)->get('/profile')->assertOk()
+            ->assertSee('Gib dein Passwort ein, um das Löschen zu bestätigen.');
+    }
+
+    /** R0b-4: the open app switcher lifts its bar above the phone tab bar (source pin; the switcher needs a hub). */
+    public function test_r0b_the_open_switcher_lifts_its_bar_above_the_tab_bar(): void
+    {
+        $this->assertStringContainsString(':data-open="open"', file_get_contents(resource_path('views/shell/family-apps.blade.php')));
+        $this->assertStringContainsString('header:has([data-family-apps][data-open="true"])', file_get_contents(resource_path('css/app.css')));
+    }
 }
