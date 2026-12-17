@@ -2,6 +2,25 @@
 
 Notable changes per version. Format of the version number: `docs/VERSIONING.md`.
 
+## 2.6.0_1 (2026-12-17)
+
+Niels' decisions from the persona review (`docs/steps/persona-decisions.md`).
+
+- New: a date while capturing. „Steuern bis Freitag“ shows a chip „Muss bis · morgen“ before saving (kind one tap
+  away, × to drop it); „Datum“ picks one by hand. German and Swiss formats; rather nothing than a wrong guess.
+- New: the week plan's first run for an empty account (categories, then blocks with fitting defaults), and six guided
+  tours on the real interface, started from Einstellungen › Rundgänge.
+- New: „Nur Liste“. Without a block the board is a plain list: no time line, battery, Feierabend or block card until
+  the first block (or the switch in the settings).
+- New: „Session beenden“ can be taken back; a pomodoro session can go on free at once; free sessions of 15 and 20 min.
+- Changed: one glossary (`CONVENTIONS.md`): Session, Fokuszeit, Deadline, Inbox, Feierabend, To-Do, Task; the menu is
+  „Woche“ with „Zeitplan“ and „Wochenplan“; the category switch is „Blöcke sind Fokuszeit“.
+- Changed: „Wartet auf“ / „Blockiert durch“ only inside one project or group (groups get „Wartet auf“ too); earlier
+  links stay visible and can be let go.
+- Changed: a crunch whose late work sits in an area no focus category takes says so and offers to link a category;
+  „Mehr Zeit“ is never offered in a category that cannot help.
+- Changed: Kalender appointments bring their colour, place and note; a date-only end is the last day.
+
 ## 2.5.0_1 (2026-12-17)
 
 Termine aus dem Kalender (the hub's link 7, `docs/steps/family.md` › Termine aus dem Kalender).

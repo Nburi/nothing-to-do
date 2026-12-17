@@ -181,9 +181,15 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 
 ## Part 4: persona review (2026-12-17, 2.4.0_1)
 - [x] Ten review agents (R0 2×, R1 2×, R3 2×, R4 4×) and a fix verifier (R2); every finding with severity and state in `docs/steps/persona-review.md`. Fixed with tests in `PersonaReviewTest`.
-- [ ] Niels: the decisions in `docs/steps/persona-review.md` § For Niels (crunch without work time for an area, undo for „Session beenden“, a running session turning free and 15/20 min, dates at capture, „nur Liste“ mode, one glossary, the week plan's first run, project „wartet auf“ across tasks, prod `APP_NAME`), TESTBERICHT C225.
+- [x] Niels' decisions 1–8 (2026-12-17) built on `feature/persona-decisions` (2.6.0_1), see `docs/steps/persona-decisions.md`; 9 (prod `APP_NAME`) is Niels'.
 - [ ] Open low points of the review for the next pass: back button closes sheets, × keeps drafts, the free line „Frei ab 06:00“ at night, counters (pile vs sheet vs search), the move menu of project steps, the „Wichtig“ strip after a session, week grid hint under the „+“, tab bar without „Projekte“ on the week pages, `day is not defined` in the console after leaving the week page, the 24:59 timer after „Zurück“ (to check).
 - Local review setup (not in the repo): `APP_SWITCHED=true` and `APP_NAME=nothing-to-do` in this worktree's `.env`; review logins in the session's shared notes.
+
+## Part 6: persona decisions (2026-12-17, 2.6.0_1, `feature/persona-decisions`, stacked on #61)
+- [x] Sink `appointments`: colour, place, note, date-only end, offset-less times.
+- [x] 6 Glossar, 8 Wartet auf, 4 Datum beim Erfassen, 1 Engpass ohne Fokuszeit, 2 Rückgängig nach Session beenden, 3 frei/15/20, 5 Nur Liste, 7 Erstlauf und Rundgänge.
+- [ ] Niels: C227–C233; help-centre articles in the database still use the old words (admin).
+- [x] Hub review items for the app sessions: honest „Verbunden“, widget links to the entry, widget deadlines in the app's words.
 
 ## Open questions for Niels
 - `main` merged into `refactor/refactor` on 2026-11-16 (`feature/merge-main`): all 21 newer migrations are in; main's features for Projekte, Gruppen, Agenda, Notfallmodus and Vorbereiten were dropped, their tables stay and the data export still reads them. Open from it:
