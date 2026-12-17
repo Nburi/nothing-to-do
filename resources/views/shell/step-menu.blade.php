@@ -1,6 +1,6 @@
 {{-- Step 4.3c: the ⋯ menu of a step. "Verschieben" is the way without dragging (Niels, 2026-11-24:
      the arrows are gone; the menu and the keyboard replace them): to the top or bottom of its list and,
-     on a project, into any other stage or into none. "Wartet auf" stays here too (projects only). Every
+     on a project, into any other stage or into none. "Wartet auf" stays here too (projects and groups, decision 8). Every
      item is a plain server call (moveStep / setWaitsOn), so the toast with "Rückgängig" works the same
      as after a drag. A bottom sheet below 720 px, a popover from there (placed by resources/js/popover.js:
      it flips upward at the bottom of the screen).
@@ -40,6 +40,9 @@
                     @include('shell.icon', ['name' => 'arrow-right', 'class' => 'size-4']) {{ __('projects.no_stage') }}
                 </button>
             @endif
+        @endif
+        {{-- Decision 8: „Wartet auf“ inside a project or a group (only its own open steps). --}}
+        @if ($others !== null)
             <label class="mt-1 flex flex-col gap-1 px-2.5 pb-1 text-xs font-semibold text-ink-soft">
                 {{ __('projects.waits_on') }}
                 <select wire:change="setWaitsOn({{ $task->id }}, $event.target.value)" @change="open = false" class="min-h-11 wb:min-h-10 rounded-card border border-line bg-paper px-2 text-sm font-normal text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">

@@ -1,5 +1,6 @@
 import Sortable from 'sortablejs';
 import { dismissTimer, TOAST_MS } from './toast-timer';
+import { parseCaptureDate } from './capture-date';
 import './week-editor';
 import './step-drag';
 import './board-order';
@@ -2679,6 +2680,46 @@ document.addEventListener('alpine:init', () => {
         // TEST_NOTES item 6: optional target of the sheet (null = Inbox) and the day of a reminder.
         target: null,
         day: null,
+        // Decision 4: the deadline. Recognised in the text ({date, kind, phrase, title}) or picked with the
+        // date chip (phrase null). Shown before anything is saved; × turns a recognised one down for good.
+        due: null,
+        dismissed: null,
+        dateOpen: false,
+        init() {
+            this.$watch('text', () => this.detect());
+        },
+        detect() {
+            if (this.text.trim() === '') this.dismissed = null;
+            if (this.due && this.due.phrase === null) return; // picked by hand: typing does not change it
+            const hit = this.target === 'reminder' ? null : parseCaptureDate(this.text, config().due?.today);
+            this.due = hit && hit.phrase !== this.dismissed
+                ? { date: hit.date, kind: hit.kind, phrase: hit.phrase, title: hit.title }
+                : null;
+        },
+        setKind(kind) {
+            if (this.due) this.due = { ...this.due, kind };
+        },
+        pickDue(date) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '') || date < (config().due?.today || '')) return;
+            this.due = { date, kind: this.due?.kind || 'hard', phrase: null, title: null };
+            this.dateOpen = false;
+            this.$refs.input?.focus();
+        },
+        dropDue() {
+            if (this.due?.phrase) this.dismissed = this.due.phrase;
+            this.due = null;
+            this.dateOpen = false;
+            this.$refs.input?.focus();
+        },
+        dueText() {
+            const cfg = config().due || {};
+            const date = this.due?.date;
+            if (!date) return '';
+            if (date === cfg.today) return cfg.todayLabel;
+            if (date === cfg.tomorrow) return cfg.tomorrowLabel;
+            const d = new Date(date + 'T00:00:00Z');
+            return `${(cfg.weekdays || [])[d.getUTCDay()] || ''} ${d.getUTCDate()}.${d.getUTCMonth() + 1}.`.trim();
+        },
         get hint() {
             const hints = config().hints || {};
             return hints[this.target || ''] || hints[''] || '';
@@ -2688,6 +2729,13 @@ document.addEventListener('alpine:init', () => {
             this.error = '';
             if (this.target === 'reminder' && !this.day) {
                 this.day = this.$root.querySelector('[data-capture-day]')?.dataset.captureDay || null;
+            }
+            // A reminder has its own day; leaving it, the text is read again.
+            if (this.target === 'reminder') {
+                this.due = null;
+                this.dateOpen = false;
+            } else {
+                this.detect();
             }
             this.$refs.input?.focus();
         },
@@ -2704,6 +2752,19 @@ document.addEventListener('alpine:init', () => {
             }
             this.$refs.input?.blur();
         },
+        /** What goes to the server: a recognised date leaves the title, the deadline goes along explicitly. */
+        payload() {
+            const body = { text: this.due?.phrase ? this.due.title : this.text };
+            if (this.target) {
+                body.target = this.target;
+                body.remind_on = this.target === 'reminder' ? this.day : null;
+            }
+            if (this.due && this.target !== 'reminder') {
+                body.due_on = this.due.date;
+                body.due_kind = this.due.kind;
+            }
+            return body;
+        },
         async save() {
             const cfg = config();
             if (this.saving) return;
@@ -2718,9 +2779,7 @@ document.addEventListener('alpine:init', () => {
                 const response = await fetch(cfg.url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf() },
-                    body: JSON.stringify(this.target
-                        ? { text: this.text, target: this.target, remind_on: this.target === 'reminder' ? this.day : null }
-                        : { text: this.text }),
+                    body: JSON.stringify(this.payload()),
                 });
                 const body = await response.json().catch(() => ({}));
                 if (response.status === 422) {
@@ -2733,6 +2792,9 @@ document.addEventListener('alpine:init', () => {
                     throw new Error(String(response.status));
                 } else {
                     this.text = '';
+                    this.due = null;
+                    this.dismissed = null;
+                    this.dateOpen = false;
                     window.Alpine.store('capture').saved(body.message, body.undo_url);
                     this.$nextTick(() => this.$refs.input?.focus());
                 }

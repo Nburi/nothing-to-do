@@ -24,10 +24,10 @@
     </nav>
     <div class="ml-auto flex shrink-0 items-center gap-2">
         @include('shell.capture-field', ['mode' => 'board'])
-        @isset($battery)
+        @if (isset($battery) && ! ($listOnly ?? false))
             @include('shell.reset-button', ['layout' => 'werkbank', 'mode' => 'board', 'label' => true])
             @include('shell.battery', ['layout' => 'werkbank', 'mode' => 'board', 'battery' => $battery])
-        @endisset
+        @endif
         <a href="{{ route('shell.settings') }}" wire:navigate
             @class(['grid size-11 wb:size-9 place-items-center rounded-full border bg-surface transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent', 'border-accent text-accent-ink' => ($active ?? '') === 'settings', 'border-line text-ink-soft hover:text-ink' => ($active ?? '') !== 'settings'])
             aria-label="{{ __('shell.nav.settings') }}">@include('shell.icon', ['name' => 'gear', 'class' => 'size-5'])</a>

@@ -76,6 +76,14 @@ class Board extends Component
     #[Locked]
     public ?array $shrinkUndo = null;
 
+    /**
+     * Decision 2: „Session beenden“ just ended a session; its notice offers „Rückgängig“ (FocusSession::undoStop).
+     *
+     * @var array{record: array{state: array<string, mixed>, at: int}, notice: string}|null
+     */
+    #[Locked]
+    public ?array $stopUndo = null;
+
     /** The exact notice the undo belongs to: any other notice replaces it and the button goes. */
     public ?string $undoNotice = null;
 
@@ -91,6 +99,10 @@ class Board extends Component
     /** The nudge links to /board?reset=1 (step 3.3): offer the reset even before the nudge time (EveningNudge::offerFrom). */
     #[Locked]
     public bool $resetRequested = false;
+
+    /** Decision 7: a guided tour was started (?rundgang=…): the evening offer does not cover what it points at. */
+    #[Locked]
+    public bool $touring = false;
 
     /**
      * The quiet „Bis wann?" after marking an undated task „Wichtig" (step d-bis-wann): null, the question
@@ -108,6 +120,7 @@ class Board extends Component
     public function mount(): void
     {
         $this->resetRequested = request()->boolean('reset');
+        $this->touring = request()->filled('rundgang');
         $open = request()->query('open');
         $this->open = is_string($open) && in_array($open, Task::LISTS, true) ? $open : null;
     }
@@ -141,7 +154,29 @@ class Board extends Component
     #[Computed]
     public function resetStage(): ResetStage
     {
-        return app(EveningReset::class)->stage($this->user, $this->resetRequested, $this->inSession(), $this->now);
+        $stage = app(EveningReset::class)->stage($this->user, $this->resetRequested, $this->inSession(), $this->now);
+
+        // Decision 5: „Nur Liste“ offers no „Feierabend“ by itself (asked for with ?reset=1, it still comes).
+        return $stage === ResetStage::Offer && ! $this->resetRequested && ($this->listOnly || $this->touring) ? ResetStage::Hidden : $stage;
+    }
+
+    /**
+     * Decision 5: „Nur Liste“ (User::listOnly). The plan this render already read answers it for everyone with a block
+     * in the coming days, so the board asks the database only for an account without one (query budget, step 5.2).
+     */
+    #[Computed]
+    public function listOnly(): bool
+    {
+        if ($this->user->show_time_tools) {
+            return false;
+        }
+        foreach ($this->planning->blocks as $blocks) {
+            if ($blocks !== []) {
+                return false;
+            }
+        }
+
+        return $this->user->listOnly();
     }
 
     /** The reset countdown for the timer island (the same sessionTimer, wall-clock based). */
@@ -862,11 +897,28 @@ class Board extends Component
     {
         $this->notice = null;
         // Persona review (R0a, R1, R3): „Session beenden“ ended without a word. Say what happened to the task begun.
-        $title = $this->session->phase === Phase::Idle ? null : $this->sessionTask?->title;
-        app(FocusSession::class)->stop($this->user, CarbonImmutable::now());
+        $idle = $this->session->phase === Phase::Idle;
+        $title = $idle ? null : $this->sessionTask?->title;
+        $record = app(FocusSession::class)->stopForUndo($this->user, CarbonImmutable::now());
         $this->fresh();
         $this->notice = $title === null ? __('shell.session.stopped_plain') : __('shell.session.stopped', ['title' => Str::limit($title, 60)]);
+        // Decision 2: ended by mistake? „Rückgängig“ lets it run on, nothing lost.
+        $this->stopUndo = $idle ? null : ['record' => $record, 'notice' => $this->notice];
         $this->dispatch('shell-peek-close');
+    }
+
+    /** Decision 2: the session just ended runs on (FocusSession::undoStop), or says why it cannot. */
+    public function undoStop(): void
+    {
+        $undo = $this->stopUndo;
+        $this->stopUndo = null;
+        if ($undo === null) {
+            return;
+        }
+
+        $ran = app(FocusSession::class)->undoStop($this->user, $undo['record'], CarbonImmutable::now());
+        $this->fresh();
+        $this->notice = __($ran ? 'shell.session.stop_undone' : 'shell.session.stop_undo_gone');
     }
 
     /** A capture landed or the sort moved something: render the lists again. */

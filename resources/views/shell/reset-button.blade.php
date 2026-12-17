@@ -8,7 +8,7 @@
         'w-9' => ! $withLabel,
     ]);
 @endphp
-<x-shell.action
+<x-shell.action data-guide="reset"
     key="reset" :layout="$layout" :mode="$mode"
     wire:click="beginReset" wire:loading.attr="disabled"
     :title="__('shell.reset.start_by_hand_hint')"

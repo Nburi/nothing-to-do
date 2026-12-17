@@ -114,18 +114,22 @@ trait ManagesFocusPlan
     }
 
     /**
-     * Candidates for "Blockiert durch …": any other open task, matching the search.
+     * Candidates for "Blockiert durch …": the other open tasks of the same project or group (decision 8), matching
+     * the search. A loose task has none: the reason is not offered for it.
      *
      * @return array{tasks: Collection<int, Task>, planned: Collection<int, Task>, more: int, exact: bool}
      */
     #[Computed]
     public function blockerOptions(): array
     {
-        if ($this->blockerFor === null) {
-            return ['tasks' => collect(), 'planned' => collect(), 'more' => 0, 'exact' => false]; // nothing to search yet
+        $for = $this->blockerFor === null ? null : Task::forUser($this->user)->active()->find($this->blockerFor);
+        if ($for === null || ! $for->canWait()) {
+            return ['tasks' => collect(), 'planned' => collect(), 'more' => 0, 'exact' => false]; // nothing to search
         }
 
         $found = $this->searchOpen($this->blockerSearch, [$this->blockerFor]);
+        $found['tasks'] = $found['tasks']->filter(fn (Task $t) => $for->canWaitOn($t))->values();
+        $found['exact'] = $found['exact'] && $found['tasks']->isNotEmpty();
 
         return [
             'tasks' => $found['tasks']->take(self::PLAN_PICK_LIMIT)->values(),
@@ -312,6 +316,20 @@ trait ManagesFocusPlan
     }
 
     /** Free mode: back to "until the block ends" after a length was chosen (only while that block runs). */
+    /** Decision 3: „Ohne Takt weiter“: this pomodoro session runs on free, at once. */
+    public function goFree(): void
+    {
+        $this->notice = null;
+        if ($this->planSessionGone()) {
+            return;
+        }
+
+        $this->guard(function () {
+            app(FocusSession::class)->toFree($this->user, CarbonImmutable::now());
+            $this->notice = __('focus.free.switched');
+        });
+    }
+
     public function setLengthToBlock(): void
     {
         $this->notice = null;

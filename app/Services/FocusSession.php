@@ -175,6 +175,65 @@ final class FocusSession
         return $this->mutate($user, $now, fn (SessionEngine $e, SessionState $s, CarbonImmutable $t) => $e->stop($s, $t));
     }
 
+    /** Decision 3: the running pomodoro session goes on free (no breaks); the person's setting stays as it is. */
+    public function toFree(User $user, ?CarbonImmutable $now = null): SessionState
+    {
+        return $this->mutate($user, $now, fn (SessionEngine $e, SessionState $s, CarbonImmutable $t) => $e->toFree($s, $t));
+    }
+
+    /** How long „Session beenden“ can be taken back (decision 2). */
+    public const UNDO_STOP_MINUTES = 10;
+
+    /**
+     * Decision 2 (Niels, 2026-12-17): stop, keeping what undoStop() needs to let the session run on.
+     *
+     * @return array{state: array<string, mixed>, at: int}
+     */
+    public function stopForUndo(User $user, ?CarbonImmutable $now = null): array
+    {
+        $now ??= CarbonImmutable::now();
+        $before = null;
+        $this->mutate($user, $now, function (SessionEngine $e, SessionState $s, CarbonImmutable $t) use (&$before) {
+            $before = $e->at($s, $t);
+
+            return $e->stop($s, $t);
+        });
+
+        return ['state' => $before->toArray(), 'at' => $now->getTimestamp()];
+    }
+
+    /**
+     * „Rückgängig“ after „Session beenden“: the session runs on where it stopped, plan, timer and counters included.
+     * The stopped minutes count as a pause (a paused session stays paused). Only while nothing else started and
+     * within UNDO_STOP_MINUTES; returns whether it ran on.
+     *
+     * @param  array{state: array<string, mixed>, at: int}  $record  from stopForUndo()
+     */
+    public function undoStop(User $user, array $record, ?CarbonImmutable $now = null): bool
+    {
+        $now ??= CarbonImmutable::now();
+        if ($now->getTimestamp() - (int) $record['at'] > self::UNDO_STOP_MINUTES * 60) {
+            return false;
+        }
+
+        $restored = false;
+        $this->mutate($user, $now, function (SessionEngine $e, SessionState $s, CarbonImmutable $t) use ($user, $record, &$restored) {
+            $before = SessionState::fromArray($record['state']);
+            if ($e->at($s, $t)->phase !== Phase::Idle || $before->phase === Phase::Idle) {
+                return $s; // something new runs, or there was nothing to take back
+            }
+            if ($before->taskId !== null && ! Task::forUser($user)->active()->whereKey($before->taskId)->exists()) {
+                return $s; // its task was finished or deleted meanwhile
+            }
+            $restored = true;
+            $gap = max(0, $t->getTimestamp() - (int) $record['at']);
+
+            return $before->pausedAt === null ? $before->with(pausedSeconds: $before->pausedSeconds + $gap) : $before;
+        });
+
+        return $restored;
+    }
+
     // ---- the plan (step focus-flex) -----------------------------------------------------------
 
     /**

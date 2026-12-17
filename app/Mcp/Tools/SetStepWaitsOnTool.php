@@ -21,7 +21,7 @@ class SetStepWaitsOnTool extends McpTool
 
     public function description(): string
     {
-        return 'Make a step of a project wait on one other step of the same project ("wartet auf"), or pass waits_on_id null to let it go. A waiting step is not shown on the board and not suggested until the other one is done. Two steps may not wait on each other, directly or round a chain.';
+        return 'Make a step of a project or group wait on one other step of the same project or group ("wartet auf"), or pass waits_on_id null to let it go. Loose tasks and To-Dos cannot wait or block. A waiting step is not shown on the board and not suggested until the other one is done. Two steps may not wait on each other, directly or round a chain.';
     }
 
     public function inputSchema(): array

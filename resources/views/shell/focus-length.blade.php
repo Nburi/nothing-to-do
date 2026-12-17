@@ -4,7 +4,7 @@
      that left it for a length can go back ("Bis Blockende"). A longer length tops the plan up (the notice says how).
      @param $layout, $focus (Board::focusClock) --}}
 @php
-    $lengths = [25, 45, 60, 90, 120];
+    $lengths = [15, 20, 25, 45, 60, 90, 120]; // 15 and 20: decision 3
     $open = $focus['target'] === null && $focus['blockEnd'] === null;
     $chip = 'inline-flex min-h-11 wb:min-h-9 items-center rounded-full border px-3.5 text-sm font-semibold transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60';
     $on = 'border-accent bg-accent-soft text-accent-ink';

@@ -415,6 +415,31 @@ final readonly class SessionEngine
     }
 
     /**
+     * Decision 3 (Niels, 2026-12-17): a pomodoro session turns free at once, only this one (the setting stays). Work
+     * goes on without breaks, to the end of its block or open; a break or the wait after one ends and the carried
+     * task works on, free. Paused stays paused.
+     */
+    public function toFree(SessionState $state, CarbonImmutable $now): SessionState
+    {
+        $state = $this->at($state, $now);
+        if ($state->phase === Phase::Idle || $state->isFree()) {
+            return $state;
+        }
+        if ($state->phase === Phase::Work || $state->taskId === null) {
+            return $state->with(mode: SessionState::FREE);
+        }
+
+        return $state->with(
+            mode: SessionState::FREE,
+            phase: Phase::Work,
+            phaseStartedAt: $now->getTimestamp(),
+            pausedAt: null,
+            pausedSeconds: 0,
+            pauseEndsAt: null,
+        );
+    }
+
+    /**
      * Free mode: how long this work session should be (work time from its start; null = open, counted up).
      * Choosing a length replaces the end of the block, if the session had one.
      */

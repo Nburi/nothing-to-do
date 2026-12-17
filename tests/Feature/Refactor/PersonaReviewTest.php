@@ -187,11 +187,18 @@ class PersonaReviewTest extends TestCase
         $fresh = User::factory()->create(['timezone_offset' => 1, 'timezone_auto_dst' => true]);
         Task::forceCreate(['user_id' => $fresh->id, 'title' => 'Erste Aufgabe', 'list' => 'tasks', 'size' => Size::Short]);
 
+        // Decision 5: without a block the board is a plain list, with a quiet way to the week plan.
         Livewire::actingAs($fresh)->test(Board::class)
-            ->assertSeeHtml('data-no-plan')
-            ->assertSee('Du hast noch keinen Arbeitsblock.')
+            ->assertSeeHtml('data-list-only')
             ->assertSee('Wochenplan öffnen')
             ->assertDontSee('Der Rest des Abends gehört dir.');
+
+        // With the time tools switched on it explains how to get suggestions, as before.
+        $fresh->forceFill(['show_time_tools' => true])->save();
+        Livewire::actingAs($fresh)->test(Board::class)
+            ->assertSeeHtml('data-no-plan')
+            ->assertSee('Du hast noch keine Fokuszeit.')
+            ->assertSee('Wochenplan öffnen');
 
         $this->travelTo(CarbonImmutable::parse('2026-11-13 23:00', 'Europe/Zurich'));
         Livewire::actingAs($this->user)->test(Board::class)->assertDontSeeHtml('data-no-plan');
@@ -222,7 +229,7 @@ class PersonaReviewTest extends TestCase
             ->assertDontSee('Fremd');
 
         $panel->call('restore', $gone->id)
-            ->assertSee('„Lange Notiz“ ist wieder da, bei To-dos.')
+            ->assertSee('„Lange Notiz“ ist wieder da, bei To-Dos.')
             ->assertSeeHtml('data-trash-empty');
         $this->assertFalse($gone->fresh()->trashed());
         $this->assertSame('todos', $gone->fresh()->list);
@@ -293,7 +300,7 @@ class PersonaReviewTest extends TestCase
 
         Livewire::actingAs($fresh)->test(Board::class)
             ->assertSeeHtml('data-crunch-line="no-plan"')
-            ->assertSee('Für deine Fristen ist noch keine Arbeitszeit geplant')
+            ->assertSee('Für deine Deadlines ist noch keine Fokuszeit geplant')
             ->assertDontSee('Sessions fehlen');
     }
 

@@ -27,7 +27,7 @@ class Review36Test extends TestCase
     {
         parent::setUp();
         app()->setLocale('de');
-        $this->user = User::factory()->create(['timezone_offset' => 1, 'timezone_auto_dst' => true]);
+        $this->user = User::factory()->create(['timezone_offset' => 1, 'timezone_auto_dst' => true, 'show_time_tools' => true]); // decision 5: these tests look at the time tools
     }
 
     private function task(string $title, array $extra = []): Task

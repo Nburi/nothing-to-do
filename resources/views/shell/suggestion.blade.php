@@ -5,7 +5,7 @@
     $task = $s->task;
     $total = array_sum($counts);
 @endphp
-<article
+<article data-guide="suggestion"
     @if ($s->hasPick()) data-fold-from @endif
     class="flex min-w-0 flex-col gap-2.5 rounded-panel bg-surface p-4 shadow-card wb:p-5"
     style="border: var(--t-bw) solid {{ $s->hasPick() ? 'var(--t-accent)' : 'var(--t-line)' }}"
@@ -69,6 +69,12 @@
         <span class="font-mono text-[11px] font-medium uppercase tracking-widest text-accent-ink">{{ __('shell.empty_board.eyebrow') }}</span>
         <h2 class="font-display text-[22px] leading-tight text-ink" style="font-weight: var(--t-dw)">{{ __('shell.empty_board.title') }}</h2>
         <p class="text-sm text-ink-soft">{{ __('shell.empty_board.body') }}</p>
+    @elseif ($s->status === \App\Services\Planning\SuggestionStatus::OutsideBlocks && ($listOnly ?? false))
+        {{-- Decision 5: „Nur Liste“ – no talk of blocks or focus time until there is a first block. --}}
+        <span class="font-mono text-[11px] font-medium uppercase tracking-widest text-ink-faint" data-list-only>{{ __('shell.list_only.eyebrow') }}</span>
+        <h2 class="font-display text-[20px] leading-tight text-ink" style="font-weight: var(--t-dw)">{{ __('shell.list_only.title') }}</h2>
+        <p class="text-sm text-ink-soft">{{ __('shell.list_only.body') }}</p>
+        <a href="{{ route('shell.week') }}" wire:navigate class="self-start text-sm text-ink-faint underline decoration-line underline-offset-4 hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">{{ __('shell.list_only.plan') }}</a>
     @elseif ($s->status === \App\Services\Planning\SuggestionStatus::OutsideBlocks)
         <span class="font-mono text-[11px] font-medium uppercase tracking-widest text-ink-faint">{{ __('shell.outside_blocks.eyebrow') }}</span>
         <h2 class="font-display text-[20px] leading-tight text-ink" style="font-weight: var(--t-dw)">{{ __('shell.outside_blocks.title') }}</h2>

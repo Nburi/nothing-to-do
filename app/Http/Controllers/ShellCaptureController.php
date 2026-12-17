@@ -21,6 +21,11 @@ use Illuminate\Validation\Rule;
  * Optional target (TEST_NOTES item 6): To-do, Task, Später or Erinnerung (with a day). No target is
  * the Inbox, as before. The answer carries a signed undo URL, so "Rückgängig" can take back what this
  * capture made, wherever it landed, and nothing else.
+ *
+ * Decision 4 (2026-12-17): an optional deadline, `due_on` with `due_kind` (hard = "Muss bis", soft = "Wäre
+ * schön bis"). The capture line recognises it in the text or the person picks it with the date chip
+ * (resources/js/capture-date.js); the client sends it explicitly and the text without the date words, so
+ * the server never guesses. Not for a reminder, which has its own day.
  */
 class ShellCaptureController extends Controller
 {
@@ -38,7 +43,14 @@ class ShellCaptureController extends Controller
         $input = $request->validate([
             'target' => ['nullable', 'string', Rule::in(self::TARGETS)],
             'remind_on' => ['nullable', 'required_if:target,reminder', 'date_format:Y-m-d'],
-        ], ['remind_on.required_if' => __('capture.line.day_missing')]);
+            'due_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.$user->localToday()->toDateString(), 'before:'.$user->localToday()->addYears(10)->toDateString()],
+            'due_kind' => ['nullable', 'required_with:due_on', Rule::in(['hard', 'soft'])],
+        ], [
+            'remind_on.required_if' => __('capture.line.day_missing'),
+            'due_on.after_or_equal' => __('capture.due.past'),
+            'due_on.*' => __('capture.due.invalid'),
+            'due_kind.*' => __('capture.due.invalid'),
+        ]);
         $target = $input['target'] ?? null;
 
         if ($target === 'reminder') {
@@ -56,12 +68,20 @@ class ShellCaptureController extends Controller
             ? $capture->inbox($user, $request->input('text'))
             : $capture->into($user, $request->input('text'), $target);
 
+        $message = $target === null ? __('capture.saved') : __('capture.saved_to.'.$target);
+        if (($input['due_on'] ?? null) !== null) {
+            $hard = $input['due_kind'] === 'hard';
+            $task->forceFill([$hard ? 'hard_deadline' : 'soft_deadline' => $input['due_on']])->save();
+            // "Mi 23.12." ends with its own dot: one full stop, never two.
+            $message .= ' '.rtrim(__($hard ? 'capture.due.saved_hard' : 'capture.due.saved_soft', ['day' => self::dueLabel($user, $input['due_on'])]), '.').'.';
+        }
+
         return response()->json([
             'id' => $task->id,
             'title' => $task->title,
             'list' => $task->list,
             'inbox' => Task::forUser($user)->active()->inList('inbox')->count(),
-            'message' => $target === null ? __('capture.saved') : __('capture.saved_to.'.$target),
+            'message' => $message,
             'undo_url' => $this->undoUrl('shell.capture.undo', ['task' => $task->id]),
         ], 201);
     }
@@ -131,6 +151,34 @@ class ShellCaptureController extends Controller
             1 => __('capture.days.tomorrow'),
             2 => __('capture.days.after_tomorrow'),
             default => Carbon::parse($date)->locale(app()->getLocale())->isoFormat('dddd'),
+        };
+    }
+
+    /**
+     * The date chip's days for a deadline: today, then the next six.
+     *
+     * @return list<array{date: string, label: string}>
+     */
+    public static function dueDays(User $user): array
+    {
+        $today = $user->localToday();
+
+        return array_map(function (int $ahead) use ($user, $today) {
+            $date = $today->copy()->addDays($ahead)->toDateString();
+
+            return ['date' => $date, 'label' => $ahead === 0 ? __('capture.days.today') : self::dayLabel($user, $date)];
+        }, range(0, self::REMINDER_DAYS));
+    }
+
+    /** "heute", "morgen", or the weekday with the date: "Fr 19.12.". */
+    public static function dueLabel(User $user, string $date): string
+    {
+        $ahead = (int) round($user->localToday()->copy()->startOfDay()->diffInDays(Carbon::parse($date)->startOfDay(), false));
+
+        return match ($ahead) {
+            0 => __('capture.days.today'),
+            1 => __('capture.days.tomorrow'),
+            default => Carbon::parse($date)->locale(app()->getLocale())->isoFormat('dd D.M.'),
         };
     }
 

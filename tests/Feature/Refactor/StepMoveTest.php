@@ -285,7 +285,7 @@ class StepMoveTest extends TestCase
         $this->assertSame(2, $this->css($dom, 'li[data-step] button[data-grip]')->length);
         $this->assertStringContainsString('Ganz nach oben', $html);
         $this->assertStringNotContainsString('In Etappe', $html);
-        $this->assertStringNotContainsString('setWaitsOn', $html, 'a group has no "wartet auf"');
+        $this->assertStringContainsString('setWaitsOn', $html, 'decision 8: a group has "wartet auf" too');
         $this->assertStringNotContainsString('wire:click="move(', $html);
     }
 

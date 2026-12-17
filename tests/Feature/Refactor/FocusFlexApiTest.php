@@ -81,6 +81,8 @@ class FocusFlexApiTest extends TestCase
             ->assertJsonPath('plan.upcoming.0.minutes', 40);
         $api->patchJson("/api/session/plan/{$c->id}", ['minutes' => 2])->assertUnprocessable();
 
+        // Decision 8: „Blockiert durch“ only inside a project or group.
+        $b->forceFill(['group_id' => \App\Models\TaskGroup::forceCreate(['user_id' => $b->user_id, 'name' => 'B', 'list' => 'tasks'])->id])->save();
         $api->postJson("/api/session/plan/{$b->id}/remove", ['reason' => 'blocked', 'title' => 'Vorher klären'])->assertOk()
             ->assertJsonPath('taken.task', $b->id)
             ->assertJsonPath('taken.record.reason', 'blocked');

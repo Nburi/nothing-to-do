@@ -60,6 +60,9 @@
                 <span class="text-xs text-ink-faint">{{ __('shell.session.of', ['minutes' => intdiv($timer['total'], 60)]) }}</span>
             </div>
         </div>
+        {{-- Decision 3: this pomodoro session goes on free, at once (the setting stays as it is). --}}
+        <button type="button" wire:click="goFree" wire:loading.attr="disabled" data-go-free title="{{ __('focus.free.switch_hint') }}"
+            class="inline-flex min-h-11 items-center self-center text-xs font-semibold text-ink-soft underline decoration-line underline-offset-4 hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60 wb:min-h-9">{{ __('focus.free.switch') }}</button>
     @endif
 
     @if ($phase === Phase::Work)

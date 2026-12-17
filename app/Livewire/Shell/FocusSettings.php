@@ -18,11 +18,22 @@ class FocusSettings extends Component
 
     public bool $countsUp = false;
 
+    /** Decision 5: show the time line, battery and „Feierabend“ before the first block. */
+    public bool $timeTools = false;
+
     public function mount(): void
     {
         $user = Auth::user();
         $this->pomodoro = $user->focus_pomodoro !== false;
         $this->countsUp = (bool) $user->focus_timer_up;
+        $this->timeTools = (bool) $user->show_time_tools;
+    }
+
+    public function setTimeTools(bool $on): void
+    {
+        Auth::user()->forceFill(['show_time_tools' => $on])->save();
+        $this->timeTools = $on;
+        $this->dispatch('focus-saved');
     }
 
     public function setPomodoro(bool $on): void

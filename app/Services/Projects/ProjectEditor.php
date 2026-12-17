@@ -170,7 +170,7 @@ final class ProjectEditor
 
     /**
      * Step 4.3d: a step leaves its project or group and is a plain board task again, in its own list.
-     * "Wartet auf" links to or from it are let go (they only exist inside a project).
+     * "Wartet auf" links to or from it are let go (they only exist inside a project or group, decision 8).
      *
      * @return array{project: ?int, group: ?int, stage: ?int, waits_on: ?int, waiting: array<int, int>}
      *         where it was, for reattach() (the page's "Rückgängig")
@@ -209,12 +209,12 @@ final class ProjectEditor
 
             $step->forceFill(['project_id' => $was['project'], 'group_id' => $was['group'], 'stage_id' => $stage])->save();
 
-            if ($was['project'] !== null) {
+            if ($was['project'] !== null || ($was['group'] ?? null) !== null) {
                 $links = array_fill_keys($was['waiting'], $step->id);
                 if ($was['waits_on'] !== null) {
                     $links[$step->id] = $was['waits_on'];
                 }
-                $this->relink($step->user_id, $was['project'], $links);
+                $this->relink($step->user_id, $was['project'], $links, $was['group'] ?? null);
             }
         });
     }
@@ -357,18 +357,20 @@ final class ProjectEditor
 
     /**
      * Set "wartet auf" links again (an undo): only where the waiting step is still open and waits on
-     * nothing, and the blocker is still open in the same project.
+     * nothing, and the blocker is still open in the same project or group.
      *
      * @param  array<int, int>  $links  waiting step id => the step it waits on
      */
-    private function relink(int $userId, ?int $projectId, array $links): void
+    private function relink(int $userId, ?int $projectId, array $links, ?int $groupId = null): void
     {
-        if ($projectId === null) {
-            return; // a group has no links
+        if ($projectId === null && $groupId === null) {
+            return;
         }
 
         foreach ($links as $waiterId => $blockerId) {
-            $open = Task::where('user_id', $userId)->where('project_id', $projectId)->active();
+            $open = Task::where('user_id', $userId)
+                ->when($projectId !== null, fn ($q) => $q->where('project_id', $projectId), fn ($q) => $q->where('group_id', $groupId))
+                ->active();
             $waiter = (clone $open)->whereNull('waits_on_id')->find($waiterId);
             $blocker = (clone $open)->find($blockerId);
             if ($waiter === null || $blocker === null) {
@@ -384,15 +386,16 @@ final class ProjectEditor
     }
 
     /**
-     * "Wartet auf …": the step waits on another step of the same project (null = on nothing).
+     * "Wartet auf …": the step waits on another step of the same project or group (null = on nothing). Decision 8
+     * (Niels, 2026-12-17): waiting lives only inside one project or one group (Task::canWaitOn).
      *
      * @throws InvalidArgumentException when the two would wait on each other (directly or round a chain)
      */
     public function setWaitsOn(Task $step, ?Task $on): void
     {
         if ($on !== null) {
-            if ($on->id === $step->id || $on->project_id === null || $on->project_id !== $step->project_id) {
-                throw new InvalidArgumentException('A step waits only on another step of its project.');
+            if (! $step->canWaitOn($on)) {
+                throw new InvalidArgumentException('A step waits only on another step of its project or group.');
             }
 
             $seen = [];

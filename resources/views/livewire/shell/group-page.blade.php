@@ -65,7 +65,9 @@
                 <p id="step-drag-hint" class="sr-only">{{ __('projects.move.keys_hint_list') }}</p>
                 <ul data-lane="none" data-index="-1" data-name="" class="flex flex-col gap-1.5">
                     @foreach ($steps as $task)
-                        @include('shell.step-row', ['task' => $task, 'lane' => 'none', 'next' => $loop->index < $visible, 'waiting' => false, 'first' => $loop->first, 'last' => $loop->last, 'locked' => $locked])
+                        {{-- Decision 8: a group has „Wartet auf“ too; a waiting step is quiet and never one of the next. --}}
+                        @php($next = in_array($task->id, $this->nextIds, true))
+                        @include('shell.step-row', ['task' => $task, 'lane' => 'none', 'next' => $next, 'waiting' => ! $next && $task->waitsOn && ! $task->waitsOn->is_completed, 'first' => $loop->first, 'last' => $loop->last, 'locked' => $locked, 'others' => $steps])
                     @endforeach
                 </ul>
             @endif

@@ -20,9 +20,12 @@ use Illuminate\Validation\ValidationException;
  *
  * - `blocked` "Blockiert durch …": the task waits on another open task (`waits_on_id`), an existing one or a new
  *   To-do typed on the spot. It is not suggested until the blocker is done; the blocker carries its urgency.
+ *   Decision 8 (Niels, 2026-12-17): only inside one project or one group (Task::canWaitOn). A loose task has
+ *   no "Blockiert durch"; a typed blocker lands in the same project (and stage) or group.
  * - `waiting` "Wartet auf …": on someone or something outside (a short note). Set aside until a day.
  * - `not_today` "Heute nicht": set aside until tomorrow.
- * - `too_big` "Zu gross": an optional first piece that fits now becomes a Quick To-do the task waits on.
+ * - `too_big` "Zu gross": an optional first piece that fits now becomes a Quick To-do the task waits on (in a
+ *   project or group; a loose task gets the piece without the link, decision 8).
  * - `not_needed` "Nicht mehr nötig": the task is deleted (soft, undoable like every delete).
  *
  * Every change returns what it changed, so "Rückgängig" can put it back exactly (undo()).
@@ -58,6 +61,9 @@ final class SetAside
 
             switch ($reason) {
                 case 'blocked':
+                    if (! $task->canWait()) {
+                        throw ValidationException::withMessages(['reason' => __('focus.reasons.blocked_loose')]);
+                    }
                     $blocker = $this->blocker($user, $task, $detail);
                     $this->link($user, $task, $blocker);
                     $record['title'] = $blocker->title;
@@ -94,7 +100,9 @@ final class SetAside
                     $title = trim((string) ($detail['title'] ?? ''));
                     if ($title !== '') {
                         $piece = $this->newTask($user, $task, $title, 'title', Size::Quick);
-                        $this->link($user, $task, $piece);
+                        if ($task->canWait()) {
+                            $this->link($user, $task, $piece);
+                        }
                         $record['created'] = $piece->id;
                         $record['title'] = $piece->title;
                     }
@@ -166,6 +174,9 @@ final class SetAside
         if ($blocker->id === $task->id || Blocking::wouldLoop($links, $task->id, $blocker->id)) {
             throw ValidationException::withMessages(['blocker' => __('focus.reasons.loop', ['title' => $blocker->title])]);
         }
+        if (! $task->canWaitOn($blocker)) {
+            throw ValidationException::withMessages(['blocker' => __('focus.reasons.blocker_outside')]);
+        }
 
         $task->forceFill(['waits_on_id' => $blocker->id])->save();
     }
@@ -196,7 +207,7 @@ final class SetAside
 
     /**
      * A new To-do typed on the spot: it lands in To-dos like a capture, in the same area as the task it frees,
-     * and inside the same project (and stage), so the project page shows the "wartet auf" too.
+     * and inside the same project (and stage) or group, so that page shows the "wartet auf" too.
      */
     private function newTask(User $user, Task $for, string $title, string $field, ?Size $size): Task
     {
@@ -210,6 +221,7 @@ final class SetAside
             'area_id' => $for->area_id,
             'project_id' => $for->project_id,
             'stage_id' => $for->project_id !== null ? $for->stage_id : null,
+            'group_id' => $for->project_id === null ? $for->group_id : null,
             'size' => $size,
         ], fn ($v) => $v !== null))->save();
         $new->wasRecentlyCreated = true;

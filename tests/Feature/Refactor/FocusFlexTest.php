@@ -143,6 +143,7 @@ class FocusFlexTest extends TestCase
         $due = $this->task('Abgabe', 'tasks', Size::Short, sort: 5, hard: '2026-11-11');
         $blocker = $this->task('Daten holen', 'tasks', Size::Short, sort: 9);
         $this->task('Anderes', 'tasks', Size::Short, sort: 0, hard: '2026-11-13');
+        $this->together($due, $blocker); // decision 8: waiting lives inside one group or project
 
         app(SetAside::class)->apply($this->user, $due->id, 'blocked', ['blocker_id' => $blocker->id]);
 
@@ -159,6 +160,7 @@ class FocusFlexTest extends TestCase
     {
         $wish = $this->task('Vortrag', 'tasks', Size::Short, sort: 5, soft: '2026-11-11');
         $blocker = $this->task('Folien holen', 'tasks', Size::Short, sort: 9);
+        $this->together($wish, $blocker);
 
         app(SetAside::class)->apply($this->user, $wish->id, 'blocked', ['blocker_id' => $blocker->id]);
 
@@ -172,6 +174,7 @@ class FocusFlexTest extends TestCase
         $a = $this->task('A', 'tasks');
         $b = $this->task('B', 'tasks');
         $c = $this->task('C', 'tasks');
+        $this->together($a, $b, $c);
         app(SetAside::class)->apply($this->user, $b->id, 'blocked', ['blocker_id' => $a->id]);
         app(SetAside::class)->apply($this->user, $c->id, 'blocked', ['blocker_id' => $b->id]);
 
@@ -190,6 +193,7 @@ class FocusFlexTest extends TestCase
         $area = Area::factory()->for($this->user)->create(['name' => 'Schule']);
         $task = $this->task('Vortrag', 'tasks');
         $task->forceFill(['area_id' => $area->id])->save();
+        $this->together($task);
 
         $record = app(SetAside::class)->apply($this->user, $task->id, 'blocked', ['title' => '  Folien von Lea holen ']);
 
@@ -217,6 +221,7 @@ class FocusFlexTest extends TestCase
     {
         $other = Task::forceCreate(['user_id' => User::factory()->create()->id, 'title' => 'Fremd', 'list' => 'tasks']);
         $task = $this->task('A', 'tasks');
+        $this->together($task);
 
         try {
             app(SetAside::class)->apply($this->user, $task->id, 'blocked', ['blocker_id' => $other->id]);
@@ -261,6 +266,7 @@ class FocusFlexTest extends TestCase
     public function test_too_big_with_a_first_piece_makes_a_quick_to_do_the_task_waits_on(): void
     {
         $task = $this->task('Bachelorarbeit', 'tasks', Size::Block);
+        $this->together($task); // a loose task gets the piece without the link (WaitsInsideTest)
 
         $record = app(SetAside::class)->apply($this->user, $task->id, 'too_big', ['title' => 'Gliederung skizzieren']);
 
@@ -304,15 +310,27 @@ class FocusFlexTest extends TestCase
         $this->assertSame(3, app(DueSoon::class)->count($this->user));
     }
 
-    public function test_a_project_step_waiting_on_a_loose_task_is_hidden_from_its_card_until_that_is_done(): void
+    public function test_a_project_step_waiting_on_another_step_is_hidden_from_its_card_until_that_is_done(): void
     {
-        $blocker = $this->task('Lose Aufgabe', 'todos');
+        // Decision 8: before, a loose task could block a step; now the blocker is a step of the same project.
+        $project = Project::forceCreate(['user_id' => $this->user->id, 'name' => 'P', 'sort_order' => 1]);
+        $blocker = $this->task('Erster Schritt', 'todos');
         $step = $this->task('Schritt', 'tasks');
-        $step->forceFill(['project_id' => Project::forceCreate(['user_id' => $this->user->id, 'name' => 'P', 'sort_order' => 1])->id])->save();
+        $blocker->forceFill(['project_id' => $project->id])->save();
+        $step->forceFill(['project_id' => $project->id])->save();
 
         app(SetAside::class)->apply($this->user, $step->id, 'blocked', ['blocker_id' => $blocker->id]);
 
         $this->assertContains($step->id, app(NextSteps::class)->hiddenTaskIds($this->user));
+    }
+
+    /** Decision 8: put tasks into one group, so they may wait on each other. */
+    private function together(Task ...$tasks): void
+    {
+        $group = \App\Models\TaskGroup::forceCreate(['user_id' => $this->user->id, 'name' => 'Zusammen', 'list' => 'tasks']);
+        foreach ($tasks as $task) {
+            $task->forceFill(['group_id' => $group->id])->save();
+        }
     }
 
     private function task(string $title, string $list, ?Size $size = null, int $sort = 0, ?string $hard = null, ?string $soft = null): Task

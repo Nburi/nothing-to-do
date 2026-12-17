@@ -113,7 +113,10 @@
                     <p id="{{ $p }}-why-{{ $id }}-q" class="text-xs font-semibold text-ink-soft">{{ __('focus.reasons.question') }}</p>
 
                     <div x-show="! reason" class="flex flex-wrap gap-1.5">
-                        <button type="button" class="{{ $chip }}" @click="reason = 'blocked'; $wire.set('blockerFor', {{ $id }}); $nextTick(() => $refs.blocker{{ $id }}?.focus())">{{ __('focus.reasons.blocked') }}</button>
+                        {{-- Decision 8: „Blockiert durch“ only inside a project or group; a loose task has no such reason. --}}
+                        @if ($task->canWait())
+                            <button type="button" class="{{ $chip }}" @click="reason = 'blocked'; $wire.set('blockerFor', {{ $id }}); $nextTick(() => $refs.blocker{{ $id }}?.focus())">{{ __('focus.reasons.blocked') }}</button>
+                        @endif
                         <button type="button" class="{{ $chip }}" @click="reason = 'waiting'; days = days ?? 3; $nextTick(() => $refs.note{{ $id }}?.focus())">{{ __('focus.reasons.waiting') }}</button>
                         <button type="button" class="{{ $chip }}" wire:click="removeFromPlan({{ $id }}, 'not_today')" wire:loading.attr="disabled">{{ __('focus.reasons.not_today') }}</button>
                         <button type="button" class="{{ $chip }}" @click="reason = 'too_big'; $nextTick(() => $refs.piece{{ $id }}?.focus())">{{ __('focus.reasons.too_big') }}</button>

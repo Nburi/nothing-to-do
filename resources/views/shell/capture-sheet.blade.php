@@ -7,6 +7,17 @@
         'messages' => ['empty' => __('capture.empty'), 'offline' => __('capture.line.offline'), 'limit' => __('capture.line.limit'), 'failed' => __('capture.request_failed')],
         'hints' => ['' => __('capture.line.hint')] + __('capture.line.hints'),
     ];
+    // Decision 4: what the date chip needs to read and name a date in the person's time.
+    if (auth()->check()) {
+        $captureToday = auth()->user()->localToday();
+        $captureConfig['due'] = [
+            'today' => $captureToday->toDateString(),
+            'tomorrow' => $captureToday->copy()->addDay()->toDateString(),
+            'todayLabel' => __('capture.days.today'),
+            'tomorrowLabel' => __('capture.days.tomorrow'),
+            'weekdays' => array_map(fn (int $i) => \Illuminate\Support\Carbon::create(2026, 1, 4)->addDays($i)->locale(app()->getLocale())->isoFormat('dd'), range(0, 6)),
+        ];
+    }
     // TEST_NOTES item 6: optional targets; none picked = the Inbox. A reminder needs a day.
     $captureDays = auth()->check() ? \App\Http\Controllers\ShellCaptureController::reminderDays(auth()->user()) : [];
     $chipClass = 'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent';
@@ -46,6 +57,7 @@
                 </button>
             @endforeach
         </div>
+        @include('shell.capture-due')
         <div x-show="target === 'reminder'" x-cloak class="flex flex-wrap gap-1.5" role="group" aria-label="{{ __('capture.line.day_label') }}" data-capture-days>
             @foreach ($captureDays as $day)
                 <button type="button" data-capture-day="{{ $day['date'] }}" @click="day = '{{ $day['date'] }}'"

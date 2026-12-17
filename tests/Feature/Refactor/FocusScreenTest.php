@@ -151,6 +151,8 @@ class FocusScreenTest extends TestCase
         $a = $this->task('A', 'tasks', sort: 0);
         $b = $this->task('Vortrag', 'tasks', sort: 1);
         $this->task('C', 'tasks', sort: 2);
+        // Decision 8: „Blockiert durch“ only inside a project or group.
+        $b->forceFill(['group_id' => \App\Models\TaskGroup::forceCreate(['user_id' => $this->user->id, 'name' => 'Vortrag', 'list' => 'tasks'])->id])->save();
         app(FocusSession::class)->start($this->user, $a->id);
         $index = array_search($b->id, app(FocusSession::class)->current($this->user)->plan, true);
 

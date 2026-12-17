@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Shell;
 
+use App\Models\Area;
+use App\Models\EventCategory;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\Planning\CrunchDecisions;
@@ -215,6 +217,26 @@ class Crunch extends Component
         $this->changed();
     }
 
+    /**
+     * Decision 1: an area no work category takes gets one. The category's blocks then take its tasks too (the
+     * category ↔ area link of the week plan), so more time can help them. Undoable like every decision here.
+     */
+    public function linkArea(int $categoryId, int $areaId): void
+    {
+        $this->notice = null;
+        $category = EventCategory::forUser($this->user)->where('pomodoro_enabled', true)->find($categoryId);
+        $area = Area::forUser($this->user)->find($areaId);
+        if ($category === null || $area === null) {
+            $this->refreshGone();
+
+            return;
+        }
+
+        $category->areas()->syncWithoutDetaching([$area->id]);
+        $this->remember(__('shell.crunch.done.linked', ['area' => $area->name, 'category' => $category->name]), 'link', $category->id, ['area' => $area->id]);
+        $this->changed();
+    }
+
     /** The notice goes by itself (4.5 #17): "Rückgängig gemacht." does not stay for the rest of the visit. */
     public function dismissNotice(): void
     {
@@ -233,6 +255,8 @@ class Crunch extends Component
         try {
             if ($entry['kind'] === 'time') {
                 $decisions->removeTime($this->user, $entry['id']);
+            } elseif ($entry['kind'] === 'link') {
+                EventCategory::forUser($this->user)->findOrFail($entry['id'])->areas()->detach((int) ($entry['before']['area'] ?? 0));
             } else {
                 $decisions->restore($this->user, $entry['id'], $entry['before'] ?? []);
             }

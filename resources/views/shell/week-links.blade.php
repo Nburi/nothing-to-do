@@ -12,7 +12,7 @@
 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 {{ $class ?? '' }}">
     @foreach ($keys as $key)
         @if ($key === 'due_soon')
-            <x-shell.action key="due_soon" :layout="$layout" :mode="$mode" @click="$dispatch('due-open')"
+            <x-shell.action key="due_soon" :layout="$layout" :mode="$mode" data-guide="due-soon" @click="$dispatch('due-open')"
                 class="inline-flex min-h-11 wb:min-h-8 items-center gap-1.5 rounded-card text-xs font-semibold text-ink-soft transition hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">
                 @include('shell.icon', ['name' => 'hourglass', 'class' => 'size-3.5'])<span>{{ __('focus.due.title') }}</span>
             </x-shell.action>

@@ -60,7 +60,7 @@ class ShellBoardTest extends TestCase
 
         $this->actingAs($this->user)->get('/board')
             ->assertOk()
-            ->assertSee(['Inbox', 'To-dos', 'Tasks', 'Später'])
+            ->assertSee(['Inbox', 'To-Dos', 'Tasks', 'Später'])
             ->assertSee(['Gedanke', 'Bericht', 'Fotoalbum'])
             ->assertSee('Hier starten')
             ->assertSee('Seite 1 ausfüllen')
@@ -82,7 +82,7 @@ class ShellBoardTest extends TestCase
 
         $this->actingAs($this->user)->get('/board')
             ->assertOk()
-            ->assertSee('Gerade kein Arbeitsblock')
+            ->assertSee('Gerade keine Fokuszeit')
             ->assertSee('heute um 21:00')
             ->assertDontSee('Hier starten');
     }
@@ -301,6 +301,7 @@ class ShellBoardTest extends TestCase
 
     public function test_an_unknown_battery_level_changes_nothing(): void
     {
+        $this->user->forceFill(['show_time_tools' => true])->save(); // decision 5: the battery shows with the time tools
         Livewire::actingAs($this->user)->test(Board::class)->call('setBattery', 'turbo')->assertSeeText('Akku: Okay');
     }
 

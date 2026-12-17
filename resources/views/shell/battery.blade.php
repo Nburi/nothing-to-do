@@ -2,7 +2,7 @@
 {{-- Step 5.2: a small disclosure with three toggle buttons. It is not role="menu" (that promises arrow keys):
      focus moves to the chosen level on open, Escape and Tab-out close it, Escape puts the focus back.
      Placed by resources/js/popover.js: it opens upward when there is no room below the chip. --}}
-<div class="relative" x-data="popover({ phone: false })" @keydown.escape.window="if (open) { open = false; $refs.trigger.focus() }" @focusout="if (open && ! $el.contains($event.relatedTarget)) open = false">
+<div class="relative" data-guide="battery" x-data="popover({ phone: false })" @keydown.escape.window="if (open) { open = false; $refs.trigger.focus() }" @focusout="if (open && ! $el.contains($event.relatedTarget)) open = false">
     <x-shell.action
         key="battery" :layout="$layout" :mode="$mode"
         @click="toggle()"

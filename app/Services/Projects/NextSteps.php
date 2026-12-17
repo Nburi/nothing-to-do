@@ -58,7 +58,7 @@ final class NextSteps
             ->map(fn (Project $p) => $this->project($p, $open->where('project_id', $p->id)->values(), $stillOpen, $doneByStage));
 
         $groups = TaskGroup::forUser($user)->inBoardOrder()->get()
-            ->map(fn (TaskGroup $g) => $this->group($g, $open->whereNull('project_id')->where('group_id', $g->id)->values(), (int) ($doneByGroup[$g->id] ?? 0)));
+            ->map(fn (TaskGroup $g) => $this->group($g, $open->whereNull('project_id')->where('group_id', $g->id)->values(), (int) ($doneByGroup[$g->id] ?? 0), $stillOpen));
 
         // One order for both kinds. sortBy is stable, so equal positions keep projects before groups.
         $ordered = $projects->concat($groups)->sortBy('position')->values();
@@ -128,17 +128,22 @@ final class NextSteps
         );
     }
 
-    /** @param  Collection<int, Task>  $steps  open steps, in group order */
-    private function group(TaskGroup $group, Collection $steps, int $done): Bundle
+    /**
+     * A group's next steps are its first open ones that wait on nothing open (decision 8: waiting lives inside a
+     * group too).
+     *
+     * @param  Collection<int, Task>  $steps  open steps, in group order
+     */
+    private function group(TaskGroup $group, Collection $steps, int $done, Collection $stillOpen): Bundle
     {
-        $visible = $steps->take(self::VISIBLE)->values();
+        $visible = $steps->reject(fn (Task $t) => $t->waits_on_id !== null && $stillOpen->has($t->waits_on_id))->take(self::VISIBLE)->values();
         $ids = $steps->pluck('id')->all();
 
         return new Bundle(
             kind: 'group',
             id: $group->id,
             name: $group->name,
-            list: $steps->isEmpty() ? null : ($group->list ?? $visible->first()->list),
+            list: $steps->isEmpty() ? null : ($group->list ?? $visible->first()?->list ?? $steps->first()->list),
             visible: $visible,
             more: $steps->count() - $visible->count(),
             open: $steps->count(),
