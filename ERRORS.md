@@ -2,6 +2,20 @@
 
 Errors and surprises worth remembering, with the fix. Newest first.
 
+## GitGuardian reports a "Vapid Key" leak: the test key pair in `phpunit.xml` (2026-12-17)
+
+**Symptom.** GitGuardian reported a "Vapid Key" leak for `Nburi/nothing-to-do` (public repository).
+
+**Cause.** `phpunit.xml` carried a fixed VAPID key pair for the tests since 2026-07-21 (`d362095`). It was a test-only
+key (the local `.env` files use other keys), but any key in a public repository counts as leaked, and every push that
+touches the lines around it can raise the alert again.
+
+**Fix.** `tests/bootstrap.php` makes a fresh pair per test process; `phpunit.xml` has no key values any more. It derives
+the public key from 32 random bytes with OpenSSL, because `VAPID::createVapidKeys()` fails on Windows PHP without an
+OpenSSL config ("Unable to create the key"). Never commit a key, not even for tests: generate it at runtime.
+Locally on Windows, `PushKeys::generate()` (`app:push-doctor --generate` and four `PushDoctorTest` cases) fails the
+same way unless `OPENSSL_CONF` points at PHP's bundled config, e.g. `OPENSSL_CONF=C:/php/extras/ssl/openssl.cnf`.
+
 ## "Bearbeiten does nothing" was a measurement artefact; board check-off was missing (2026-12-10)
 
 **Symptom.** A multi-day test reported that tasks on the desktop board could neither be edited nor ticked off.

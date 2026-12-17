@@ -2,6 +2,12 @@
 
 Notable changes per version. Format of the version number: `docs/VERSIONING.md`.
 
+## 2.6.0_2 (2026-12-17)
+
+- Security: the tests no longer carry a fixed VAPID key pair in `phpunit.xml`. GitGuardian reported it as a leaked
+  secret in the public repository. Every test process now makes its own pair (`tests/bootstrap.php`). The pair was
+  meant for the tests only; real keys belong only in each server's `.env`.
+
 ## 2.6.0_1 (2026-12-17)
 
 Niels' decisions from the persona review (`docs/steps/persona-decisions.md`).
