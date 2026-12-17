@@ -161,3 +161,4 @@ Route::middleware([\App\Http\Middleware\RequireHubUserToken::class, 'hub', 'thro
     Route::get('resources/{resource}', [\App\Http\Controllers\Api\HubWidgetController::class, 'resource'])->whereIn('resource', ['deadline', 'block']);
 });
 Route::hubSink('hub/sinks/inbox', \App\Hub\InboxSink::class);
+Route::hubSink('hub/sinks/appointments', \App\Hub\AppointmentsSink::class);

@@ -35,7 +35,7 @@ return [
         'password_confirmation' => 'Repeat the password',
         'password_saved' => 'Your password is set. You can now also sign in with email and password.',
         'links_from_here' => 'From here: your deadlines and the blocks of your week plan can appear in the calendar.',
-        'links_to_here' => 'To here: homework from the Agenda lands in your inbox.',
+        'links_to_here' => 'To here: homework from the Agenda lands in your inbox. Appointments from the calendar sit in your week plan and take work time there, with the way there and back; you change them in the calendar.',
         'links_consent' => 'You switch this on in the hub – nothing happens without you.',
         'links_manage' => 'Manage links in the hub',
         'failed_title' => 'Not everything reached the nothing-to-do hub.',

@@ -35,7 +35,7 @@ return [
         'password_confirmation' => 'Passwort wiederholen',
         'password_saved' => 'Dein Passwort ist festgelegt. Du kannst dich jetzt auch mit E-Mail und Passwort anmelden.',
         'links_from_here' => 'Von hier: Deine Fristen und die Blöcke deines Wochenplans können im Kalender erscheinen.',
-        'links_to_here' => 'Hierher: Hausaufgaben aus der Agenda landen in deinem Eingang.',
+        'links_to_here' => 'Hierher: Hausaufgaben aus der Agenda landen in deinem Eingang. Termine aus dem Kalender stehen in deinem Wochenplan und nehmen dort Arbeitszeit weg, mit dem Weg davor und danach; ändern kannst du sie im Kalender.',
         'links_consent' => 'Eingeschaltet wird das im Hub – nichts passiert ohne dich.',
         'links_manage' => 'Verknüpfungen im Hub verwalten',
         'failed_title' => 'Nicht alles ist beim nothing-to-do hub angekommen.',

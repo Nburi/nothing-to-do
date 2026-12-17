@@ -104,6 +104,12 @@ return [
         'every' => 'Every :day, like this. Days changed on their own stay.',
         'restored' => ':date follows the weekly plan again.',
     ],
+    'hub' => [
+        'calendar' => 'Calendar',
+        'read_only' => 'This appointment comes from “:source”. Change it there.',
+        'from' => '↳ from :source',
+        'open' => 'Open in “:source”',
+    ],
     'removed' => [
         'once' => 'Removed.',
         'plan' => 'Removed from the weekly plan. Past weeks stay.',

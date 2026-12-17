@@ -290,7 +290,7 @@ class FamilyTest extends TestCase
         $this->assertSame(HubReport::SENT, HubReport::where('subject', "deadline/{$task->id}")->value('status'));
     }
 
-    public function test_the_manifest_matches_the_family_example_except_the_second_step(): void
+    public function test_the_manifest_matches_the_family_example(): void
     {
         $this->hub();
         $manifest = $this->getJson('/.well-known/nothing-to-do.json')->assertOk()->json();
@@ -303,8 +303,9 @@ class FamilyTest extends TestCase
         $this->assertSame($without($example['widgets']), $without($manifest['widgets']));
         $this->assertSame(array_column($example['widgets'], 'id'), array_column($manifest['widgets'], 'id'));
         $this->assertSame($example['events']['emits'], $manifest['events']['emits']);
-        $this->assertSame(['inbox'], array_column($manifest['events']['accepts'], 'sink'), '`appointments` only once it is built');
-        $this->assertSame(array_values(array_filter($example['events']['accepts'], fn ($a) => $a['sink'] === 'inbox')), $manifest['events']['accepts']);
+        // Both sinks, the second step (`appointments`, link 7) included since it is built.
+        $this->assertSame(['inbox', 'appointments'], array_column($manifest['events']['accepts'], 'sink'));
+        $this->assertSame($example['events']['accepts'], $manifest['events']['accepts']);
         $this->assertContains(url('/auth/hub/callback'), $manifest['auth']['redirect_uris']);
     }
 

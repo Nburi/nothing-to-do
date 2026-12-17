@@ -89,8 +89,7 @@ return [
      * Null switches the route off (e.g. when you host the file yourself).
      */
     // Step family (docs/steps/family.md): what nothing-to-do offers the hub. Same as the hub's
-    // protocol/examples/nothing-to-do.manifest.json, except the `appointments` sink (second step, not built yet:
-    // a declared but missing endpoint would make the hub fail all the time, docs/family.md 6.2).
+    // protocol/examples/nothing-to-do.manifest.json, with the `appointments` sink of the second step (built, link 7).
     'manifest' => [
         'protocol' => '0.1',
         'app' => [
@@ -139,6 +138,8 @@ return [
             ],
             'accepts' => [
                 ['sink' => 'inbox', 'shape' => 'task', 'label' => 'Eingang', 'url' => '/api/hub/sinks/inbox'],
+                // Link 7, the second step: appointments from the Kalender as read-only Termine in the week plan.
+                ['sink' => 'appointments', 'shape' => 'dated-item', 'label' => 'Termine', 'kinds' => ['event'], 'url' => '/api/hub/sinks/appointments'],
             ],
         ],
     ],

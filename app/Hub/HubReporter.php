@@ -152,9 +152,16 @@ final class HubReporter
         $categories = EventCategory::where('user_id', $user->id)->get()->keyBy('id')->all();
         [$templates, $events] = HubShapes::buffers($user->id);
 
+        // Loop protection (docs/family.md 6.2): appointments that came in through the `appointments` sink are never
+        // reported back as a block.
+        $fromHub = array_flip(\App\Models\ScheduleEvent::where('user_id', $user->id)->whereNotNull('hub_link_id')->pluck('id')->all());
+
         $out = [];
         foreach ($this->reader->blocks($user, $today, $to) as $blocks) {
             foreach ($blocks as $block) {
+                if ($block->eventId !== null && isset($fromHub[$block->eventId])) {
+                    continue;
+                }
                 $out[HubShapes::blockId($block)] = HubShapes::block($block, $categories, $templates, $events);
             }
         }

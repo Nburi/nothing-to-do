@@ -183,6 +183,10 @@
                                         <span class="truncate font-mono text-[10px] opacity-80">{{ $block['start'] }}–{{ $block['end'] }}@if ($block['changed']) · {{ __('week.grid.changed') }}@endif</span>
                                         <b class="{{ $block['length'] < 90 ? 'line-clamp-1' : 'line-clamp-2' }} font-semibold wrap-anywhere">{{ $block['title'] }}</b>
                                     @endif
+                                    @if ($block['hub'] ?? null)
+                                        {{-- Step family, link 7: the thread back to the Kalender (read-only here). --}}
+                                        <span class="truncate text-[10px] opacity-80" data-hub-thread>{{ __('week.hub.from', ['source' => $block['hub']['source']]) }} · {{ $block['hub']['time'] }}</span>
+                                    @endif
                                     @if ($block['pomodoro'] && $block['length'] >= 90)
                                         <span class="font-mono text-[9.5px] uppercase tracking-wider opacity-80">{{ trans_choice('week.grid.sessions', $block['sessions'], ['count' => $block['sessions']]) }}</span>
                                     @endif
@@ -325,6 +329,9 @@
         <div class="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 bottom-[calc(96px+env(safe-area-inset-bottom))] wb:bottom-6" role="status" wire:key="notice-{{ md5($notice) }}" x-data="autoDismiss({ undo: @js((bool) $undo), call: 'dismiss' })" x-show="show" x-transition.opacity>
             <p class="pointer-events-auto flex max-w-xl items-center gap-3 rounded-card bg-deep px-4 py-2.5 text-sm font-medium text-on-deep shadow-card">
                 <span class="min-w-0 wrap-break-word">{{ $notice }}</span>
+                @if (($hubSource['url'] ?? null) && $notice === $hubSource['notice'])
+                    <a href="{{ $hubSource['url'] }}" rel="noopener" data-hub-open class="shrink-0 font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep">{{ __('week.hub.open', ['source' => $hubSource['source']]) }}</a>
+                @endif
                 @if ($undo)
                     <button type="button" wire:click="undoLast" wire:loading.attr="disabled" class="shrink-0 font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep" data-undo>{{ __('week.undo') }}</button>
                 @endif
