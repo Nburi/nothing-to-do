@@ -33,6 +33,9 @@
         'arrow-up' => '<path d="M12 19V5M6 11l6-6 6 6"/>',
         'arrow-down' => '<path d="M12 5v14M6 13l6 6 6-6"/>',
         'arrow-right' =>'<path d="M5 12h14M13 6l6 6-6 6"/>',
+        'apps' => '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',
+        'minus' => '<path d="M5 12h14"/>',
+        'hourglass' => '<path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 4.5 5.5 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 5.5-4.5 9s4.5 4.5 4.5 9"/>',
         'flag' => '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
     ];
 @endphp

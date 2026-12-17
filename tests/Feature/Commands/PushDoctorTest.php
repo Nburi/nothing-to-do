@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 /**
  * `php artisan app:push-doctor`: read-only, one exact fix line per problem. The test environment
- * (phpunit.xml) carries a valid key pair, so every case that needs a problem breaks one value.
+ * (tests/bootstrap.php) carries a fresh valid key pair, so every case that needs a problem breaks one value.
  */
 class PushDoctorTest extends TestCase
 {

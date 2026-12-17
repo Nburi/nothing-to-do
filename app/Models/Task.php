@@ -93,7 +93,37 @@ class Task extends Model
             'completed_at' => 'datetime',
             'deadline_asked_at' => 'datetime',
             'sort_order' => 'integer',
+            'snoozed_until' => 'date',
         ];
+    }
+
+    /**
+     * Set aside until a later day ("Heute nicht", "Wartet auf …", step focus-flex): the pick engine leaves it
+     * out while $today (local, Y-m-d) is before `snoozed_until`. Not mass-assignable: SetAside writes it.
+     */
+    /**
+     * Decision 8 (Niels, 2026-12-17): "Wartet auf" / "Blockiert durch" only inside one project or one group. A loose
+     * task or To-Do neither waits nor blocks. Links made before stay (visible, "Nicht mehr warten" lets them go);
+     * docs/steps/persona-decisions.md › 8.
+     */
+    public function canWait(): bool
+    {
+        return $this->project_id !== null || $this->group_id !== null;
+    }
+
+    /** May this task wait on $other: another task of the same person in the same project or the same group. */
+    public function canWaitOn(Task $other): bool
+    {
+        $same = fn (mixed $a, mixed $b) => $a !== null && $b !== null && (int) $a === (int) $b;
+
+        return (int) $other->id !== (int) $this->id
+            && $same($other->user_id, $this->user_id)
+            && ($same($this->project_id, $other->project_id) || $same($this->group_id, $other->group_id));
+    }
+
+    public function isSnoozed(string $today): bool
+    {
+        return $this->snoozed_until !== null && $this->snoozed_until->toDateString() > $today;
     }
 
     /**

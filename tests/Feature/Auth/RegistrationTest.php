@@ -62,10 +62,11 @@ class RegistrationTest extends TestCase
             'timezone_offset' => 'not-a-number',
         ]);
 
+        // Hub family run: never UTC by accident; without a usable browser zone the app's default (Europe/Zurich).
         $this->assertDatabaseHas('users', [
             'email' => 'test@example.com',
-            'timezone_offset' => 0,
-            'timezone_auto_dst' => false,
+            'timezone_offset' => 1,
+            'timezone_auto_dst' => true,
         ]);
     }
 }

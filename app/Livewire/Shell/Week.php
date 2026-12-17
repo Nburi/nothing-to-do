@@ -65,6 +65,14 @@ class Week extends Component
      */
     public ?array $form = null;
 
+    /**
+     * Step family, link 7: the source of the hub appointment just opened, shown with the notice as a link back.
+     *
+     * @var array{source: string, url: ?string, notice: string}|null
+     */
+    #[\Livewire\Attributes\Locked]
+    public ?array $hubSource = null;
+
     /** The pause sheet is open (also from the board's "Pause" entry, ?pause=1). */
     public bool $pauseOpen = false;
 
@@ -74,11 +82,36 @@ class Week extends Component
     #[Locked]
     public ?array $undo = null;
 
+    /** Decision 7: an empty account gets the week plan's first run (WeekFirstRun) until it is done or skipped. */
+    public bool $firstRun = false;
+
+    /** A new key gives the first run a fresh start after it was skipped (R1: there was no way back). */
+    public int $firstRunKey = 0;
+
     public function mount(?string $view = null): void
     {
+        $this->firstRun = WeekFirstRun::wanted($this->user);
         $this->view = $view === 'plan' ? 'plan' : 'zeit';
         $this->week = $this->monday($this->week);
         $this->pauseOpen = $this->view === 'zeit' && request()->boolean('pause');
+    }
+
+    /** The first run made or took back its blocks: render the grid again (computed values are fresh per request). */
+    #[\Livewire\Attributes\On('week-plan-created')]
+    public function planCreated(): void {}
+
+    #[\Livewire\Attributes\On('week-first-run-skipped')]
+    public function firstRunDone(): void
+    {
+        $this->firstRun = false;
+    }
+
+    /** „Mit Hilfe einrichten“ in the empty hint: the first run again, from the start. */
+    public function startFirstRun(): void
+    {
+        $this->user->forceFill(['week_first_run_dismissed_at' => null])->save();
+        $this->firstRun = WeekFirstRun::wanted($this->user);
+        $this->firstRunKey++;
     }
 
     #[Computed]
@@ -204,6 +237,19 @@ class Week extends Component
         $block = $this->findBlock($kind, $id, $date);
         if ($block === null) {
             $this->gone();
+
+            return;
+        }
+
+        // Step family, link 7: an appointment from the Kalender is read-only here; say where it lives instead.
+        if ($kind === 'once' && ($hub = ScheduleEvent::forUser($this->user)->whereKey($id)->whereNotNull('hub_link_id')->first()) !== null) {
+            $this->form = null;
+            $this->notice = __('week.hub.read_only', ['source' => $hub->hub_source_name ?: __('week.hub.calendar')]);
+            $url = is_string($hub->hub_source_url) && preg_match('#^https?://\S+$#', $hub->hub_source_url) ? $hub->hub_source_url : null;
+            $this->hubSource = [
+                'source' => $hub->hub_source_name ?: __('week.hub.calendar'), 'url' => $url, 'notice' => $this->notice,
+                'location' => $hub->hub_location, 'description' => $hub->hub_description ? Str::limit($hub->hub_description, 280) : null,
+            ];
 
             return;
         }
@@ -480,6 +526,7 @@ class Week extends Component
     {
         $this->notice = null;
         $this->undo = null;
+        $this->hubSource = null;
     }
 
     public function render(): View
@@ -621,6 +668,29 @@ class Week extends Component
         return $columns;
     }
 
+    /** Step family, link 7: the appointments that came from the hub, keyed by row id: where they come from. */
+    #[\Livewire\Attributes\Computed]
+    public function fromHub(): array
+    {
+        // The block shows the busy time with the way there and back; this line says the appointment's own time. Its
+        // own colour paints it; without one, the source's colour does (hub shape `dated-item`).
+        return ScheduleEvent::forUser($this->user)->whereNotNull('hub_link_id')
+            ->get(['id', 'start_time', 'end_time', 'hub_source_name', 'hub_source_url', 'hub_source_color', 'hub_color', 'hub_location'])
+            ->mapWithKeys(fn (ScheduleEvent $e) => [$e->id => [
+                'source' => $e->hub_source_name ?: __('week.hub.calendar'),
+                'url' => $e->hub_source_url,
+                'time' => $e->start_time.'–'.$e->end_time,
+                'color' => self::hex($e->hub_color) ?? self::hex($e->hub_source_color),
+                'location' => $e->hub_location,
+            ]])
+            ->all();
+    }
+
+    private static function hex(?string $value): ?string
+    {
+        return is_string($value) && preg_match('/^#[0-9A-Fa-f]{6}$/', $value) ? $value : null;
+    }
+
     /**
      * @param  list<SessionSlot>  $slots
      * @param  list<Block>  $siblings  the blocks of the same day, so overlapping blocks do not count a session twice
@@ -651,6 +721,7 @@ class Week extends Component
             'pomodoro' => (bool) $category?->pomodoro_enabled,
             'sessions' => $this->sessionsOf($block, $slots, $siblings),
             'changed' => $block->changed,
+            'hub' => $kind === 'once' && $block->eventId !== null ? ($this->fromHub[$block->eventId] ?? null) : null,
         ];
     }
 

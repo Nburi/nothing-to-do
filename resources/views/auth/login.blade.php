@@ -34,6 +34,8 @@
         </div>
     </form>
 
+    @include('auth.hub-sign-in')
+
     <p class="mt-6 text-center text-sm text-ink-faint">
         Noch kein Konto?
         <a href="{{ route('register') }}" class="font-medium text-forest transition hover:text-overprint">Registrieren</a>

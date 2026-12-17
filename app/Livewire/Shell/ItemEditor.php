@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Planning\Size;
 use App\Services\Planning\ItemEditor as ItemEditorService;
 use App\Services\Planning\ItemLocked;
+use App\Services\Planning\SetAside;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
@@ -75,6 +76,18 @@ class ItemEditor extends Component
     public function areas(): Collection
     {
         return Area::forUser($this->user)->ordered()->get();
+    }
+
+    /**
+     * Hub review: a widget card links to its own entry (/board?item=ID), so the board opens with that item's sheet,
+     * not just the list. An item that is gone says so calmly (gone()).
+     */
+    public function mount(): void
+    {
+        $item = request()->query('item');
+        if (is_string($item) && ctype_digit($item)) {
+            $this->edit((int) $item);
+        }
     }
 
     #[On('item-edit')]
@@ -250,6 +263,29 @@ class ItemEditor extends Component
         $this->dispatch('items-changed');
     }
 
+    /**
+     * Step focus-flex: "Wieder vorschlagen" for a task set aside: it waits on nothing and is not snoozed any more.
+     * Undoable like the rest (the link, the day and the note come back).
+     */
+    #[On('item-wake')]
+    public function wake(int $id): void
+    {
+        $task = Task::forUser($this->user)->active()->find($id);
+        if ($task === null) {
+            $this->gone();
+
+            return;
+        }
+
+        $before = ['waits_on_id' => $task->waits_on_id, 'snoozed_until' => $task->snoozed_until?->toDateString(), 'waiting_for' => $task->waiting_for];
+        app(SetAside::class)->unblock($this->user, $task->id);
+        app(SetAside::class)->wake($this->user, $task->id);
+
+        $this->undo = ['kind' => 'wake', 'id' => $task->id, 'before' => $before];
+        $this->say(__('focus.notice.woken', ['title' => Str::limit($task->title, 60)]), keepUndo: true);
+        $this->dispatch('items-changed');
+    }
+
     public function undoLast(ItemEditorService $items): void
     {
         $undo = $this->undo;
@@ -263,6 +299,10 @@ class ItemEditor extends Component
             if ($undo['kind'] === 'done') {
                 $task = $items->reopen($this->user, (int) $undo['id']);
                 $this->say(__('items.toast.done_undone', ['title' => Str::limit($task->title, 60)]));
+            } elseif ($undo['kind'] === 'wake') {
+                $task = Task::forUser($this->user)->active()->findOrFail((int) $undo['id']);
+                $task->forceFill(array_intersect_key((array) $undo['before'], array_flip(['waits_on_id', 'snoozed_until', 'waiting_for'])))->save();
+                $this->say(__('items.toast.edit_undone'));
             } elseif ($undo['kind'] === 'delete') {
                 $task = $items->restore($this->user, (int) $undo['id']);
                 $this->say(__('items.toast.delete_undone', ['title' => Str::limit($task->title, 60)]));

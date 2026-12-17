@@ -27,7 +27,7 @@ class Review36Test extends TestCase
     {
         parent::setUp();
         app()->setLocale('de');
-        $this->user = User::factory()->create(['timezone_offset' => 1, 'timezone_auto_dst' => true]);
+        $this->user = User::factory()->create(['timezone_offset' => 1, 'timezone_auto_dst' => true, 'show_time_tools' => true]); // decision 5: these tests look at the time tools
     }
 
     private function task(string $title, array $extra = []): Task
@@ -44,9 +44,12 @@ class Review36Test extends TestCase
             ->call('start', $task->id)
             ->call('shrink', $task->id);
         $this->assertNotNull($board->get('notice'));
+        $inSession = $board->get('notice');
 
+        // Since the persona review the stop says so itself; the session's own notice must still not follow.
         $board->call('stop');
-        $this->assertNull($board->get('notice'));
+        $this->assertNotSame($inSession, $board->get('notice'));
+        $this->assertSame('Session beendet. „Laborbericht“ bleibt offen.', $board->get('notice'));
         $this->assertSame(Phase::Idle, $board->instance()->session->phase);
     }
 

@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // middleware's own docblock for why this is registered globally
         // instead of attached per-route.
         $middleware->web(append: [RecordModuleVisit::class, SetUserLocale::class]);
+        // The browser's time zone, written by the guest pages' script (App\Support\TimezoneDefaults): not encrypted.
+        $middleware->encryptCookies(except: ['tz']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // This callback *replaces* Laravel's own expectsJson() default, so a
@@ -56,6 +58,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('app:send-event-upcoming-notifications')->everyMinute()->withoutOverlapping();
         $schedule->command('app:send-progress-reminders')->everyMinute()->withoutOverlapping();
         $schedule->command('app:send-evening-nudges')->everyMinute()->withoutOverlapping();
+        // Step family: the week plan's window for the nothing-to-do hub moves on (nothing without a hub).
+        $schedule->command('hub:report-blocks')->dailyAt('00:15')->withoutOverlapping();
         $schedule->command('app:send-day-preview-notifications')->everyMinute()->withoutOverlapping();
         $schedule->command('app:send-reminder-notifications')->everyMinute()->withoutOverlapping();
         $schedule->command('app:promote-day-plans-to-today')->everyMinute()->withoutOverlapping();

@@ -2,6 +2,7 @@
 
 namespace App\Services\Planning;
 
+use App\Models\Area;
 use App\Models\EventCategory;
 use App\Models\Task;
 use App\Models\User;
@@ -30,7 +31,10 @@ use Carbon\CarbonImmutable;
  * - A suggestion for "Mehr Zeit": a one-off block before the last deadline, on
  *   the first day that has room at 19:00, else right before or after one of its
  *   blocks (07:00–22:30), as long as the category's usual block, in a pomodoro
- *   category that takes the work.
+ *   category that takes the work — never one that does not (decision 1).
+ * - Decision 1 (Niels, 2026-12-17): the areas of late tasks that no pomodoro category
+ *   takes. Their work can never be planned, so neither more time nor a later date
+ *   helps; the screen names them and offers to link a category.
  */
 final class CrunchOverview
 {
@@ -96,6 +100,7 @@ final class CrunchOverview
             $this->items($context, $planned, $forecast->slipFirst(), $fitDates, $windowEnd, $now),
             $this->moreTime($context, $planned, $late, $windowEnd, $now),
             EventCategory::forUser($user)->where('pomodoro_enabled', true)->ordered()->get(['id', 'name'])->all(),
+            $this->unserved($user, $context, $planned, $late),
         );
     }
 
@@ -181,10 +186,20 @@ final class CrunchOverview
             return null;
         }
 
-        // Hard work first: a block that only soft work can use does not solve a hard crunch.
+        // Hard work first: a block that only soft work can use does not solve a hard crunch. A category that does not
+        // take the task's area cannot help it (decision 1): the first late task some category takes decides.
         usort($late, fn (int $a, int $b) => [! $planned[$a]->bindingIsHard(), $planned[$a]->bindingDeadline()] <=> [! $planned[$b]->bindingIsHard(), $planned[$b]->bindingDeadline()]);
-        $area = $planned[$late[0]]->areaId;
-        $category = current(array_filter($pomodoro, fn ($c) => $c->accepts($area))) ?: current($pomodoro);
+        $category = null;
+        foreach ($late as $id) {
+            $area = $planned[$id]->areaId;
+            $category = current(array_filter($pomodoro, fn ($c) => $c->accepts($area))) ?: null;
+            if ($category !== null) {
+                break;
+            }
+        }
+        if ($category === null) {
+            return null;
+        }
 
         $length = $this->usualLength($context, $category->id);
         $calculator = new SlotCalculator($context->categories);
@@ -233,6 +248,28 @@ final class CrunchOverview
         }
 
         return null;
+    }
+
+    /**
+     * Decision 1: the areas of the late tasks that no pomodoro category takes, by name.
+     *
+     * @param  array<int, PlannedTask>  $planned
+     * @param  list<int>  $late
+     * @return list<array{id: int, name: string}>
+     */
+    private function unserved(User $user, PlanningContext $context, array $planned, array $late): array
+    {
+        $pomodoro = array_filter($context->categories, fn ($c) => $c->pomodoro);
+        $ids = [];
+        foreach ($late as $id) {
+            $area = $planned[$id]->areaId;
+            if ($area !== null && array_filter($pomodoro, fn ($c) => $c->accepts($area)) === []) {
+                $ids[$area] = true;
+            }
+        }
+
+        return $ids === [] ? [] : Area::forUser($user)->whereIn('id', array_keys($ids))->orderBy('name')->get(['id', 'name'])
+            ->map(fn (Area $a) => ['id' => (int) $a->id, 'name' => $a->name])->all();
     }
 
     /** The most common length of the category's blocks in the plan, else an hour. */

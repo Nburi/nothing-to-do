@@ -1,0 +1,24 @@
+<?php
+
+/* English fallback for apps that run in another language. :app is the app's name (config app.name). */
+return [
+    'sign_in' => 'Sign in with nothing-to-do hub',
+    'connect' => 'Connect the nothing-to-do hub',
+    'disconnect' => 'Disconnect the nothing-to-do hub',
+    'cancelled' => 'Signing in with nothing-to-do hub was cancelled.',
+    'failed' => 'Signing in with nothing-to-do hub did not work. Please try again.',
+    'connected' => 'The nothing-to-do hub is now connected to your account.',
+    'disconnected' => 'The nothing-to-do hub is disconnected. From now on you sign in with email and password only.',
+    'login_required' => 'Sign in first, then you can connect the nothing-to-do hub.',
+    'email_taken' => 'There already is an account in :app for this email address. Sign in with it and connect the nothing-to-do hub afterwards in your account settings.',
+    'sub_taken' => 'This nothing-to-do hub account is already connected to another account in :app.',
+    'other_sub' => 'Your account in :app is already connected to another nothing-to-do hub account. Disconnect it first.',
+    'no_account' => 'There is no account in :app for this nothing-to-do hub account yet.',
+    'not_connected' => 'Your account is not connected to the nothing-to-do hub.',
+    'needs_password' => 'Set a password first, otherwise you could not sign in after disconnecting.',
+    'connected_as' => 'Connected to the nothing-to-do hub.',
+    'not_connected_yet' => 'Not connected to the nothing-to-do hub yet.',
+
+    'family_label' => 'Your apps',
+    'dashboard' => 'Go to the hub',
+];

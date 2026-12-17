@@ -69,7 +69,10 @@
             <svg class="size-2.5" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.4 4.8 8.7 9.5 3.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </span>
     </x-shell.action>
-    <div class="min-w-0 flex-1">
+    {{-- Persona review (three personas): a click on the card's text opens Bearbeiten, as everybody tried. Buttons and
+         links inside keep their own click; a swipe or a drag fires no click. The ⋯ menu stays the keyboard way. --}}
+    <div class="min-w-0 flex-1 cursor-pointer" data-item-open
+        @click="if (! $event.target.closest('a, button, [role=menu], input, textarea')) Livewire.dispatch('item-edit', { id: {{ $task->id }} })">
         <p data-fold-title title="{{ $task->title }}" @class(['line-clamp-3 leading-snug wrap-break-word text-ink', 'font-medium' => ! $marked, 'font-semibold' => $marked])>{{ $task->title }}</p>
         @if ($task->area || $meta)
             <p class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-ink-faint">
@@ -81,6 +84,24 @@
                 @endif
                 @if ($meta)<span>{{ $meta }}</span>@endif
             </p>
+        @endif
+        {{-- Step family: a task that came from another app through the hub says where from („↳ aus Agenda“, docs/family.md 6.2). --}}
+        @if ($task->hub_source_name)
+            @php
+                $threadUrl = is_string($task->hub_source_url) && preg_match('#^https?://\S+$#', $task->hub_source_url) ? $task->hub_source_url : null;
+                $threadColor = is_string($task->hub_source_color) && preg_match('/^#[0-9A-Fa-f]{6}$/', $task->hub_source_color) ? $task->hub_source_color : null;
+            @endphp
+            <p class="mt-0.5 flex items-center gap-1.5 text-xs text-ink-faint" data-hub-thread>
+                @if ($threadColor)<span class="size-1.5 shrink-0 rounded-full" style="background: {{ $threadColor }}" aria-hidden="true"></span>@endif
+                @if ($threadUrl)
+                    <a href="{{ $threadUrl }}" rel="noopener" class="underline decoration-line underline-offset-2 hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent" aria-label="{{ __('family.thread.open', ['source' => $task->hub_source_name]) }}">{{ __('family.thread.from', ['source' => $task->hub_source_name]) }}</a>
+                @else
+                    <span>{{ __('family.thread.from', ['source' => $task->hub_source_name]) }}</span>
+                @endif
+            </p>
+        @endif
+        @if ($aside = \App\Shell\TaskFace::aside($task))
+            <p class="mt-0.5 text-xs italic text-ink-faint" data-set-aside>{{ $aside }}</p>
         @endif
         @if ($marked && ($tagged ?? true))
             <p class="mt-1"><span data-important-tag class="inline-flex items-center gap-1 rounded-[5px] bg-warn-soft px-1.5 py-px font-mono text-[10.5px] font-medium uppercase tracking-wider text-warn">@include('shell.icon', ['name' => 'flag', 'class' => 'size-3', 'filled' => true]){{ __('shell.important.label') }}</span></p>
@@ -95,7 +116,7 @@
     @php
         $flagClass = implode(' ', array_filter([
             'task-action size-7 wb:size-9 wb:bg-surface',
-            $canStart ? 'wb:right-[3.125rem]' : 'wb:right-1.5',
+            $canStart ? 'wb:right-[3.5rem]' : 'wb:right-1.5',
             $marked ? 'bg-warn-soft text-warn hover:brightness-95' : 'text-ink-faint hover:bg-warn-soft hover:text-warn',
         ]));
     @endphp
@@ -108,7 +129,7 @@
         $menuClass = implode(' ', [
             'grid size-7 wb:size-9 shrink-0 cursor-pointer place-items-center rounded-full text-ink-faint transition hover:bg-paper hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent',
             'wb:absolute wb:top-1.5 wb:m-0 wb:bg-surface wb:opacity-0 wb:shadow-card wb:group-hover:opacity-100 wb:group-focus-within:opacity-100 wb:focus-visible:opacity-100',
-            $canStart ? 'wb:right-[5.875rem]' : 'wb:right-[3.125rem]',
+            $canStart ? 'wb:right-[6.25rem]' : 'wb:right-[3.125rem]',
         ]);
     @endphp
     @include('shell.item-menu', ['task' => $task, 'layout' => $layout, 'mode' => $mode, 'trigger' => $menuClass])
@@ -117,6 +138,12 @@
     @if ($canStart)
         @php
             $startClass = 'task-action size-10 bg-accent-soft text-accent-ink hover:brightness-95 wb:size-9 wb:right-1.5 wb:bg-surface wb:text-ink-faint wb:hover:bg-accent-soft wb:hover:text-accent-ink wb:hover:brightness-100 disabled:hover:bg-transparent';
+            // 4.5 round 4 (TESTBERICHT C192): on the board the desktop Start is always there, quiet, in the row
+            // like on the phone (not a hover icon over the title). In a session the rows' Start is disabled,
+            // so there it stays a hover icon instead of a column of greyed-out buttons.
+            if ($mode === 'board') {
+                $startClass .= ' wb:static wb:opacity-100 wb:shadow-none';
+            }
             $startTitle = ($locked ?? false) ? __('shell.session.not_now') : __('shell.start_this');
         @endphp
         @if ($mode === 'board')

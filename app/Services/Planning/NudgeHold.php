@@ -27,10 +27,10 @@ enum NudgeHold: string
     public function message(): string
     {
         return match ($this) {
-            self::NoTime => 'Für heute ist keine Zeit zum Abschalten eingestellt. Du kannst sie in der App unter Einstellungen › Abschalten am Abend setzen.',
-            self::TooEarly => 'Es ist noch zu früh am Tag. Die Mitteilung kommt frühestens '.intdiv(EveningNudge::ARRIVAL_EARLY_MINUTES, 60).' Stunden vor deiner Zeit zum Abschalten.',
+            self::NoTime => 'Für heute ist keine Zeit für den Feierabend eingestellt. Du kannst sie in der App unter Einstellungen › Feierabend setzen.',
+            self::TooEarly => 'Es ist noch zu früh am Tag. Die Mitteilung kommt frühestens '.intdiv(EveningNudge::ARRIVAL_EARLY_MINUTES, 60).' Stunden vor deinem Feierabend.',
             self::AlreadySent => 'Heute Abend wurde schon eine Mitteilung gesendet.',
-            self::ResetDone => 'Das Abschalten heute Abend ist schon gestartet oder abgeschlossen.',
+            self::ResetDone => 'Der Feierabend heute ist schon gestartet oder abgeschlossen.',
             self::Paused => 'Heute ist im Wochenplan pausiert.',
             self::InSession => 'Gerade läuft eine Fokus-Session.',
         };

@@ -87,10 +87,15 @@ class WeekEditorPageTest extends TestCase
 
     public function test_a_fresh_account_sees_a_finished_empty_state(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs($fresh = User::factory()->create());
 
-        $this->get('/board/week')->assertOk()->assertSee('data-week-empty', false)->assertSee('Noch keine Woche geplant')
-            ->assertSee('Zuerst Kategorien anlegen');
+        // Decision 7: a fresh account gets the week plan's first run instead of the hint.
+        $this->get('/board/week')->assertOk()->assertSee('data-week-first-run', false)->assertSee('Wofür planst du Zeit?')
+            ->assertDontSee('data-week-empty', false);
+
+        // With a category but no block yet: the finished empty state.
+        \App\Models\EventCategory::factory()->for($fresh)->create(['name' => 'Arbeit']);
+        $this->get('/board/week')->assertOk()->assertSee('data-week-empty', false)->assertSee('Noch keine Woche geplant');
         $this->get('/board/week/plan')->assertOk()->assertSee('data-week-empty', false);
     }
 

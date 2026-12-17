@@ -23,7 +23,7 @@ class ArrivalAnswerTest extends ArrivalNudgeTestCase
 
         $this->arrive()->assertOk()
             ->assertJsonPath('reason', 'no_time')
-            ->assertJsonPath('message', fn (string $m) => str_contains($m, 'keine Zeit zum Abschalten'));
+            ->assertJsonPath('message', fn (string $m) => str_contains($m, 'keine Zeit für den Feierabend'));
 
         Log::shouldHaveReceived('info')->with('Arrival ping held back', Mockery::on(fn (array $c) => $c['reason'] === 'no_time'))->once();
     }

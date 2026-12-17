@@ -40,3 +40,32 @@ breaks one must say so and why.
     plain and a little dry. Errors say what happened and what to do; never a stack trace.
 14. **Generic core:** nothing in the core knows about a specific hobby, school or job. Categories
     and areas are names the user chooses.
+
+## Glossar (Niels, 2026-12-17)
+15. **One word per thing**, in every German text: `lang/de`, the new app's views, help texts and the
+    tour. `tests/Feature/Refactor/GlossaryTest.php` fails on the retired words in `lang/de`.
+
+| Wort | Bedeutung | Ersetzt |
+|---|---|---|
+| **Zeitplan** | die konkreten Tage mit Datum: Termine, Blöcke, Sessions | – |
+| **Wochenplan** | die Vorlage, die jede Woche gleich ist | – |
+| **Woche** | der Menüpunkt; Reiter „Zeitplan“ und „Wochenplan“ | – |
+| **Session** (die, Mehrzahl Sessions) | eine Arbeitsphase mit Timer | Sitzung |
+| **To-Do** (das, Mehrzahl To-Dos) | Kleines ohne Planung | To-do |
+| **Task** (der, Mehrzahl Tasks) | Arbeit mit Grösse, wird in Sessions geplant | Aufgabe (für einen Task allein) |
+| **Aufgabe** | nur als Oberbegriff für To-Do, Task und Projekt | – |
+| **Quick · Short · Long · Block** | die Grössen, englisch | – |
+| **Fokuszeit** (die) | die Zeit im Wochenplan, in der Sessions geplant werden („Gerade keine Fokuszeit.“) | Arbeitsblock, Arbeitszeit, Pomodoro-Block |
+| **Blöcke sind Fokuszeit** | der Schalter an einer Kategorie | Pomodoro-Sessions |
+| **Pomodoro-Rhythmus** | nur in den Einstellungen (25/5/15) | Pomodoro (sonst überall) |
+| **Kategorie** | Zeit im Wochenplan | – |
+| **Bereich** | Thema der Tasks; wo man ihn wählt, steht ein Satz dazu | – |
+| **Deadline** (die, Mehrzahl Deadlines) | „Muss bis“ und „Wäre schön bis“ bleiben | Frist |
+| **Inbox** (die) | „In der Inbox“ | Eingang |
+| **Akku** | bleibt | – |
+| **Feierabend** (der) | Knopf, Reset und Einstellungen | Abschalten |
+| **Du wurdest abgemeldet** | wenn die Anmeldung abläuft | Sitzung abgelaufen |
+| **nothing-to-do hub** / **nothing-to-do** | der Hub / die App, immer klein | – |
+
+Scope: the old app under `/app` (its views outside `lang/`) is retired at the switch (step 5.4) and is
+not changed. Help-centre articles live in the database; the admin updates them (see TODO).

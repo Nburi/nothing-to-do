@@ -32,6 +32,10 @@ use Laravel\Sanctum\HasApiTokens;
     'notify_streak_risk', 'streak_risk_sent_on', 'streak_last_evaluated_date',
     'header_badges',
     'planner_enabled',
+    // Step focus-flex: work sessions with or without the pomodoro rhythm, and how the free timer reads.
+    'focus_pomodoro', 'focus_timer_up',
+    // Decision 5: „Nur Liste“ – the time tools shown before the first block.
+    'show_time_tools',
     'hidden_modules', 'default_page', 'onboarding_completed_at',
     'is_admin',
     'last_login_at',
@@ -422,6 +426,21 @@ class User extends Authenticatable
      * user to a page they can't reach through the UI anymore. See
      * App\Services\AppModules.
      */
+    /**
+     * Decision 5 (Niels, 2026-12-17): „Nur Liste“. Without a single block in the plan (no repeating block, no Termin,
+     * no one-off block) the board is a plain list: no time line, battery, „Feierabend“ or block card, until the first
+     * block exists or the person switches the time tools on (Einstellungen › Fokus).
+     */
+    public function listOnly(): bool
+    {
+        if ($this->show_time_tools) {
+            return false;
+        }
+
+        return ! EventTemplate::where('user_id', $this->id)->exists()
+            && ! ScheduleEvent::where('user_id', $this->id)->exists();
+    }
+
     public function defaultLandingRouteName(): string
     {
         if (config('app.switched')) {
@@ -531,6 +550,10 @@ class User extends Authenticatable
             'header_badges' => 'array',
             'weekday_day_bounds' => 'array',
             'planner_enabled' => 'boolean',
+            'focus_pomodoro' => 'boolean',
+            'show_time_tools' => 'boolean',
+            'week_first_run_dismissed_at' => 'datetime',
+            'focus_timer_up' => 'boolean',
             'hidden_modules' => 'array',
             'onboarding_completed_at' => 'datetime',
             'shell_tour_seen_at' => 'datetime',

@@ -48,7 +48,7 @@ class TourAndLanguageTest extends TestCase
             ->assertOk()
             ->assertSee('<html lang="en"', false)
             ->assertSee('Language')
-            ->assertSee('Show the tour')
+            ->assertSee('Show the introduction again')
             ->assertDontSee('Rundgang');
 
         $this->assertSame('Monday', Carbon::parse('2026-11-23')->isoFormat('dddd'));
@@ -166,9 +166,12 @@ class TourAndLanguageTest extends TestCase
     {
         $user = User::factory()->unseenTour()->create();
 
-        foreach ([route('shell.settings'), route('shell.projects'), route('shell.ideas')] as $url) {
+        foreach ([route('shell.projects'), route('shell.ideas')] as $url) {
             $this->actingAs($user)->get($url)->assertOk()->assertSee('data-tour', false);
         }
+        // Hub family run: never over the settings, where „Abmelden“ is (asked for there with ?tour=1 it comes).
+        $this->actingAs($user)->get(route('shell.settings'))->assertOk()->assertDontSee('data-tour', false);
+        $this->actingAs($user)->get(route('shell.settings', ['tour' => 1]))->assertOk()->assertSee('data-tour', false);
     }
 
     public function test_an_account_that_has_seen_the_tour_gets_no_overlay(): void
@@ -198,7 +201,7 @@ class TourAndLanguageTest extends TestCase
 
         $this->actingAs($user)->get(route('shell.settings'))
             ->assertOk()
-            ->assertSee('Rundgang ansehen')
+            ->assertSee('Einführung nochmal ansehen')
             ->assertSee(route('shell.board', ['tour' => 1]), false);
     }
 

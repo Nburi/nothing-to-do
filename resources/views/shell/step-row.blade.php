@@ -2,7 +2,7 @@
      quiet. Left the grip (drag with the mouse, press and hold on a touch screen, Space on the keyboard:
      resources/js/step-drag.js; it has no `touch-action: none`, so a swipe over it still scrolls), then
      ▶ and "Erledigt". Moving without dragging, the stage and "wartet
-     auf" (projects only) sit behind the ⋯ menu so the list stays calm.
+     auf" (projects and groups) sit behind the ⋯ menu so the list stays calm.
      A waiting step is dimmed part by part (title, buttons, the ⋯ trigger), never as one block: the open
      menu is a child of this row and would inherit a fade on the row, so it stayed unreadable (C30). The
      grip is never dimmed: a waiting step stays draggable.

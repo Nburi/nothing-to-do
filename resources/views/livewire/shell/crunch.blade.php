@@ -98,6 +98,11 @@
                                             </span>
                                         </div>
                                         <span class="-mt-1 text-xs text-ink-soft">{{ __('shell.crunch.minutes', ['size' => __('shell.sizes.'.$t->effectiveSize()->value), 'minutes' => $item->minutes]) }}</span>
+                                        {{-- Decision 1: no category takes its area, so a later date cannot help: say so, offer no move. --}}
+                                        @php($noTime = $v->unservedArea($t->area_id))
+                                        @if ($noTime)
+                                            <span class="-mt-1 text-xs font-semibold text-warn" data-crunch-item-unserved>{{ __('shell.crunch.item_unserved', ['area' => $noTime]) }}</span>
+                                        @endif
 
                                         @if ($moving === $t->id)
                                             <form wire:submit="moveHard" class="flex flex-col gap-2 rounded-card bg-paper p-3">
@@ -128,7 +133,9 @@
                                         @else
                                             <div class="flex flex-wrap gap-1.5">
                                                 <button type="button" wire:click="shrink({{ $t->id }})" class="{{ $plain }}" style="border: var(--t-bw) solid var(--t-line)" wire:loading.attr="disabled" @disabled($item->smaller === null) @if ($item->smaller === null) title="{{ __('shell.crunch.smaller_none') }}" @endif>{{ __('shell.crunch.smaller') }}</button>
-                                                @if ($item->hard)
+                                                @if ($noTime)
+                                                    {{-- nothing to move: see the line above --}}
+                                                @elseif ($item->hard)
                                                     {{-- "…" = asks first: the proposed day is only filled in, the move needs the clear yes. --}}
                                                     <button type="button" wire:click="startMove({{ $t->id }})" class="{{ $plain }}" style="border: var(--t-bw) solid var(--t-line)">{{ $item->fitDate ? __('shell.crunch.move_fit', ['date' => \App\Services\Planning\DayLabel::for($item->fitDate, $now)]) : __('shell.crunch.move_hard') }}</button>
                                                 @elseif ($item->softMoveTo)
@@ -148,9 +155,34 @@
 
                 {{-- Foot: "Mehr Zeit" for all (a one-off block this week only), and what can be undone. --}}
                 <footer class="flex flex-col gap-3 px-5 py-4" style="border-top: var(--t-bw) solid var(--t-line); background: color-mix(in srgb, var(--t-ink) 3%, var(--t-surface))">
+                    @if ($v->hasCrunch() && $v->unserved !== [] && $v->categories !== [])
+                        {{-- Decision 1: name the area without focus time and link a category to it, on the spot. --}}
+                        @foreach ($v->unserved as $area)
+                            <div class="flex flex-col gap-2 rounded-card bg-paper p-3" data-crunch-unserved wire:key="unserved-{{ $area['id'] }}" x-data="{ category: '{{ $v->categories[0]->id }}' }" style="border: var(--t-bw) solid color-mix(in srgb, var(--t-warn) 40%, var(--t-line))">
+                                <p class="text-sm font-semibold text-ink">{{ __('shell.crunch.unserved', ['area' => $area['name']]) }}</p>
+                                <p class="text-xs text-ink-soft">{{ __('shell.crunch.unserved_body') }}</p>
+                                <div class="flex flex-wrap items-end gap-2">
+                                    @if (count($v->categories) > 1)
+                                        <label class="flex flex-col gap-1 text-xs text-ink-soft">{{ __('shell.crunch.unserved_category', ['area' => $area['name']]) }}
+                                            <select x-model="category" class="{{ $field }} bg-surface font-display" style="border: var(--t-bw) solid var(--t-line)">
+                                                @foreach ($v->categories as $category)
+                                                    <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </label>
+                                    @endif
+                                    <button type="button" @click="$wire.linkArea(Number(category), {{ $area['id'] }})" wire:loading.attr="disabled" wire:target="linkArea" class="{{ $btn }} bg-accent text-accent-fg" data-crunch-link>
+                                        {{ count($v->categories) > 1 ? __('shell.crunch.unserved_link') : __('shell.crunch.unserved_link_to', ['category' => $v->categories[0]->name]) }}
+                                    </button>
+                                </div>
+                            </div>
+                        @endforeach
+                    @endif
                     @if ($v->hasCrunch())
                         @if ($v->categories === [])
                             <p class="text-sm text-ink-soft">{{ __('shell.crunch.no_category') }}</p>
+                        @elseif ($v->moreTime === null && $v->unserved !== [] && ! $adding)
+                            {{-- Decision 1: no promise more time cannot keep; the line above says what helps. --}}
                         @elseif ($adding)
                             <form wire:submit="addTime" class="flex flex-col gap-2.5">
                                 <span class="font-mono text-[11px] uppercase tracking-widest text-ink-faint">{{ __('shell.crunch.more_title') }}</span>

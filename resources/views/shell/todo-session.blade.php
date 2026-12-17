@@ -10,9 +10,9 @@
     <li wire:key="{{ $layout }}-{{ $mode }}-todo-session" data-todo-session data-fold-from
         class="flex flex-col gap-2 rounded-panel p-2.5"
         style="background: color-mix(in srgb, var(--t-accent) 6%, var(--t-surface)); border: var(--t-bw) solid var(--t-line); border-left: 3px solid var(--t-accent)">
-        <div class="flex min-w-0 items-center gap-2 px-1 py-0.5 text-sm text-ink">
+        <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 px-1 py-0.5 text-sm text-ink">
             @include('shell.icon', ['name' => 'todos', 'class' => 'size-4 shrink-0 text-ink-soft'])
-            <b class="min-w-0 truncate font-semibold">{{ __('shell.todo_session.title') }}</b>
+            <b class="min-w-0 font-semibold">{{ __('shell.todo_session.title') }}</b>
             <span class="ml-auto shrink-0 font-mono text-xs text-ink-faint tabular-nums" data-todo-session-meta>{{ __('shell.todo_session.meta', ['count' => $todoSession->tasks->count(), 'minutes' => $todoSession->minutes()]) }}</span>
         </div>
         <ul class="flex flex-col gap-1.5">
@@ -24,10 +24,10 @@
             <x-shell.action
                 key="start" :layout="$layout" mode="board"
                 @click="foldInto($el, () => $wire.start({{ $first->id }}))" wire:loading.attr="disabled"
-                class="inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-card bg-accent px-3 font-semibold text-accent-fg transition hover:brightness-110 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60"
+                class="inline-flex min-h-11 w-full items-center justify-center rounded-card bg-accent px-3 py-2 text-center font-semibold text-accent-fg transition hover:brightness-110 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60"
             >
-                @include('shell.icon', ['name' => 'play', 'class' => 'size-4'])
-                {{ __('shell.todo_session.start', ['minutes' => (new \App\Planning\Rhythm)->workMinutes]) }}
+                {{-- O17: in a narrow column the label wraps; the icon stays with its first line. --}}
+                <span class="text-balance">@include('shell.icon', ['name' => 'play', 'class' => 'mr-1.5 inline-block size-4 align-[-2px]']){{ auth()->user()?->focus_pomodoro === false ? __('shell.todo_session.start_free') : __('shell.todo_session.start', ['minutes' => (new \App\Planning\Rhythm)->workMinutes]) }}</span>
             </x-shell.action>
         @endif
         @if ($todoSession->waiting > 0)

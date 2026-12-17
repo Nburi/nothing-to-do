@@ -7,6 +7,18 @@
         'messages' => ['empty' => __('capture.empty'), 'offline' => __('capture.line.offline'), 'limit' => __('capture.line.limit'), 'failed' => __('capture.request_failed')],
         'hints' => ['' => __('capture.line.hint')] + __('capture.line.hints'),
     ];
+    // Decision 4: what the date chip needs to read and name a date in the person's time.
+    if (auth()->check()) {
+        $captureToday = auth()->user()->localToday();
+        $captureConfig['due'] = [
+            'today' => $captureToday->toDateString(),
+            'tomorrow' => $captureToday->copy()->addDay()->toDateString(),
+            'todayLabel' => __('capture.days.today'),
+            'tomorrowLabel' => __('capture.days.tomorrow'),
+            'past' => __('capture.due.past'),
+            'weekdays' => array_map(fn (int $i) => \Illuminate\Support\Carbon::create(2026, 1, 4)->addDays($i)->locale(app()->getLocale())->isoFormat('dd'), range(0, 6)),
+        ];
+    }
     // TEST_NOTES item 6: optional targets; none picked = the Inbox. A reminder needs a day.
     $captureDays = auth()->check() ? \App\Http\Controllers\ShellCaptureController::reminderDays(auth()->user()) : [];
     $chipClass = 'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent';
@@ -46,6 +58,7 @@
                 </button>
             @endforeach
         </div>
+        @include('shell.capture-due')
         <div x-show="target === 'reminder'" x-cloak class="flex flex-wrap gap-1.5" role="group" aria-label="{{ __('capture.line.day_label') }}" data-capture-days>
             @foreach ($captureDays as $day)
                 <button type="button" data-capture-day="{{ $day['date'] }}" @click="day = '{{ $day['date'] }}'"
@@ -67,7 +80,7 @@
 <div x-data x-show="$store.capture.toast" x-cloak x-transition.opacity data-capture-toast
     class="pointer-events-none fixed inset-x-0 top-[max(12px,env(safe-area-inset-top))] z-[60] flex justify-center px-4 wb:top-16" role="status">
     <p class="pointer-events-auto flex items-center gap-3 rounded-card bg-deep py-2 pr-2 pl-4 text-sm font-semibold text-on-deep shadow-card">
-        @include('shell.icon', ['name' => 'check', 'class' => 'size-4'])
+        <span x-show="! $store.capture.error" class="contents">@include('shell.icon', ['name' => 'check', 'class' => 'size-4'])</span>
         <span x-text="$store.capture.toast"></span>
         <button type="button" x-show="$store.capture.undoUrl" @click="$store.capture.undo()" class="inline-flex min-h-11 items-center rounded-card px-3 underline underline-offset-2 hover:bg-white/10 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep">{{ __('capture.line.undo') }}</button>
     </p>

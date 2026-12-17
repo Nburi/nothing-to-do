@@ -63,11 +63,17 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
-
         $user = $request->user();
+
+        // Step family (docs/family.md 3.5): an account of the nothing-to-do hub confirms with its email address.
+        if (\NothingToDo\HubClient\HubAccounts::hasLocalPassword($user)) {
+            $request->validateWithBag('userDeletion', ['password' => ['required', 'current_password']]);
+        } else {
+            $email = $request->validateWithBag('userDeletion', ['email' => ['required', 'string']])['email'];
+            if (\Illuminate\Support\Str::lower(trim($email)) !== \Illuminate\Support\Str::lower($user->email)) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['email' => __('family.profile.delete_email_mismatch')])->errorBag('userDeletion');
+            }
+        }
 
         Auth::logout();
 

@@ -210,6 +210,12 @@ return [
      | and fails when a validated property is missing here.
      */
     'attributes' => [
+        // Decision 7: the week plan's first run (WeekFirstRun).
+        'rows' => 'Kategorien',
+        'rows.*.name' => 'Name der Kategorie',
+        'rows.*.focus' => 'Blöcke sind Fokuszeit',
+        'rows.*.start' => 'Von',
+        'rows.*.end' => 'Bis',
         // Step 4.3: projects and groups.
         'stageName' => 'Name der Etappe',
         'stageDate' => 'Ziel',
@@ -308,7 +314,7 @@ return [
         // Step 4.1: categories in the shell settings and the week plan editor.
         'newName' => 'Name',
         'newColor' => 'Farbe',
-        'newPomodoro' => 'Pomodoro-Sessions',
+        'newPomodoro' => 'Blöcke sind Fokuszeit',
         'areaName' => 'Name des Bereichs',
     ],
 

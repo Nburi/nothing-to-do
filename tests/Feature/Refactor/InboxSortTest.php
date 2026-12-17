@@ -102,7 +102,7 @@ class InboxSortTest extends TestCase
             $this->fail('accepted bad input');
         } catch (ValidationException $e) {
             $errors = $e->errors();
-            $this->assertSame('Wähle To-do, Task oder Später.', $errors['list'][0]);
+            $this->assertSame('Wähle To-Do, Task oder Später.', $errors['list'][0]);
             $this->assertSame('Wähle Quick, Short, Long oder Block.', $errors['size'][0]);
             $this->assertSame('Das Datum liegt in der Vergangenheit.', $errors['hard_deadline'][0]);
             $this->assertSame('Diesen Bereich gibt es nicht.', $errors['area_id'][0]);
@@ -157,7 +157,7 @@ class InboxSortTest extends TestCase
 
         $card->call('pick', 'todos')->call('place')
             ->assertHasNoErrors()
-            ->assertSet('toast', 'Bei To-dos · Short')
+            ->assertSet('toast', 'Bei To-Dos · Short')
             ->assertDispatched('inbox-changed')
             ->assertSee('Erstes');
         $this->assertSame('todos', $second->fresh()->list);

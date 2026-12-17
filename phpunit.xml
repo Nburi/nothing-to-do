@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
-         bootstrap="vendor/autoload.php"
+         bootstrap="tests/bootstrap.php"
          colors="true"
 >
     <testsuites>
@@ -37,7 +37,14 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="VAPID_SUBJECT" value="mailto:test@example.com"/>
-        <env name="VAPID_PUBLIC_KEY" value="BOc09qDBmgGONwpT-AXQV8bEZ9AU0YEl5zXh-0TjQp-HikOgAv1KBq5_RL1WyqzlMydLfH7YvUEdMhCjnJY17rM"/>
-        <env name="VAPID_PRIVATE_KEY" value="YOlZjL0Q10WzzzsQVGkcwKEv4u4lHhakqr9lVTfhqZk"/>
+        <!-- Step family: the nothing-to-do hub is off in every test unless a test sets it (docs/family.md 2). -->
+        <env name="APP_SWITCHED" value="false" force="true"/>
+        <env name="HUB_URL" value="" force="true"/>
+        <env name="HUB_APP_ID" value="" force="true"/>
+        <env name="HUB_CLIENT_ID" value="" force="true"/>
+        <env name="HUB_CLIENT_SECRET" value="" force="true"/>
+        <env name="HUB_API_TOKEN" value="" force="true"/>
+        <env name="HUB_APP_TOKEN" value="" force="true"/>
+        <env name="HUB_WEBHOOK_SECRET" value="" force="true"/>
     </php>
 </phpunit>

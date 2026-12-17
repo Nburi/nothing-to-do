@@ -1,7 +1,9 @@
 {{-- The session view's card (R1, R9): only the task, its first step and the timer. Shared by
      Werkbank and Stapel (risk C13). The timer is an Alpine island that counts down what the
      server said and asks the server again when a phase runs out (risk C5).
-     @param $layout, $session (SessionState), $task (?Task), $next (?Task), $timer (array) --}}
+     Step focus-flex: in a free session (pomodoro off) the ring becomes the free timer (counts up or down to the
+     session's end) with the length chips, and there are no break phases.
+     @param $layout, $session (SessionState), $task (?Task), $next (?Task), $timer (array), $focus (Board::focusClock) --}}
 @php
     use App\Planning\Session\Phase;
     $phase = $session->phase;
@@ -34,7 +36,10 @@
         <h2 title="{{ $task->title }}" class="line-clamp-5 font-display text-[26px] leading-tight text-balance wrap-break-word text-ink wb:text-[30px]" style="font-weight: var(--t-dw)">{{ $task->title }}</h2>
     @endif
 
-    @if ($phase->isTimed())
+    @if ($phase === Phase::Work && $focus['free'])
+        @include('shell.focus-timer', ['layout' => $layout, 'focus' => $focus])
+        @include('shell.focus-length', ['layout' => $layout, 'focus' => $focus])
+    @elseif ($phase->isTimed())
         <div
             wire:key="timer-{{ $layout }}-{{ $timer['key'] }}"
             x-data="sessionTimer({{ $timer['remaining'] }}, {{ max(1, $timer['total']) }}, {{ $timer['running'] ? 'true' : 'false' }})"
@@ -55,6 +60,9 @@
                 <span class="text-xs text-ink-faint">{{ __('shell.session.of', ['minutes' => intdiv($timer['total'], 60)]) }}</span>
             </div>
         </div>
+        {{-- Decision 3: this pomodoro session goes on free, at once (the setting stays as it is). --}}
+        <button type="button" wire:click="goFree" wire:loading.attr="disabled" data-go-free title="{{ __('focus.free.switch_hint') }}"
+            class="inline-flex min-h-11 items-center self-center text-xs font-semibold text-ink-soft underline decoration-line underline-offset-4 hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60 wb:min-h-9">{{ __('focus.free.switch') }}</button>
     @endif
 
     @if ($phase === Phase::Work)
@@ -75,7 +83,7 @@
                 {{ $timer['paused'] ? __('shell.session.resume') : __('shell.session.pause') }}
             </button>
         </div>
-        <p class="text-center text-sm text-ink-faint">{{ $next ? __('shell.session.then', ['title' => $next->title]) : __('shell.session.then_free') }}</p>
+        <p class="line-clamp-2 text-center text-sm text-ink-faint" @if ($next) title="{{ $next->title }}" @endif>{{ $next ? __('shell.session.then', ['title' => $next->title]) : __('shell.session.then_free') }}</p>
     @else
         <p class="text-sm text-ink-soft">{{ $isReady ? __('shell.session.ready_body') : __('shell.session.break_body') }}</p>
         @if ($isBreak)

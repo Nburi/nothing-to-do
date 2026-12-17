@@ -38,6 +38,9 @@ use App\Planning\StartBy;
  * 4. „Wichtig" sits right after the deadline keys in every order: with a date
  *    it settles a tie on the date and on hard / soft, it never beats the date.
  * 5. Ties end on the board position and the id, so the order never flickers.
+ * 6. "Blockiert durch …" (step focus-flex): the caller leaves waiting tasks out (they are in
+ *    $exclude) and hands their blockers in carrying the waiting task's urgency (Blocking), so a
+ *    blocker ranks where the task it frees would have ranked, or higher.
  */
 final readonly class PickEngine
 {
@@ -121,6 +124,8 @@ final readonly class PickEngine
 
         $reason = match (true) {
             $tier === 0 => Reason::StartsToday,
+            // Its place comes from what waits on it: say so, a sudden jump would look like a mistake.
+            $c->task->unblocks !== null && $tier !== 2 => Reason::Unblocks,
             $battery === Battery::Good && $c->isBig() && $tier === 1 => Reason::BiggestFirst,
             $tier === 1 => Reason::NextDeadline,
             $tier === 2 => Reason::Linked,

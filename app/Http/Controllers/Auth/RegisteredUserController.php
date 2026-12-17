@@ -50,6 +50,9 @@ class RegisteredUserController extends Controller
         if (is_numeric($timezoneOffset) && $timezoneOffset >= -12 && $timezoneOffset <= 14) {
             $attributes['timezone_offset'] = (float) $timezoneOffset;
             $attributes['timezone_auto_dst'] = $request->boolean('timezone_auto_dst');
+        } else {
+            // Hub family run: never UTC by accident; the browser's zone (cookie) or the app's default zone.
+            $attributes += \App\Support\TimezoneDefaults::fromRequest($request);
         }
 
         $user = User::create($attributes);
@@ -61,10 +64,13 @@ class RegisteredUserController extends Controller
         // intended(), not a bare redirect: a pending destination (e.g. a link
         // followed before registering) wins over the onboarding tutorial; only
         // when there's none does a brand-new account fall through to onboarding
-        // instead of straight to the board.
-        $default = $user->needsOnboarding()
+        // instead of straight to the board. After the switch (runbook D5) the old tutorial is gone for good:
+        // a new account lands on the new board, which runs its own tour (step 5.1).
+        $default = config('app.switched')
+            ? route('shell.board', absolute: false)
+            : ($user->needsOnboarding()
             ? route('onboarding', absolute: false)
-            : route('dashboard', absolute: false);
+            : route('dashboard', absolute: false));
 
         return redirect()->intended($default);
     }

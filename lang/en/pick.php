@@ -13,6 +13,9 @@ return [
         'important' => 'You marked it important. Better not forget it.',
         'quick_one' => 'Small, done in a few minutes.',
         'no_deadline' => 'No deadline. Next on your list.',
+        'unblocks' => 'Another task is waiting on this one. So it comes first.',
+        'unblocks_deadline' => 'Something due :deadline is waiting on this one.',
+        'unblocks_soft' => 'Something you would like done :deadline is waiting on this one.',
     ],
     'day' => [
         'today' => 'today',

@@ -112,6 +112,15 @@ Route::middleware(['auth:sanctum', RejectNarrowTokens::class])->group(function (
     Route::put('/evening/battery', [PlanningController::class, 'battery']);
     Route::get('/session', [PlanningController::class, 'session']);
     Route::post('/session/{action}', [PlanningController::class, 'sessionAction'])->whereIn('action', ['start', 'done', 'pause', 'resume', 'stop']);
+    // Step focus-flex: the plan of the running work session, its length (free mode), reasons, "Demnächst fällig".
+    Route::post('/session/plan', [PlanningController::class, 'planAdd']);
+    Route::patch('/session/plan/{task}', [PlanningController::class, 'planUpdate'])->whereNumber('task');
+    Route::post('/session/plan/{task}/remove', [PlanningController::class, 'planRemove'])->whereNumber('task');
+    Route::post('/session/plan/{task}/now', [PlanningController::class, 'planNow'])->whereNumber('task');
+    Route::put('/session/length', [PlanningController::class, 'sessionLength']);
+    Route::get('/due-soon', [PlanningController::class, 'dueSoon']);
+    Route::post('/tasks/{task}/set-aside', [PlanningController::class, 'setAside'])->whereNumber('task');
+    Route::delete('/tasks/{task}/set-aside', [PlanningController::class, 'clearSetAside'])->whereNumber('task');
     Route::get('/forecast', [PlanningController::class, 'forecast']);
     Route::post('/tasks/{task}/drop', [PlanningController::class, 'drop']);
     Route::post('/tasks/{task}/shrink', [PlanningController::class, 'shrink']);
@@ -137,3 +146,21 @@ Route::middleware(['auth:sanctum', RejectNarrowTokens::class])->group(function (
     Route::post('/event-templates/{template}/apply', [EventTemplateController::class, 'apply']);
     Route::delete('/event-templates/{template}', [EventTemplateController::class, 'destroy']);
 });
+
+/*
+| Step family: the nothing-to-do hub calls these (not a browser), on behalf of one person (docs/family.md 6).
+| RequireHubUserToken lets only the hub's per-user JWT through: the SDK's `hub` middleware would also take the
+| level-2 API token and act as "the first account", wrong for an app with many accounts. The sink is checked by
+| its signature (HUB_WEBHOOK_SECRET) and needs the person's `hubuser` (App\Hub\InboxSink).
+*/
+Route::middleware([\App\Http\Middleware\RequireHubUserToken::class, 'hub', 'throttle:120,1'])->prefix('hub')->group(function () {
+    Route::get('widgets/deadlines', [\App\Http\Controllers\Api\HubWidgetController::class, 'deadlines']);
+    Route::get('widgets/today', [\App\Http\Controllers\Api\HubWidgetController::class, 'today']);
+    Route::get('widgets/open', [\App\Http\Controllers\Api\HubWidgetController::class, 'open']);
+    Route::put('widgets/open/{task}/done', [\App\Http\Controllers\Api\HubWidgetController::class, 'toggle'])->whereNumber('task');
+    Route::put('widgets/today/{task}/done', [\App\Http\Controllers\Api\HubWidgetController::class, 'toggle'])->whereNumber('task');
+    Route::post('widgets/capture', [\App\Http\Controllers\Api\HubWidgetController::class, 'capture']);
+    Route::get('resources/{resource}', [\App\Http\Controllers\Api\HubWidgetController::class, 'resource'])->whereIn('resource', ['deadline', 'block']);
+});
+Route::hubSink('hub/sinks/inbox', \App\Hub\InboxSink::class);
+Route::hubSink('hub/sinks/appointments', \App\Hub\AppointmentsSink::class);

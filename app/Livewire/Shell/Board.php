@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Shell;
 
+use App\Livewire\Concerns\ManagesFocusPlan;
 use App\Models\EventCategory;
 use App\Models\Task;
 use App\Models\User;
@@ -52,7 +53,9 @@ use Livewire\Component;
 #[Layout('layouts.shell')]
 class Board extends Component
 {
-    /** Items shown per list before "+ N more". */
+    use ManagesFocusPlan;
+
+    /** Loose tasks shown per list before „Alle zeigen" (4.5 #7). */
     public const LIST_LIMIT = 40;
 
     /** Rows of the „Wichtig" reminder before "+ N more" (step 4.6); the rest sits at the top of its list. */
@@ -65,12 +68,41 @@ class Board extends Component
     #[Locked]
     public ?int $undoDoneId = null;
 
+    /**
+     * „Kleiner einstufen“ just changed this task's size (persona review R3): its notice offers „Rückgängig“.
+     *
+     * @var array{id: int, size: ?string, notice: string}|null
+     */
+    #[Locked]
+    public ?array $shrinkUndo = null;
+
+    /**
+     * Decision 2: „Session beenden“ just ended a session; its notice offers „Rückgängig“ (FocusSession::undoStop).
+     *
+     * @var array{record: array{state: array<string, mixed>, at: int}, notice: string}|null
+     */
+    #[Locked]
+    public ?array $stopUndo = null;
+
     /** The exact notice the undo belongs to: any other notice replaces it and the button goes. */
     public ?string $undoNotice = null;
+
+    /**
+     * Lists whose column (and Stapel sheet) shows every loose task, after „Alle zeigen" (4.5 #7). Page state
+     * only: a reload shows the first LIST_LIMIT again. Every loose task is loaded anyway, so it costs no query.
+     *
+     * @var list<string>
+     */
+    #[Locked]
+    public array $showAll = [];
 
     /** The nudge links to /board?reset=1 (step 3.3): offer the reset even before the nudge time (EveningNudge::offerFrom). */
     #[Locked]
     public bool $resetRequested = false;
+
+    /** Decision 7: a guided tour was started (?rundgang=…): the evening offer does not cover what it points at. */
+    #[Locked]
+    public bool $touring = false;
 
     /**
      * The quiet „Bis wann?" after marking an undated task „Wichtig" (step d-bis-wann): null, the question
@@ -88,8 +120,11 @@ class Board extends Component
     public function mount(): void
     {
         $this->resetRequested = request()->boolean('reset');
+        $this->touring = request()->filled('rundgang');
         $open = request()->query('open');
         $this->open = is_string($open) && in_array($open, Task::LISTS, true) ? $open : null;
+        // Hub family run: the „Deadlines“ widget opens „Demnächst fällig“ (/board?due=1).
+        $this->dueOpen = request()->boolean('due');
     }
 
     // ---- reads -------------------------------------------------------------------------------
@@ -121,7 +156,31 @@ class Board extends Component
     #[Computed]
     public function resetStage(): ResetStage
     {
-        return app(EveningReset::class)->stage($this->user, $this->resetRequested, $this->inSession(), $this->now);
+        $stage = app(EveningReset::class)->stage($this->user, $this->resetRequested, $this->inSession(), $this->now);
+
+        // Decision 5: „Nur Liste“ offers no „Feierabend“ by itself (asked for with ?reset=1, it still comes).
+        // Hub family run: the daily prompts only for someone who works in sessions (or switched the time tools on).
+        return $stage === ResetStage::Offer && ! $this->resetRequested && ($this->listOnly || $this->touring || ! $this->usesFocus())
+            ? ResetStage::Hidden : $stage;
+    }
+
+    /**
+     * Decision 5: „Nur Liste“ (User::listOnly). The plan this render already read answers it for everyone with a block
+     * in the coming days, so the board asks the database only for an account without one (query budget, step 5.2).
+     */
+    #[Computed]
+    public function listOnly(): bool
+    {
+        if ($this->user->show_time_tools) {
+            return false;
+        }
+        foreach ($this->planning->blocks as $blocks) {
+            if ($blocks !== []) {
+                return false;
+            }
+        }
+
+        return $this->user->listOnly();
     }
 
     /** The reset countdown for the timer island (the same sessionTimer, wall-clock based). */
@@ -354,13 +413,32 @@ class Board extends Component
         $out = [];
         foreach (Task::LISTS as $list) {
             $cards = $this->bundles[$list]->map(fn (Bundle $b) => ['ref' => $b->ref(), 'at' => $b->position, 'bundle' => $b, 'task' => null]);
-            $tasks = $this->lists[$list]->take(self::LIST_LIMIT)->map(fn (Task $t) => ['ref' => BoardOrder::ref($t), 'at' => $t->board_position ?? PHP_INT_MAX, 'bundle' => null, 'task' => $t]);
+            $tasks = $this->lists[$list]->take($this->shownOf($list))->map(fn (Task $t) => ['ref' => BoardOrder::ref($t), 'at' => $t->board_position ?? PHP_INT_MAX, 'bundle' => null, 'task' => $t]);
 
             // sortBy is stable: equal places keep the cards ahead of the loose tasks.
             $out[$list] = $cards->concat($tasks)->sortBy('at')->values()->map(fn (array $e) => ['ref' => $e['ref'], 'bundle' => $e['bundle'], 'task' => $e['task']]);
         }
 
         return $out;
+    }
+
+    /** How many loose tasks a list shows: LIST_LIMIT, or all after „Alle zeigen" (4.5 #7). */
+    public function shownOf(string $list): int
+    {
+        return in_array($list, $this->showAll, true) ? PHP_INT_MAX : self::LIST_LIMIT;
+    }
+
+    /** „Alle zeigen" / „Weniger zeigen" on a list with more than LIST_LIMIT loose tasks (4.5 #7). */
+    public function toggleShowAll(string $list): void
+    {
+        if (! in_array($list, Task::LISTS, true)) {
+            return;
+        }
+
+        $this->showAll = in_array($list, $this->showAll, true)
+            ? array_values(array_diff($this->showAll, [$list]))
+            : [...$this->showAll, $list];
+        unset($this->entries);
     }
 
     #[Computed]
@@ -379,7 +457,14 @@ class Board extends Component
             return null;
         }
 
-        $nextId = app(Suggestions::class)->nextInSession($this->user, $task->id, $this->now);
+        // Step focus-flex: the plan says what comes next; only an empty plan asks the engine (as Done does).
+        $planned = $this->sessionPlan->upcoming->first();
+        if ($planned !== null) {
+            return $planned['task'];
+        }
+
+        $state = $this->session;
+        $nextId = app(Suggestions::class)->nextInSession($this->user, $task->id, $this->now, [...$state->removedIds, ...$state->doneTaskIds]);
 
         return $nextId === null ? null : Task::forUser($this->user)->find($nextId);
     }
@@ -527,6 +612,7 @@ class Board extends Component
     public function start(?int $taskId = null): void
     {
         $this->notice = null;
+        $this->stopUndo = null; // a new session: the one ended before is not brought back any more
         $taskId ??= $this->session->phase === Phase::Idle ? $this->suggestion->task?->id : null;
 
         if ($taskId === null && $this->session->taskId === null) {
@@ -593,8 +679,29 @@ class Board extends Component
     /** "Überspringen" or "Schon fertig": silent, nothing is counted (R2). */
     public function closeReset(): void
     {
+        // Hub family run: skipping the offer is the end of it; the battery question follows only a reset that ran.
+        $skipped = $this->resetStage === ResetStage::Offer;
         app(EveningReset::class)->close($this->user, CarbonImmutable::now());
+        if ($skipped) {
+            app(EveningReset::class)->answerBattery($this->user, null, CarbonImmutable::now());
+        }
         $this->fresh();
+    }
+
+    /** Hub family run: „Nicht mehr anbieten“ – no evening offer by itself on any day (times in the settings bring it back). */
+    public function neverOfferReset(): void
+    {
+        app(\App\Services\Planning\EveningNudge::class)->save($this->user, array_fill_keys(\App\Services\Planning\EveningNudge::WEEKDAYS, ''));
+        app(EveningReset::class)->close($this->user, CarbonImmutable::now());
+        app(EveningReset::class)->answerBattery($this->user, null, CarbonImmutable::now());
+        $this->fresh();
+        $this->notice = __('shell.reset.never_done');
+    }
+
+    /** Someone who has worked in a session at least once, or switched the time tools on. */
+    private function usesFocus(): bool
+    {
+        return (bool) $this->user->show_time_tools || \App\Models\PomodoroSession::where('user_id', $this->user->id)->exists();
     }
 
     /** The battery question at the end of the reset; "later" counts as Okay (G4). */
@@ -712,14 +819,34 @@ class Board extends Component
     {
         $this->notice = null;
         $this->guard(function () use ($taskId) {
-            $before = Task::forUser($this->user)->active()->findOrFail($taskId)->effectiveSize();
+            $original = Task::forUser($this->user)->active()->findOrFail($taskId);
+            $before = $original->effectiveSize();
+            $stored = $original->getRawOriginal('size');
             $task = app(CrunchDecisions::class)->shrink($this->user, $taskId);
             $after = $task->effectiveSize();
 
             $this->notice = $after === $before
                 ? __('shell.cannot_shrink')
                 : __('shell.shrunk', ['size' => __('shell.sizes.'.$after->value)]);
+            $this->shrinkUndo = $after === $before ? null : ['id' => $task->id, 'size' => $stored, 'notice' => $this->notice];
         });
+    }
+
+    /** „Rückgängig“ on the „Kleiner einstufen“ notice: the size it had before. */
+    public function undoShrink(): void
+    {
+        $undo = $this->shrinkUndo;
+        $this->shrinkUndo = null;
+        $task = $undo === null ? null : Task::forUser($this->user)->active()->whereKey($undo['id'])->first();
+
+        if ($task === null) {
+            $this->notice = __('shell.errors.task_gone');
+        } else {
+            $task->update(['size' => $undo['size']]);
+            $this->notice = __('shell.shrink_undone', ['size' => __('shell.sizes.'.$task->fresh()->effectiveSize()->value)]);
+        }
+
+        $this->fresh();
     }
 
     public function done(): void
@@ -761,6 +888,12 @@ class Board extends Component
         } else {
             TaskMutator::applyUpdate($task, $this->user, ['is_completed' => false]);
             $this->notice = __('shell.done_undone', ['title' => Str::limit($task->title, 60)]);
+
+            // Step focus-flex: inside the same session it is the current task again; what followed goes back on top of the plan.
+            $state = app(FocusSession::class)->current($this->user);
+            if ($state->phase !== Phase::Idle && $state->taskId !== $task->id) {
+                app(FocusSession::class)->switchTo($this->user, $task->id, CarbonImmutable::now());
+            }
         }
 
         $this->fresh();
@@ -789,9 +922,31 @@ class Board extends Component
     public function stop(): void
     {
         $this->notice = null;
-        app(FocusSession::class)->stop($this->user, CarbonImmutable::now());
+        // Persona review (R0a, R1, R3): „Session beenden“ ended without a word. Say what happened to the task begun.
+        $idle = $this->session->phase === Phase::Idle;
+        $title = $idle ? null : $this->sessionTask?->title;
+        $record = app(FocusSession::class)->stopForUndo($this->user, CarbonImmutable::now());
         $this->fresh();
+        $this->notice = $title === null ? __('shell.session.stopped_plain') : __('shell.session.stopped', ['title' => Str::limit($title, 60)]);
+        // Decision 2: ended by mistake? „Rückgängig“ lets it run on, nothing lost.
+        $this->stopUndo = $idle ? null : ['record' => $record, 'notice' => $this->notice, 'title' => $title];
         $this->dispatch('shell-peek-close');
+    }
+
+    /** Decision 2: the session just ended runs on (FocusSession::undoStop), or says why it cannot. */
+    public function undoStop(): void
+    {
+        $undo = $this->stopUndo;
+        $this->stopUndo = null;
+        if ($undo === null) {
+            return;
+        }
+
+        $ran = app(FocusSession::class)->undoStop($this->user, $undo['record'], CarbonImmutable::now());
+        $this->fresh();
+        // R2: a session ended while paused comes back paused; say so instead of „läuft weiter“.
+        $paused = $ran && app(FocusSession::class)->current($this->user, CarbonImmutable::now())->isPaused();
+        $this->notice = __($ran ? ($paused ? 'shell.session.stop_undone_paused' : 'shell.session.stop_undone') : 'shell.session.stop_undo_gone');
     }
 
     /** A capture landed or the sort moved something: render the lists again. */
@@ -840,7 +995,7 @@ class Board extends Component
     /** Drop this request's cached reads, so the render after an action shows the new state. */
     private function fresh(): void
     {
-        foreach (['now', 'planning', 'session', 'suggestion', 'todoSession', 'cards', 'bundles', 'resting', 'loose', 'band', 'lists', 'entries', 'counts', 'important', 'sessionTask', 'nextInSession', 'timer', 'doneToday', 'timeline', 'resetStage', 'resetTimer', 'idea', 'crunch', 'deadlineChoices'] as $computed) {
+        foreach (['now', 'planning', 'session', 'suggestion', 'todoSession', 'cards', 'bundles', 'resting', 'loose', 'band', 'lists', 'entries', 'counts', 'important', 'sessionTask', 'nextInSession', 'timer', 'doneToday', 'timeline', 'resetStage', 'resetTimer', 'idea', 'crunch', 'deadlineChoices', 'sessionPlan', 'focusClock', 'planPickable', 'blockerOptions', 'dueSoon'] as $computed) {
             unset($this->{$computed});
         }
     }

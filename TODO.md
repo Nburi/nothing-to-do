@@ -63,7 +63,7 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 - [ ] Outside blocks, the plain card says "Der Rest des Abends gehört dir." also in the morning and next to the 3.4 deadline line ("Keine Idee aus Später, solange …"); the copy could say less there.
 - [ ] 3.5 Beta 2 (two weeks of tired evenings, Niels).
 - [x] 3.6 review rounds 0 to 4 of phase 3 (2026-12-01, `feature/review-3-6`): 12 findings fixed with tests (`Review36Test`), 20 left open with severity in `docs/steps/3.6-review.md` (O1–O20, none loses data). Niels to decide O4, O5, O6, O15 (C172) and check C170, C171, C173.
-- [ ] 3.6 open, worth a pass soon: O2 Save stays disabled after a 500 on the nudge card (cause not found), O8/O9 peek tab and hover-only Start on list rows, O11 Done has no undo, O17 layout at ~1037 px.
+- [x] 3.6 open, worth a pass soon: O2, O8/O9 and O11 fixed on `feature/review-findings`; O17 fixed on `feature/focus-and-family` (all in `docs/steps/3.6-review.md`).
 
 ## Refactor: phase 4, step 4.1 (2026-11-17)
 - [x] 4.1 Week plan editor (`feature/week-editor`): Zeitplan `/board/week`, Wochenplan `/board/week/plan`, drawing, pause calendar, undo, categories in the settings. Notes in `docs/steps/4.1.md`.
@@ -153,6 +153,44 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 - [ ] Api gap, small ones: the To-do session card, the Sunday review over REST, capture tokens (UI only).
 - [ ] Purge, question: soft-deleted categories (`event_categories.deleted_at`) are not purged; forcing one sets `category_id` to null on its past events. Decide whether they go after 30 days too and what happens to the events.
 - [ ] Purge: progress statistics that count finished tasks lose a deleted finished task after 30 days (it is gone for good). Fine as decided; mention it if numbers look lower after a month.
+## Focus sessions without pomodoro, session plan, reasons, due soon (2026-12-16, `feature/focus-and-family`)
+- [x] Built: settings switch, free timer, session plan with quick edits, reasons (blocked by / waiting / not today / too big / not needed), „Demnächst fällig“, REST + MCP. Notes: `docs/steps/focus-flex.md`.
+- [ ] Niels: TESTBERICHT C210 to C215 (free mode on the phone, the plan in a real evening, the reasons, the open decisions 1–14 in the step notes).
+- [ ] Decide: rename the category switch „Pomodoro-Sessions“ to „Arbeitszeit“ now that pomodoro is optional (decision 2).
+- [ ] Below 1200 px the session card glides a few pixels after the card flight, because the plan below it moves the card up (decision 12). A fix needs the plan's height before the server answers.
+- [ ] Status board artifact (`docs/STATUS.html`) not updated from this side session; the orchestrator updates it with the PR.
+- [ ] Side finding of the flow review (not this step): after 1 + 180 captures the Inbox count on the board said 180 instead of 181. Check the count of a long Inbox.
+- [ ] Side findings of the UI review (older steps, not this one): an overdue hard deadline reads „Bis heute wird es knapp“ / „muss heute“ in the suggestion and the crunch panel (should say overdue); the shell's error toast shows a check icon and always says „Prüf deine Verbindung“ also for a server error; the block preview „Heute im Block …“ lists start times that are already past; „Kleiner machen“ has a „shrink the view“ icon.
+- [ ] Later, if wanted: drag and drop inside the session plan (today ↑ / ↓), and a history entry per sheet so the phone's back button closes „Demnächst fällig“ (shell-wide).
+- [x] Bring a set-aside task back: row menu „Wieder vorschlagen“, `DELETE /api/tasks/{id}/set-aside`, MCP `set_aside_task clear`. No API or MCP gap known.
+
+## Family: nothing-to-do and the nothing-to-do hub (2026-12-17, `feature/focus-and-family`)
+- [x] Built: hub login next to Passport, accounts only via `hub_sub`, Konto card (Abmelden, connect / disconnect, Passwort festlegen), switcher in both layouts, logout via the hub, widgets deadlines / today / capture, emitters deadline / block with snapshots and loop protection, sink inbox with the thread, K4 „Erneut senden“. Notes: `docs/steps/family.md`.
+- [ ] Orchestrator: commit `composer.json` / `composer.lock` with the published SDK (`nothing-to-do/hub-client:^0.2` from GitHub, not the local path).
+- [ ] End-to-end run with the hub and the three other apps (hub `docs/family.md` §9, persona passes a–f).
+- [x] Second step: sink `appointments` built 2026-12-17 (`docs/steps/family.md` › Termine aus dem Kalender); in the manifest. Was: (calendar events as read-only appointments in the week plan, counting against capacity); into the manifest only once built.
+- [ ] `composer audit`: advisories in 20 existing packages (laravel/framework, symfony/*, guzzle, livewire, phpseclib, …), none from the SDK. Update them in their own change.
+- [ ] Niels: decisions F1–F7 in `docs/steps/family.md`.
+
+## Part 3 of the overnight run (paused 2026-12-17 ~00:42 at 84 % of the 5-hour limit)
+- [x] Audits: `5fb1cf6` (npm + composer within ranges, audits clean; composer.lock uncommitted with the SDK).
+- [x] End-to-end with the hub: `e832676`, `docs/steps/family.md` (passes b, c, d, widgets, reports). Hub left running as 4 processes behind the proxy on 8190 (+ hub queue worker); this app on 8101 with its queue worker.
+- [x] Refactor leftovers (2.3.0_1): O17 top bar, 4.5 #11 „Wicht…“ tab and phone head, „Alle zeigen“ (4.5 #7), visible row Start (C192, Niels' call, own commit), first evening of an empty account (4.5 #14, Niels' call, own commit). O2, O8/O9 and O11 were already fixed on `feature/review-findings`. No API gap was cheap without a decision (lines 25, 142, 150, 151 above), so none was built.
+- [ ] Niels: keep or revert the two commits that pre-empt his calls (row Start = C192, first evening = 4.5 #14); the hover icons over the title and the „Woche geht auf“ line (C192) stay open.
+- [x] E2E pass (a) (register here, then connect) in the browser: passed 2026-12-17 (`docs/steps/family.md`).
+
+## Part 4: persona review (2026-12-17, 2.4.0_1)
+- [x] Ten review agents (R0 2×, R1 2×, R3 2×, R4 4×) and a fix verifier (R2); every finding with severity and state in `docs/steps/persona-review.md`. Fixed with tests in `PersonaReviewTest`.
+- [x] Niels' decisions 1–8 (2026-12-17) built on `feature/persona-decisions` (2.6.0_1), see `docs/steps/persona-decisions.md`; 9 (prod `APP_NAME`) is Niels'.
+- [ ] Open low points of the review for the next pass: back button closes sheets, × keeps drafts, the free line „Frei ab 06:00“ at night, counters (pile vs sheet vs search), the move menu of project steps, the „Wichtig“ strip after a session, week grid hint under the „+“, tab bar without „Projekte“ on the week pages, `day is not defined` in the console after leaving the week page, the 24:59 timer after „Zurück“ (to check).
+- Local review setup (not in the repo): `APP_SWITCHED=true` and `APP_NAME=nothing-to-do` in this worktree's `.env`; review logins in the session's shared notes.
+
+## Part 6: persona decisions (2026-12-17, 2.6.0_1, `feature/persona-decisions`, stacked on #61)
+- [x] Sink `appointments`: colour, place, note, date-only end, offset-less times.
+- [x] 6 Glossar, 8 Wartet auf, 4 Datum beim Erfassen, 1 Engpass ohne Fokuszeit, 2 Rückgängig nach Session beenden, 3 frei/15/20, 5 Nur Liste, 7 Erstlauf und Rundgänge.
+- [ ] Niels: C227–C233; help-centre articles in the database still use the old words (admin).
+- [x] Hub review items for the app sessions: honest „Verbunden“, widget links to the entry, widget deadlines in the app's words.
+
 ## Open questions for Niels
 - `main` merged into `refactor/refactor` on 2026-11-16 (`feature/merge-main`): all 21 newer migrations are in; main's features for Projekte, Gruppen, Agenda, Notfallmodus and Vorbereiten were dropped, their tables stay and the data export still reads them. Open from it:
   - The Datenschutz page (`legal/datenschutz.blade.php`) still describes the class Agenda and Projekte. Legal text, so Niels decides what it says after the switch.
@@ -169,7 +207,7 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 ## Review findings pass (feature/review-findings, 2026-12-01)
 - [x] Open lists O1 to O20 (3.6) and 1 to 28 (4.5) worked off; every item is fixed, decided or listed in `docs/steps/3.6-review.md` and `docs/steps/4.5-review.md`. Round 4 of 4.5 ran (B141, B142).
 - [ ] Niels: TESTBERICHT C190 to C192 (calm after Fertig at battery Leer, areas page, the three round 4 points that are his call).
-- [ ] Still open: O17 (layout at about 1037 px), 4.5 #14 (first run of an empty account), „Alle zeigen“ for lists over 40 items, the dock label „Wicht…“, a „Woche geht auf“ line, a visible Play on every desktop row.
+- [ ] Still open: ~~O17 (layout at about 1037 px)~~ fixed on `feature/focus-and-family`, ~~4.5 #14 (first run of an empty account)~~ recommendation built (Niels decides), ~~„Alle zeigen“ for lists over 40 items~~ built, ~~the dock label „Wicht…“~~ fixed, a „Woche geht auf“ line, ~~a visible Play on every desktop row~~ built (own commit, C192 decides).
 
 ## Known issues carried over
 - ~~`lang/` ... validation messages are still English~~ Done in the shell since phase 2 (locale `de`, `lang/de/validation.php`); in 5.1 the locale is per user and `LangParityTest` keeps `de` and `en` in step.

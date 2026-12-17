@@ -74,7 +74,28 @@ class GroupPage extends Component
     #[Computed]
     public function steps(): Collection
     {
-        return $this->group->tasks()->where('is_completed', false)->with('area')->orderBy('sort_order')->orderBy('id')->get();
+        return $this->group->tasks()->where('is_completed', false)->with(['area', 'waitsOn:id,title,is_completed'])->orderBy('sort_order')->orderBy('id')->get();
+    }
+
+    /** The next steps: the first open ones that wait on nothing open (decision 8: a group has "Wartet auf" too). */
+    #[Computed]
+    public function nextIds(): array
+    {
+        return $this->steps
+            ->reject(fn (Task $t) => $t->waitsOn !== null && ! $t->waitsOn->is_completed)
+            ->take(NextSteps::VISIBLE)->pluck('id')->map(fn ($id) => (int) $id)->all();
+    }
+
+    /** "Wartet auf …" (decision 8): a step waits on another open step of this group, or on nothing. */
+    public function setWaitsOn(int $id, string $onId): void
+    {
+        $this->guard(function () use ($id, $onId) {
+            try {
+                app(ProjectEditor::class)->setWaitsOn($this->step($id), $onId === '' ? null : $this->step((int) $onId));
+            } catch (\InvalidArgumentException) {
+                $this->notice = __('projects.errors.loop');
+            }
+        });
     }
 
     #[Computed]

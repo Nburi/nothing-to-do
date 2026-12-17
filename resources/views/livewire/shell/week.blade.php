@@ -44,7 +44,7 @@
                     <p class="truncate font-mono text-[11.5px] text-ink-soft" data-week-range>{{ $short($dates[0]) }} – {{ $short($dates[6]) }}@if ($todayIndex === false) <button type="button" wire:click="goWeek(0)" class="ml-1 font-sans text-xs font-semibold text-accent-ink underline underline-offset-4">{{ __('week.zeit.today') }}</button>@endif</p>
                 @endunless
             </div>
-            <nav class="flex rounded-full bg-surface p-0.5" style="border: var(--t-bw) solid var(--t-line)" aria-label="{{ __('week.switch') }}">
+            <nav class="flex rounded-full bg-surface p-0.5" style="border: var(--t-bw) solid var(--t-line)" aria-label="{{ __('week.switch') }}" data-guide="week-tabs">
                 <a href="{{ route('shell.week') }}" wire:navigate class="{{ $seg(! $isPlan) }} !px-2.5 !py-1 !text-xs" @if (! $isPlan) aria-current="page" @endif>{{ __('week.zeit.title') }}</a>
                 <a href="{{ route('shell.week', ['view' => 'plan']) }}" wire:navigate class="{{ $seg($isPlan) }} !px-2.5 !py-1 !text-xs" @if ($isPlan) aria-current="page" @endif>{{ __('week.plan.title') }}</a>
             </nav>
@@ -76,7 +76,7 @@
             {{-- Werkbank head row --}}
             <div class="hidden flex-wrap items-center gap-x-3 gap-y-2 wb:flex">
                 <h1 class="font-display text-2xl text-ink" style="font-weight: var(--t-dw)">{{ $isPlan ? __('week.plan.title') : __('week.zeit.title') }}</h1>
-                <nav class="flex rounded-full bg-surface p-0.5" style="border: var(--t-bw) solid var(--t-line)" aria-label="{{ __('week.switch') }}">
+                <nav class="flex rounded-full bg-surface p-0.5" style="border: var(--t-bw) solid var(--t-line)" aria-label="{{ __('week.switch') }}" data-guide="week-tabs">
                     <a href="{{ route('shell.week') }}" wire:navigate class="{{ $seg(! $isPlan) }}" @if (! $isPlan) aria-current="page" @endif>{{ __('week.zeit.title') }}</a>
                     <a href="{{ route('shell.week', ['view' => 'plan']) }}" wire:navigate class="{{ $seg($isPlan) }}" @if ($isPlan) aria-current="page" @endif>{{ __('week.plan.title') }}</a>
                 </nav>
@@ -104,13 +104,22 @@
                 </button>
             </div>
 
-            @if ($this->blank)
+            @if ($firstRun)
+                {{-- Decision 7: the first run instead of the empty hint (categories first, then blocks). --}}
+                <livewire:shell.week-first-run :wire:key="'week-first-run-'.$firstRunKey" />
+            @elseif ($this->blank)
                 <section class="flex flex-col items-start gap-2 rounded-panel border border-dashed border-line bg-surface/60 p-5" data-week-empty>
                     <h2 class="font-display text-lg text-ink" style="font-weight: var(--t-dw)">{{ __('week.empty.title') }}</h2>
                     <p class="max-w-[64ch] text-sm text-ink-soft">{{ __('week.empty.body') }}</p>
                     <p class="text-sm text-ink-soft"><span class="hidden wb:inline">{{ __('week.empty.draw_desk') }}</span><span class="wb:hidden">{{ __('week.empty.draw_phone') }}</span></p>
                     @if ($categories->isEmpty())
-                        <a href="{{ route('shell.settings') }}#kategorien" wire:navigate class="text-sm font-semibold text-accent-ink underline underline-offset-4">{{ __('week.empty.categories') }}</a>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                            @if (\App\Livewire\Shell\WeekFirstRun::possible($this->user))
+                                {{-- R1: after „Überspringen“ the first run can come back. --}}
+                                <button type="button" wire:click="startFirstRun" class="text-sm font-semibold text-accent-ink underline underline-offset-4" data-first-run-again>{{ __('week.first_run.again') }}</button>
+                            @endif
+                            <a href="{{ route('shell.settings') }}#kategorien" wire:navigate class="text-sm font-semibold text-accent-ink underline underline-offset-4">{{ __('week.empty.categories') }}</a>
+                        </div>
                     @endif
                 </section>
             @endif
@@ -161,7 +170,10 @@
                                 @php($termin = $block['category'] === null)
                                 {{-- A Termin wears its palette colour; without one it keeps the dark Standard block. --}}
                                 @php($tone = $termin ? $block['tint'] : $block['color'])
-                                @php($deep = $termin && $tone === null)
+                                {{-- An appointment from the Kalender wears the colour it brings (#RRGGBB). --}}
+                                @php($hex = $block['hub']['color'] ?? null)
+                                @php($deep = $termin && $tone === null && $hex === null)
+                                @php($paint = $hex ?? 'var(--color-'.$tone.')')
                                 @php($w = 100 / $block['lanes'])
                                 <button type="button" data-block data-kind="{{ $block['kind'] }}" data-id="{{ $block['id'] }}" data-top="{{ $block['top'] }}" data-length="{{ $block['length'] }}"
                                     wire:key="b-{{ $block['kind'] }}-{{ $block['id'] }}-{{ $col['key'] }}-{{ $block['top'] }}"
@@ -172,8 +184,8 @@
                                         'text-ink' => ! $deep,
                                         'ring-2 ring-ink ring-offset-1 ring-offset-surface' => $form && ($form['id'] ?? null) === $block['id'] && ($form['mode'] ?? null) === $block['kind'] && (($form['date'] ?? null) === $block['date'] || $block['kind'] === 'tpl'),
                                     ])
-                                    style="top: calc(var(--ph) * {{ round($block['top'] / 60, 4) }}); height: max(18px, calc(var(--ph) * {{ round($block['length'] / 60, 4) }} - 2px)); left: calc({{ $block['lane'] * $w }}% + 3px); width: calc({{ $w }}% - 6px);{{ $deep ? '' : ' background: color-mix(in srgb, var(--color-'.$tone.') '.($termin ? \App\Support\Theme::TERMIN_TINT_WEIGHT * 100 : ($block['pomodoro'] ? 20 : 13)).'%, var(--t-surface));' }} border: 1px {{ $block['changed'] ? 'dashed' : 'solid' }} {{ $deep ? 'var(--t-deep)' : 'var(--color-'.$tone.')' }}"
-                                    title="{{ $block['start'] }}–{{ $block['end'] }} {{ $block['title'] }}"
+                                    style="top: calc(var(--ph) * {{ round($block['top'] / 60, 4) }}); height: max(18px, calc(var(--ph) * {{ round($block['length'] / 60, 4) }} - 2px)); left: calc({{ $block['lane'] * $w }}% + 3px); width: calc({{ $w }}% - 6px);{{ $deep ? '' : ' background: color-mix(in srgb, '.$paint.' '.($termin ? \App\Support\Theme::TERMIN_TINT_WEIGHT * 100 : ($block['pomodoro'] ? 20 : 13)).'%, var(--t-surface));' }} border: 1px {{ $block['changed'] ? 'dashed' : 'solid' }} {{ $deep ? 'var(--t-deep)' : $paint }}"
+                                    title="{{ $block['start'] }}–{{ $block['end'] }} {{ $block['title'] }}{{ ($block['hub']['location'] ?? null) ? ' · '.$block['hub']['location'] : '' }}"
                                     aria-label="{{ $block['start'] }}–{{ $block['end'] }} {{ $block['title'] }}{{ $termin ? ', '.__('week.form.kind_termin') : ($block['pomodoro'] ? ', '.trans_choice('week.grid.sessions', $block['sessions'], ['count' => $block['sessions']]) : '') }}{{ $block['changed'] ? ', '.__('week.grid.changed') : '' }}">
                                     @if ($block['length'] <= 60)
                                         {{-- Blocks up to an hour: time, title and the session count on one line. Three lines do not fit
@@ -182,6 +194,10 @@
                                     @else
                                         <span class="truncate font-mono text-[10px] opacity-80">{{ $block['start'] }}–{{ $block['end'] }}@if ($block['changed']) · {{ __('week.grid.changed') }}@endif</span>
                                         <b class="{{ $block['length'] < 90 ? 'line-clamp-1' : 'line-clamp-2' }} font-semibold wrap-anywhere">{{ $block['title'] }}</b>
+                                    @endif
+                                    @if ($block['hub'] ?? null)
+                                        {{-- Step family, link 7: the thread back to the Kalender (read-only here). --}}
+                                        <span class="truncate text-[10px] opacity-80" data-hub-thread>{{ __('week.hub.from', ['source' => $block['hub']['source']]) }} · {{ $block['hub']['time'] }}</span>
                                     @endif
                                     @if ($block['pomodoro'] && $block['length'] >= 90)
                                         <span class="font-mono text-[9.5px] uppercase tracking-wider opacity-80">{{ trans_choice('week.grid.sessions', $block['sessions'], ['count' => $block['sessions']]) }}</span>
@@ -322,9 +338,18 @@
 
     {{-- A calm line after every change, with "Rückgängig" (never a confirm). --}}
     @if ($notice)
-        <div class="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 bottom-[calc(96px+env(safe-area-inset-bottom))] wb:bottom-6" role="status" wire:key="notice-{{ md5($notice) }}" x-data="autoDismiss({ undo: @js((bool) $undo), call: 'dismiss' })" x-show="show" x-transition.opacity>
+        <div class="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 bottom-[calc(96px+env(safe-area-inset-bottom))] wb:bottom-6" role="status" wire:key="notice-{{ md5($notice) }}" x-data="autoDismiss({ undo: @js((bool) $undo), call: 'dismiss'{{ $hubSource && $notice === $hubSource['notice'] && (($hubSource['location'] ?? null) || ($hubSource['description'] ?? null)) ? ', ms: 15000' : '' }} })" x-show="show" x-transition.opacity>
             <p class="pointer-events-auto flex max-w-xl items-center gap-3 rounded-card bg-deep px-4 py-2.5 text-sm font-medium text-on-deep shadow-card">
-                <span class="min-w-0 wrap-break-word">{{ $notice }}</span>
+                <span class="min-w-0 wrap-break-word">{{ $notice }}
+                    @if ($hubSource && $notice === $hubSource['notice'] && (($hubSource['location'] ?? null) || ($hubSource['description'] ?? null)))
+                        {{-- What the Kalender sent along: where, and its note. --}}
+                        @if ($hubSource['location'] ?? null)<span class="mt-0.5 block text-xs font-normal opacity-80" data-hub-location>{{ __('week.hub.location', ['location' => $hubSource['location']]) }}</span>@endif
+                        @if ($hubSource['description'] ?? null)<span class="mt-0.5 block text-xs font-normal opacity-80" data-hub-description>{{ $hubSource['description'] }}</span>@endif
+                    @endif
+                </span>
+                @if (($hubSource['url'] ?? null) && $notice === $hubSource['notice'])
+                    <a href="{{ $hubSource['url'] }}" rel="noopener" data-hub-open class="shrink-0 font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep">{{ __('week.hub.open', ['source' => $hubSource['source']]) }}</a>
+                @endif
                 @if ($undo)
                     <button type="button" wire:click="undoLast" wire:loading.attr="disabled" class="shrink-0 font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep" data-undo>{{ __('week.undo') }}</button>
                 @endif

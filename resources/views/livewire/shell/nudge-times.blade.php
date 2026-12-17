@@ -6,6 +6,9 @@
 
     {{-- Does this device get the nudge? The state machine is window.pushCard (resources/js/app.js), shared with
          the old settings page; every failure ends in a plain German sentence with what to do (lang/*/push.php). --}}
+    @if ($keyProblem && auth()->user()?->is_admin)
+        <p class="text-xs text-ink-faint" data-push-admin>{{ __('push.admin_hint') }}</p>
+    @endif
     <div
         x-data="pushCard({
             vapidPublicKey: @js(config('webpush.vapid.public_key')),

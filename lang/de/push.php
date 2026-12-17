@@ -6,11 +6,13 @@
  * (pushEnable / pushCard); tests/Feature/PushSubscribeErrorsTest.php keeps both languages complete.
  */
 return [
+    // Hub family run: the operator's command only for admins (and in the log), never in a person's hint.
+    'admin_hint' => 'Für Admins: «php artisan app:push-doctor» zeigt, was fehlt und wie es behoben wird.',
     'reasons' => [
         // The server side: the visitor cannot fix these, the operator can.
-        'no_key' => 'Mitteilungen sind auf diesem Server noch nicht eingerichtet: Es fehlen die Push-Schlüssel. Das liegt nicht an deinem Gerät. Wer den Server betreibt, richtet sie mit «php artisan app:push-doctor» ein.',
-        'bad_key_server' => 'Die Push-Schlüssel dieses Servers sind falsch eingetragen oder passen nicht zusammen. Das liegt nicht an deinem Gerät. Wer den Server betreibt, findet den Fehler mit «php artisan app:push-doctor».',
-        'bad_key' => 'Dein Browser hat den Push-Schlüssel des Servers abgelehnt. Lade die Seite neu und versuch es nochmal. Wenn es so bleibt, sag es dem Betreiber: «php artisan app:push-doctor» zeigt den Fehler.',
+        'no_key' => 'Mitteilungen sind in dieser App noch nicht eingerichtet. Das liegt nicht an deinem Gerät. Sag es bitte dem Betreiber der App.',
+        'bad_key_server' => 'Mitteilungen sind in dieser App gerade falsch eingerichtet. Das liegt nicht an deinem Gerät. Sag es bitte dem Betreiber der App.',
+        'bad_key' => 'Dein Browser hat die Einrichtung der Mitteilungen abgelehnt. Lade die Seite neu und versuch es nochmal. Bleibt es so, sag es bitte dem Betreiber der App.',
         'server' => 'Dein Gerät hat sich angemeldet, aber der Server hat es nicht gespeichert. Die Anmeldung wurde zurückgesetzt. Lade die Seite neu und versuch es nochmal. Bleibt es so, melde dich ab und wieder an.',
 
         // The browser or the device.

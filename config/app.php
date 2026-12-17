@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'nothing-to-do'),
 
     /*
     |--------------------------------------------------------------------------
@@ -27,7 +27,10 @@ return [
     |
     */
 
-    'version' => '2.0.0_4',
+    // Hub family run: the zone of a new account when the browser does not say one (App\Support\TimezoneDefaults).
+    'default_user_timezone' => env('APP_DEFAULT_USER_TIMEZONE', 'Europe/Zurich'),
+
+    'version' => '2.7.0_1',
 
     /*
     |--------------------------------------------------------------------------

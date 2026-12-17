@@ -211,6 +211,10 @@ final class WeekPlanEditor
     public function updateOnce(User $user, int $eventId, string $date, string $start, string $end, ?int $categoryId, ?string $title = null, ?string $color = null): ScheduleEvent
     {
         $row = $this->oneOff($user, $eventId);
+        // Step family, link 7: an appointment from the Kalender is read-only here; the next delivery would overwrite it.
+        if ($row->hub_link_id !== null) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['start' => __('week.hub.read_only', ['source' => $row->hub_source_name ?: __('week.hub.calendar')])]);
+        }
         $data = $this->validated(compact('date', 'start', 'end', 'categoryId', 'title', 'color'), $user, date: true);
         [$name, $colour] = $this->label($user, $data);
         // "Standard" keeps what the old screens stored in `color`; only a chosen key rewrites it.

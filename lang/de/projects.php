@@ -115,7 +115,7 @@ return [
         ],
     ],
     'waits_on' => 'Wartet auf',
-    'waits_on_none' => 'auf nichts',
+    'waits_on_none' => 'nichts',
     'waits_on_chip' => 'wartet auf: :title',
     'start' => 'Starten',
     'done' => 'Erledigt',
@@ -126,7 +126,7 @@ return [
     'gone' => 'Das gibt es nicht mehr. Die Seite ist neu geladen.',
     'kind_project' => 'Projekt',
     'kind_group' => 'Gruppe',
-    'lists' => ['inbox' => 'Inbox', 'todos' => 'To-dos', 'tasks' => 'Tasks', 'later' => 'Später'],
+    'lists' => ['inbox' => 'Inbox', 'todos' => 'To-Dos', 'tasks' => 'Tasks', 'later' => 'Später'],
     'group_holds' => 'Gruppe · nur :list',
 
     // Step 4.3b: note cards with #tags.
@@ -201,7 +201,7 @@ return [
         'group' => 'Gruppe löschen',
         'title_project' => 'Projekt „:name“ löschen?',
         'title_group' => 'Gruppe „:name“ löschen?',
-        'steps' => '{0} Es gibt keine offenen Schritte.|{1} Der offene Schritt bleibt erhalten und liegt danach wieder auf dem Board, in seiner Liste.|[2,*] Die :count offenen Schritte bleiben erhalten und liegen danach wieder auf dem Board, jeweils in ihrer Liste (Inbox, To-dos, Tasks oder Später).',
+        'steps' => '{0} Es gibt keine offenen Schritte.|{1} Der offene Schritt bleibt erhalten und liegt danach wieder auf dem Board, in seiner Liste.|[2,*] Die :count offenen Schritte bleiben erhalten und liegen danach wieder auf dem Board, jeweils in ihrer Liste (Inbox, To-Dos, Tasks oder Später).',
         'done_steps' => '{1} Der erledigte Schritt bleibt als erledigte Aufgabe.|[2,*] Die :count erledigten Schritte bleiben als erledigte Aufgaben.',
         'gone_things' => 'Gelöscht wird nur, was zum Projekt selbst gehört: :things.',
         'gone_things_group' => 'Gelöscht wird nur, was zur Gruppe selbst gehört: :things.',

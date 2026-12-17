@@ -1,5 +1,7 @@
 import Sortable from 'sortablejs';
 import { dismissTimer, TOAST_MS } from './toast-timer';
+import { parseCaptureDate } from './capture-date';
+import './guided-tour';
 import './week-editor';
 import './step-drag';
 import './board-order';
@@ -2346,7 +2348,10 @@ document.addEventListener('alpine:init', () => {
             root.style.width = `${width}px`;
             root.hidden = false;
             const height = root.offsetHeight;
-            const left = (werkbank ? 92 + (viewWidth - 92) / 2 : viewWidth / 2) - width / 2;
+            // Step focus-flex: from 1200 px the session's plan stands right of the card (380 px + a 32 px gap),
+            // so the card sits half of that left of the middle. Narrower, the plan goes below the card.
+            const beside = werkbank && viewWidth >= 1200 ? (380 + 32) / 2 : 0;
+            const left = (werkbank ? 92 + (viewWidth - 92) / 2 - beside : viewWidth / 2) - width / 2;
             const top = Math.max(8, (werkbank ? window.innerHeight / 2 + 17 : window.innerHeight / 2 - 38) - height / 2);
             root.style.left = `${left}px`;
             root.style.top = `${top}px`;
@@ -2501,6 +2506,93 @@ document.addEventListener('alpine:init', () => {
             return (circumference * (this.left / this.total)).toFixed(2);
         },
     }));
+
+    /**
+     * Step focus-flex: the timer of a free work session. It counts the time worked up and the time to the
+     * session's end down (negative = overtime), from what the server said, and shows one of the two. A tap
+     * switches the reading and remembers it on the server (Board::setCountsUp); an open session (no end)
+     * only counts up. Nothing ends by itself, so it never has to ask the server when a number runs out.
+     */
+    window.Alpine.data('freeTimer', (worked, toEnd, span, running, up, labels) => ({
+        worked,
+        toEnd,
+        span,
+        running,
+        up,
+        labels,
+        base: { worked, toEnd, at: Date.now() },
+        handle: null,
+        init() {
+            if (!this.running) return;
+            this.handle = setInterval(() => this.tick(), 1000);
+            this.onVisible = () => this.tick();
+            document.addEventListener('visibilitychange', this.onVisible);
+        },
+        tick() {
+            const elapsed = Math.floor((Date.now() - this.base.at) / 1000);
+            this.worked = this.base.worked + elapsed;
+            if (this.base.toEnd !== null) this.toEnd = this.base.toEnd - elapsed;
+        },
+        destroy() {
+            if (this.handle) clearInterval(this.handle);
+            if (this.onVisible) document.removeEventListener('visibilitychange', this.onVisible);
+        },
+        get open() {
+            return this.toEnd === null;
+        },
+        get showUp() {
+            return this.up || this.open;
+        },
+        get over() {
+            return !this.showUp && this.toEnd < 0;
+        },
+        fmt(seconds) {
+            const s = Math.abs(seconds);
+            const pad = (n) => String(n).padStart(2, '0');
+            const h = Math.floor(s / 3600);
+            const m = Math.floor((s % 3600) / 60);
+            return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${pad(m)}:${pad(s % 60)}`;
+        },
+        get big() {
+            return this.showUp ? this.fmt(this.worked) : (this.over ? '+' : '') + this.fmt(this.toEnd);
+        },
+        get small() {
+            if (this.showUp) return this.open ? this.labels.open : this.labels.worked;
+            return this.over ? this.labels.over : this.labels.end;
+        },
+        get aria() {
+            const key = this.showUp ? (this.open ? 'ariaOpen' : 'ariaUp') : (this.over ? 'ariaOver' : 'ariaDown');
+            return this.labels[key].replace(':time', this.fmt(this.showUp ? this.worked : this.toEnd));
+        },
+        offset(circumference) {
+            if (this.span === null || this.toEnd === null) return circumference;
+            const done = Math.max(0, Math.min(1, 1 - this.toEnd / this.span));
+            return (circumference * (1 - done)).toFixed(2);
+        },
+        toggle() {
+            if (this.open) return;
+            this.up = !this.up;
+            this.$wire.setCountsUp(this.up);
+        },
+    }));
+
+    /**
+     * Step focus-flex: the minutes of one plan row. − / + change the number at once and send it after a
+     * short pause, so five taps are one request (Board::setPlanMinutes). The server clamps 5 … 480.
+     */
+    window.Alpine.data('planMinutes', (id, minutes) => ({
+        id,
+        m: minutes,
+        timer: null,
+        change(delta) {
+            this.m = Math.max(5, Math.min(480, this.m + delta));
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => this.$wire.setPlanMinutes(this.id, this.m), 450);
+        },
+        destroy() {
+            clearTimeout(this.timer);
+        },
+    }));
 });
 
 /**
@@ -2524,6 +2616,8 @@ document.addEventListener('alpine:init', () => {
         sheetOpen: false,
         toast: null,
         undoUrl: null,
+        /** The toast says something did not work (persona review R3: it showed the ✓ of a success). */
+        error: false,
         timer: null,
         open() {
             // The folded board keeps its top bar in the page (inert, invisible), so a field with a box is not
@@ -2538,6 +2632,7 @@ document.addEventListener('alpine:init', () => {
         },
         saved(message, undoUrl) {
             this.toast = message;
+            this.error = false;
             this.undoUrl = undoUrl || null;
             this.hideAfter(TOAST_MS.undo);
             window.Livewire?.dispatch('capture-saved');
@@ -2545,6 +2640,7 @@ document.addEventListener('alpine:init', () => {
         /** A Livewire action did not go through (step 3.6): one calm line, no raw error. */
         failed() {
             this.toast = config().messages?.failed || null;
+            this.error = true;
             this.undoUrl = null;
             this.hideAfter(TOAST_MS.error);
         },
@@ -2566,8 +2662,10 @@ document.addEventListener('alpine:init', () => {
                 });
                 const body = await response.json().catch(() => ({}));
                 this.toast = body.message || cfg.messages?.offline;
+                this.error = ! response.ok || ! body.message;
             } catch (e) {
                 this.toast = cfg.messages?.offline;
+                this.error = true;
             }
             this.hideAfter(TOAST_MS.plain);
             window.Livewire?.dispatch('capture-saved');
@@ -2583,6 +2681,63 @@ document.addEventListener('alpine:init', () => {
         // TEST_NOTES item 6: optional target of the sheet (null = Inbox) and the day of a reminder.
         target: null,
         day: null,
+        // Decision 4: the deadline. Recognised in the text ({date, kind, phrase, title}) or picked with the
+        // date chip (phrase null). Shown before anything is saved; × turns a recognised one down for good.
+        due: null,
+        dismissed: null,
+        dateOpen: false,
+        init() {
+            this.$watch('text', () => this.detect());
+        },
+        detect() {
+            if (this.text.trim() === '') this.dismissed = null;
+            if (this.due?.manual) {
+                // Picked or changed by hand: typing does not change the date, but recognised words still leave the title.
+                const hit = this.due.phrase ? parseCaptureDate(this.text, config().due?.today) : null;
+                this.due = { ...this.due, phrase: hit?.phrase === this.due.phrase ? hit.phrase : null, title: hit?.phrase === this.due.phrase ? hit.title : null };
+                return;
+            }
+            const hit = this.target === 'reminder' ? null : parseCaptureDate(this.text, config().due?.today);
+            this.due = hit && hit.phrase !== this.dismissed
+                ? { date: hit.date, kind: hit.kind, phrase: hit.phrase, title: hit.title, manual: false }
+                : null;
+        },
+        setKind(kind) {
+            if (this.due) this.due = { ...this.due, kind };
+        },
+        pickDue(date, input = null) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return;
+            if (date < (config().due?.today || '')) {
+                this.error = config().due?.past || '';
+                // R2: a past value left in the date field made the form invalid, and Enter then did nothing.
+                if (input) input.value = '';
+                return;
+            }
+            this.error = '';
+            // A changed recognised date keeps its words out of the title; by hand it starts as „Wäre schön bis“,
+            // like every date that does not say „muss“ or „bis“.
+            this.due = { date, kind: this.due?.kind || 'soft', phrase: this.due?.phrase || null, title: this.due?.title || null, manual: true };
+            this.dateOpen = false;
+            this.$refs.input?.focus();
+        },
+        dropDue() {
+            if (this.due?.phrase) this.dismissed = this.due.phrase;
+            this.due = null;
+            this.dateOpen = false;
+            this.$refs.input?.focus();
+        },
+        dueText() {
+            const cfg = config().due || {};
+            const date = this.due?.date;
+            if (!date) return '';
+            const d = new Date(date + 'T00:00:00Z');
+            // Always the weekday and the date („morgen, Fr 18.12.“), the year only when it is not this one.
+            const year = date.slice(0, 4) !== (cfg.today || '').slice(0, 4) ? String(d.getUTCFullYear()) : '';
+            const day = `${(cfg.weekdays || [])[d.getUTCDay()] || ''} ${d.getUTCDate()}.${d.getUTCMonth() + 1}.${year}`.trim();
+            if (date === cfg.today) return `${cfg.todayLabel}, ${day}`;
+            if (date === cfg.tomorrow) return `${cfg.tomorrowLabel}, ${day}`;
+            return day;
+        },
         get hint() {
             const hints = config().hints || {};
             return hints[this.target || ''] || hints[''] || '';
@@ -2592,6 +2747,13 @@ document.addEventListener('alpine:init', () => {
             this.error = '';
             if (this.target === 'reminder' && !this.day) {
                 this.day = this.$root.querySelector('[data-capture-day]')?.dataset.captureDay || null;
+            }
+            // A reminder has its own day; leaving it, the text is read again.
+            if (this.target === 'reminder') {
+                this.due = null;
+                this.dateOpen = false;
+            } else {
+                this.detect();
             }
             this.$refs.input?.focus();
         },
@@ -2608,6 +2770,19 @@ document.addEventListener('alpine:init', () => {
             }
             this.$refs.input?.blur();
         },
+        /** What goes to the server: a recognised date leaves the title, the deadline goes along explicitly. */
+        payload() {
+            const body = { text: this.due?.phrase && this.due?.title ? this.due.title : this.text };
+            if (this.target) {
+                body.target = this.target;
+                body.remind_on = this.target === 'reminder' ? this.day : null;
+            }
+            if (this.due && this.target !== 'reminder') {
+                body.due_on = this.due.date;
+                body.due_kind = this.due.kind;
+            }
+            return body;
+        },
         async save() {
             const cfg = config();
             if (this.saving) return;
@@ -2622,9 +2797,7 @@ document.addEventListener('alpine:init', () => {
                 const response = await fetch(cfg.url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf() },
-                    body: JSON.stringify(this.target
-                        ? { text: this.text, target: this.target, remind_on: this.target === 'reminder' ? this.day : null }
-                        : { text: this.text }),
+                    body: JSON.stringify(this.payload()),
                 });
                 const body = await response.json().catch(() => ({}));
                 if (response.status === 422) {
@@ -2637,6 +2810,9 @@ document.addEventListener('alpine:init', () => {
                     throw new Error(String(response.status));
                 } else {
                     this.text = '';
+                    this.due = null;
+                    this.dismissed = null;
+                    this.dateOpen = false;
                     window.Alpine.store('capture').saved(body.message, body.undo_url);
                     this.$nextTick(() => this.$refs.input?.focus());
                 }

@@ -3,7 +3,11 @@
 namespace App\Shell;
 
 use App\Models\Task;
+use App\Services\Planning\DayLabel;
+use App\Support\Dates;
+use App\Support\UserClock;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Str;
 
 /**
  * How a task reads on a card, row or pile in the new shell: area, size and dates as short
@@ -45,22 +49,49 @@ final class TaskFace
     {
         $parts = [];
 
-        if ($task->list !== 'inbox') {
-            if ($task->list !== Task::LATER) {
-                $parts[] = self::size($task);
-            }
-            if ($hard = self::hard($task)) {
-                $parts[] = $hard;
-            } elseif ($soft = self::soft($task)) {
-                $parts[] = $soft;
-            }
+        // An unsorted Inbox item has no size yet, but a date set on it shows (persona review: a set „Muss bis“
+        // was nowhere to be seen on the card).
+        if ($task->list !== 'inbox' && $task->list !== Task::LATER) {
+            $parts[] = self::size($task);
+        }
+        if ($hard = self::hard($task)) {
+            $parts[] = $hard;
+        } elseif ($soft = self::soft($task)) {
+            $parts[] = $soft;
         }
 
         return implode(' · ', $parts);
     }
 
+    /**
+     * Step focus-flex: why the engine leaves this task out for now, as a quiet line on its row, or null.
+     * "wartet auf „…“" while the task it waits on is open; "ruht bis Fr" / "wartet auf Anna · bis Fr" while snoozed.
+     */
+    public static function aside(Task $task): ?string
+    {
+        if ($task->waits_on_id !== null) {
+            $on = $task->waitsOn;
+            if ($on !== null && ! $on->is_completed) {
+                return __('focus.row.waits_on', ['title' => Str::limit($on->title, 40)]);
+            }
+        }
+
+        if ($task->snoozed_until !== null && $task->user !== null) {
+            $now = UserClock::now($task->user);
+            if ($task->isSnoozed($now->toDateString())) {
+                $day = DayLabel::for($task->snoozed_until->toDateString(), $now);
+
+                return $task->waiting_for
+                    ? __('focus.row.waiting_for', ['note' => Str::limit($task->waiting_for, 40), 'day' => $day])
+                    : __('focus.row.snoozed', ['day' => $day]);
+            }
+        }
+
+        return null;
+    }
+
     private static function date(CarbonInterface $date): string
     {
-        return \App\Support\Dates::short($date);
+        return Dates::short($date);
     }
 }

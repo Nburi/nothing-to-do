@@ -5,6 +5,8 @@
      (shellFold in app.js: launchGhost, enter). Keep the classes in step with
      shell/session-card.blade.php. wire:ignore: Livewire's morph never touches this element. --}}
 @php($minutes = (new \App\Planning\Rhythm)->workMinutes)
+{{-- Step focus-flex: a free session starts at 0, counted up (its end is known once the server answered). --}}
+@php($free = auth()->user()?->focus_pomodoro === false)
 <div wire:ignore data-session-ghost hidden inert aria-hidden="true" class="pointer-events-none fixed left-0 top-0 z-40">
     <article data-ghost-card class="flex w-full flex-col gap-4 rounded-panel bg-surface p-5 shadow-card wb:p-7" style="border: var(--t-bw) solid var(--t-line)">
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -20,8 +22,8 @@
                 <circle cx="64" cy="64" r="54" fill="none" stroke-width="9" style="stroke: color-mix(in srgb, var(--t-ink) 10%, var(--t-surface))"/>
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <b data-ghost-digits class="font-mono text-[34px] font-medium tabular-nums tracking-tight text-ink">{{ sprintf('%02d:%02d', $minutes, 0) }}</b>
-                <span class="text-xs text-ink-faint">{{ __('shell.session.of', ['minutes' => $minutes]) }}</span>
+                <b data-ghost-digits class="font-mono text-[34px] font-medium tabular-nums tracking-tight text-ink">{{ $free ? '00:00' : sprintf('%02d:%02d', $minutes, 0) }}</b>
+                <span class="text-xs text-ink-faint">{{ $free ? __('focus.timer.worked') : __('shell.session.of', ['minutes' => $minutes]) }}</span>
             </div>
         </div>
         <p data-ghost-start hidden class="flex flex-col gap-0.5 rounded-card bg-accent-soft px-3 py-2.5 font-semibold text-ink">

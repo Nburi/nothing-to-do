@@ -23,7 +23,8 @@ class ControlSessionTool extends McpTool
     {
         return 'Control the pomodoro session. start (task_id, or none to continue the carried-over task), '
             .'done (task_id of the running task: completes it; the next suggested task starts inside the '
-            .'session with at least 5 minutes left, otherwise the break starts), pause, resume, stop.';
+            .'session with at least 5 minutes left, otherwise the break starts; in free mode it starts at once), pause, resume, stop. '
+            .'Done takes the next task from the session plan (edit it with edit_session_plan). The mode (pomodoro or free) is the user setting focus_pomodoro.';
     }
 
     public function inputSchema(): array
@@ -66,6 +67,6 @@ class ControlSessionTool extends McpTool
             'stop' => $sessions->stop($user, $now),
         };
 
-        return PlanningPayload::session($state, $sessions->remainingSeconds($user, $now), $now);
+        return PlanningPayload::sessionFor($user, $sessions, $state, $now);
     }
 }

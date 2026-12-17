@@ -138,9 +138,9 @@ class TodoSessionTest extends TestCase
 
         $board = Livewire::actingAs($this->user)->test(Board::class)
             ->assertSeeHtml('data-todo-session')
-            ->assertSee('To-do-Session')
+            ->assertSee('To-Do-Session')
             ->assertSee('2 · 20 min')
-            ->assertSee('+ 1 To-do wartet auf die nächste Session');
+            ->assertSee('+ 1 To-Do wartet auf die nächste Session');
 
         $this->assertSame(['C'], $board->instance()->lists['todos']->pluck('title')->all(), 'the session To-dos sit in the card, not twice');
         $this->assertSame(3, $board->instance()->counts['todos']);
