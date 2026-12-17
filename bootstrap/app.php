@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // middleware's own docblock for why this is registered globally
         // instead of attached per-route.
         $middleware->web(append: [RecordModuleVisit::class, SetUserLocale::class]);
+        // The browser's time zone, written by the guest pages' script (App\Support\TimezoneDefaults): not encrypted.
+        $middleware->encryptCookies(except: ['tz']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // This callback *replaces* Laravel's own expectsJson() default, so a

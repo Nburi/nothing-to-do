@@ -50,6 +50,9 @@ class RegisteredUserController extends Controller
         if (is_numeric($timezoneOffset) && $timezoneOffset >= -12 && $timezoneOffset <= 14) {
             $attributes['timezone_offset'] = (float) $timezoneOffset;
             $attributes['timezone_auto_dst'] = $request->boolean('timezone_auto_dst');
+        } else {
+            // Hub family run: never UTC by accident; the browser's zone (cookie) or the app's default zone.
+            $attributes += \App\Support\TimezoneDefaults::fromRequest($request);
         }
 
         $user = User::create($attributes);

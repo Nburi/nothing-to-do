@@ -122,6 +122,10 @@ class AppServiceProvider extends ServiceProvider
         // that already has an account here is refused, case-insensitively, never linked (docs/family.md 3.2).
 
         // K4: what becomes of every report (HubDeliveryTracker).
+        // Hub family run: an account the hub just created gets the browser's zone (or Europe/Zurich), not UTC.
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, fn (\Illuminate\Auth\Events\Login $e) => $e->user instanceof \App\Models\User
+            ? \App\Support\TimezoneDefaults::applyToNewAccount($e->user, request())
+            : null);
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Http\Client\Events\ResponseReceived::class, [\App\Hub\HubDeliveryTracker::class, 'responseReceived']);
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Http\Client\Events\ConnectionFailed::class, [\App\Hub\HubDeliveryTracker::class, 'connectionFailed']);
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Queue\Events\JobFailed::class, [\App\Hub\HubDeliveryTracker::class, 'jobFailed']);
