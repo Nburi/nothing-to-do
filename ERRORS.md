@@ -216,6 +216,8 @@ more expect `/app` but get `/board`.
 switch is off by default and the tests assume that.
 
 **Fix.** Leave `APP_SWITCHED` out of a development `.env` (main's `.env` has none). Open `/board` by hand instead.
+Since 2026-12-17 `phpunit.xml` forces `APP_SWITCHED=false`, so a dev `.env` with the switch on (to review the app as it
+will be after the release) no longer breaks the tests.
 
 ## Tests in a second checkout run the first checkout's code (2026-12-16)
 

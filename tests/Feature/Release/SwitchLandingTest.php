@@ -69,6 +69,24 @@ class SwitchLandingTest extends TestCase
         $this->get('/dashboard')->assertRedirect(route('shell.board'));
     }
 
+    /** Persona review 2026-12-17: a new account after the switch went to the old /app/onboarding. */
+    public function test_after_the_switch_a_new_registration_lands_on_the_new_board_not_the_old_tutorial(): void
+    {
+        config(['app.switched' => true]);
+
+        $this->post('/register', [
+            'name' => 'Neu', 'email' => 'neu@example.test', 'password' => 'secret-pass-12', 'password_confirmation' => 'secret-pass-12',
+        ])->assertRedirect(route('shell.board', absolute: false));
+        $this->assertAuthenticated();
+    }
+
+    public function test_before_the_switch_a_new_registration_still_gets_the_old_tutorial(): void
+    {
+        $this->post('/register', [
+            'name' => 'Neu', 'email' => 'neu@example.test', 'password' => 'secret-pass-12', 'password_confirmation' => 'secret-pass-12',
+        ])->assertRedirect(route('onboarding', absolute: false));
+    }
+
     public function test_before_the_switch_the_login_still_lands_on_the_old_board(): void
     {
         $user = User::factory()->create(['password' => bcrypt('secret-pass-1')]);
