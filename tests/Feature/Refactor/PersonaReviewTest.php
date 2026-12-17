@@ -306,4 +306,28 @@ class PersonaReviewTest extends TestCase
         $this->assertStringNotContainsString('Short', TaskFace::meta($tax));
         $this->assertSame('', TaskFace::meta($plain));
     }
+
+    /** R4 (three personas): a click on a card's text opens Bearbeiten; buttons inside keep their own click. */
+    public function test_r4_a_click_on_a_cards_text_opens_the_editor(): void
+    {
+        $task = $this->task('Mathe-Prüfung', attrs: ['size' => Size::Long]);
+
+        Livewire::actingAs($this->user)->test(Board::class)
+            ->assertSeeHtml("Livewire.dispatch('item-edit', { id: {$task->id} })")
+            ->assertSeeHtml('data-item-open');
+    }
+
+    /** R4 Lehrling: a pomodoro session says where to work without the 25-minute rhythm; a free one does not. */
+    public function test_r4_a_pomodoro_session_points_to_the_rhythm_switch(): void
+    {
+        $task = $this->task('Mathe-Prüfung', attrs: ['size' => Size::Long]);
+
+        Livewire::actingAs($this->user)->test(Board::class)->call('start', $task->id)
+            ->assertSee('Lieber ohne 25-Minuten-Takt? Umstellen')
+            ->call('stop');
+
+        $this->user->forceFill(['focus_pomodoro' => false])->save();
+        Livewire::actingAs($this->user->fresh())->test(Board::class)->call('start', $task->id)
+            ->assertDontSee('Lieber ohne 25-Minuten-Takt? Umstellen');
+    }
 }

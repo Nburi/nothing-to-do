@@ -186,3 +186,23 @@ week plan; he never had to touch them.** They stay visible though: the 25:00 tim
 Would he come back? „Eher ja, mit Vorbehalt“: capture and ticking off are quick and calm; the hidden date was the one
 real annoyance (now shown), the rest he would ignore as long as it does not interrupt him.
 
+### R4 Persona 3a: Luca, 17, apprentice with BM and competitive sport, laptop, three weeks of data (fs-nutzer-simulant, 6 min)
+
+Note: like Thomas' run, the agent saw project notes beside its brief and says it played the user anyway.
+
+Luca checked his week (Arbeit, BM-Schule, Training, Projekte, BM lernen: „passt zu meiner Woche“), paused Christmas Day
+with one click (with undo, „hat mich gefreut“), added a next step to „motionmodules“ and let it wait on another step,
+found his deadlines on the cards and in „Demnächst fällig“ („genau das wollte ich“), and knew in the end what tonight's
+block holds and what is due this week. He did not find how to work without the 25-minute rhythm.
+
+| # | Finding | Severity | State |
+|---|---|---|---|
+| R4l-1 | ▷ starts a 25-minute pomodoro at once; he found neither a length nor a way without pomodoro (the switch is only in the settings) | medium | fixed: a pomodoro session's plan says „Lieber ohne 25-Minuten-Takt? Umstellen“ (to Einstellungen › Fokus-Sitzungen). Whether the start itself should offer the choice is for Niels (R1d-M4). |
+| R4l-2 | A click on a card opens nothing; details only via ⋯ › Bearbeiten, and the hover icons cover the title (third persona with this) | medium | fixed: a click on a card's text opens Bearbeiten (buttons keep their own click, a swipe or drag fires none; ⋯ stays the keyboard way). The icons over the title stay C192. |
+| R4l-3 | A project step's „Wartet auf“ lists only steps of the same project; the Inbox task he waited on was not offered | medium | open for Niels (project „wartet auf“ of step 4.3 vs „Blockiert durch …“ between any tasks). |
+| R4l-4 | The week view: Wednesday and Friday headers say „keine Sessions“ although school and training are there (blocks without work time); evening blocks are cut and Page Down does not scroll | low | open (wording of the header; scroll of the grid). |
+| R4l-5 | „Abmelden“ hard to find (same as R4e-5) | low | open. |
+
+Would he go on? „Ja“: week plan, project and „Demnächst fällig“ worked well; the focus mode without the rhythm was the gap
+(now pointed to from the session).
+

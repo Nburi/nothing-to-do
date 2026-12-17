@@ -50,6 +50,7 @@ return [
     ],
 
     'plan' => [
+        'rhythm_hint' => 'Rather without the 25-minute rhythm? Change it',
         'title' => 'Plan for this session',
         'now' => 'Now',
         'next' => 'Then',

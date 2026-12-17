@@ -69,7 +69,10 @@
             <svg class="size-2.5" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.4 4.8 8.7 9.5 3.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </span>
     </x-shell.action>
-    <div class="min-w-0 flex-1">
+    {{-- Persona review (three personas): a click on the card's text opens Bearbeiten, as everybody tried. Buttons and
+         links inside keep their own click; a swipe or a drag fires no click. The ⋯ menu stays the keyboard way. --}}
+    <div class="min-w-0 flex-1 cursor-pointer" data-item-open
+        @click="if (! $event.target.closest('a, button, [role=menu], input, textarea')) Livewire.dispatch('item-edit', { id: {{ $task->id }} })">
         <p data-fold-title title="{{ $task->title }}" @class(['line-clamp-3 leading-snug wrap-break-word text-ink', 'font-medium' => ! $marked, 'font-semibold' => $marked])>{{ $task->title }}</p>
         @if ($task->area || $meta)
             <p class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-ink-faint">

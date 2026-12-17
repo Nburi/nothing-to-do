@@ -45,6 +45,10 @@
                 default => __('focus.plan.left', ['minutes' => $left]),
             } }}
         </p>
+        @unless ($session->isFree())
+            {{-- Persona review (Lehrling, R1): working without the 25-minute rhythm was only findable in the settings. --}}
+            <a href="{{ route('shell.settings') }}#fokus" wire:navigate data-plan-rhythm class="mt-0.5 inline-block text-xs text-ink-faint underline decoration-line underline-offset-4 hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">{{ __('focus.plan.rhythm_hint') }}</a>
+        @endunless
     </div>
 
     @if ($fill !== null)
