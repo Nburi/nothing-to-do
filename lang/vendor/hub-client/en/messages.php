@@ -16,7 +16,7 @@ return [
     'no_account' => 'There is no account in :app for this nothing-to-do hub account yet.',
     'not_connected' => 'Your account is not connected to the nothing-to-do hub.',
     'needs_password' => 'Set a password first, otherwise you could not sign in after disconnecting.',
-    'connected_as' => 'Connected to nothing-to-do.',
+    'connected_as' => 'Connected to the nothing-to-do hub.',
     'not_connected_yet' => 'Not connected to the nothing-to-do hub yet.',
 
     'family_label' => 'Your apps',

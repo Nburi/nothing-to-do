@@ -53,6 +53,7 @@
                 <button type="button" wire:click="$set('areaId', null)" aria-pressed="{{ $areaId === null ? 'true' : 'false' }}"
                     @class(['rounded-full border px-3 py-1.5 text-[13px] font-medium transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent', 'border-ink bg-ink text-paper' => $areaId === null, 'border-line bg-surface text-ink-soft hover:text-ink' => $areaId !== null])>{{ __('sort.no_area') }}</button>
             </div>
+            <p class="mt-1.5 text-xs text-ink-faint">{{ __('sort.area_hint') }}</p>
             @error('area_id') <p data-field-error role="alert" class="mt-1 text-xs font-semibold text-bad">{{ $message }}</p> @enderror
         </div>
     @endif

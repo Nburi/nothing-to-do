@@ -314,7 +314,7 @@ class CrunchScreenTest extends TestCase
             ->assertSet('open', true)
             ->assertSee('Bis Mittwoch')
             ->assertSee('Fehlt: 5 Sessions')
-            ->assertSeeInOrder(['Zuerst lockern', 'Lesen', 'Auf 17.11.', '„Muss“-Fristen', 'Bericht', 'Auf Donnerstag …'])
+            ->assertSeeInOrder(['Zuerst lockern', 'Lesen', 'Auf 17.11.', '„Muss“-Deadlines', 'Bericht', 'Auf Donnerstag …'])
             ->assertSee('Mehr Zeit: heute 17:30–19:30 (+3 Sessions)');
     }
 
@@ -325,7 +325,7 @@ class CrunchScreenTest extends TestCase
         $screen = Livewire::actingAs($this->user)->test(Crunch::class)->call('openScreen')
             ->call('moveSoft', $lesen->id)
             ->assertDispatched('crunch-changed')
-            ->assertSee('«Lesen»: Frist jetzt 17.11.')->assertDontSee('17.11..');
+            ->assertSee('«Lesen»: Deadline jetzt 17.11.')->assertDontSee('17.11..');
         $this->assertSame('2026-11-17', $lesen->fresh()->soft_deadline->toDateString());
 
         $screen->call('drop', $lesen->id)->assertSee('«Lesen» liegt in Später.');
@@ -370,7 +370,7 @@ class CrunchScreenTest extends TestCase
         $screen->set('moveSure', true)->call('moveHard')
             ->assertHasNoErrors()->assertSet('moving', null)
             ->assertDispatched('crunch-changed')
-            ->assertSee('«Bericht»: Frist jetzt Donnerstag');
+            ->assertSee('«Bericht»: Deadline jetzt Donnerstag');
         $this->assertSame('2026-11-12', $bericht->fresh()->hard_deadline->toDateString());
         $this->assertSame(Level::Soft, $this->level(), 'the hard crunch is gone; only the soft date is still tight');
 
@@ -445,7 +445,7 @@ class CrunchScreenTest extends TestCase
     public function test_without_a_crunch_the_screen_says_it_fits(): void
     {
         Livewire::actingAs($this->user)->test(Crunch::class)->call('openScreen')
-            ->assertSee('Passt. Keine Frist wird knapp.')
+            ->assertSee('Passt. Keine Deadline wird knapp.')
             ->assertDontSee('Mehr Zeit');
     }
 
@@ -466,7 +466,7 @@ class CrunchScreenTest extends TestCase
         $html = $this->board();
 
         $this->assertSame(2, substr_count($html, 'data-crunch-line="soft"'));
-        $this->assertStringContainsString('„Wäre schön“-Fristen passen nicht ganz', $html);
+        $this->assertStringContainsString('„Wäre schön“-Deadlines passen nicht ganz', $html);
         preg_match_all('/<p [^>]*data-crunch-line="soft"[^>]*>/', $html, $tags);
         $this->assertCount(2, $tags[0]);
         foreach ($tags[0] as $tag) {

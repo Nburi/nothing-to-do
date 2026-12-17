@@ -158,7 +158,7 @@ class ImportantMarkerTest extends TestCase
         $this->task('Brot kaufen');
 
         $this->board()
-            ->assertSee('Gerade kein Arbeitsblock')
+            ->assertSee('Gerade keine Fokuszeit')
             ->assertSeeHtml('data-important-reminder')
             ->assertDontSee('Hier starten');
     }
@@ -200,7 +200,7 @@ class ImportantMarkerTest extends TestCase
         $this->block('21:00', '22:00');
         $this->task('Brot kaufen');
 
-        $this->board()->assertSee('Gerade kein Arbeitsblock')->assertDontSeeHtml('data-important-reminder');
+        $this->board()->assertSee('Gerade keine Fokuszeit')->assertDontSeeHtml('data-important-reminder');
     }
 
     public function test_the_band_leaves_parked_ideas_out_and_holds_every_marked_task(): void

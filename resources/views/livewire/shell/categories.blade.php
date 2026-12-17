@@ -103,6 +103,9 @@
                         @if ($linked === [])
                             <span class="text-xs text-ink-faint">{{ __('week.categories.no_areas') }}</span>
                         @endif
+                        @if ($loop->first)
+                            <p class="text-xs text-ink-faint">{{ __('sort.area_hint') }}</p>
+                        @endif
                     </div>
 
                     {{-- Step 5.4 (category links): "suggest this project's or group's next steps in this block". --}}

@@ -58,7 +58,7 @@ class RefactorLeftoversTest extends TestCase
             ->assertSeeHtml('class="relative h-9 w-9 shrink-0 lg:w-64 xl:w-72" x-data="captureLine(\'inline\')"')
             ->assertSeeHtml('<span class="sr-only lg:not-sr-only">Erfassen</span>')
             ->assertSeeHtml('class="absolute top-0 right-0 z-10"')
-            ->assertSeeHtml('<span class="hidden xl:inline">Abschalten</span>')
+            ->assertSeeHtml('<span class="hidden xl:inline">Feierabend</span>')
             ->assertSeeHtml('<span class="max-xl:sr-only">Akku: </span>Okay')
             ->assertSeeText('Akku: Okay')
             ->assertSeeHtml('data-todo-session')

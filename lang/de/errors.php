@@ -16,9 +16,9 @@ return [
         'message' => 'Entweder bist du nicht (mehr) angemeldet, oder diese Seite ist nicht für deinen Account gedacht.',
     ],
     'expired' => [
-        'title' => 'Sitzung abgelaufen',
-        'heading' => 'Deine Sitzung ist abgelaufen.',
-        'message' => 'Das passiert, wenn eine Seite sehr lange offen war. Bitte lade die Seite neu und versuch es erneut.',
+        'title' => 'Du wurdest abgemeldet',
+        'heading' => 'Du wurdest abgemeldet.',
+        'message' => 'Das passiert, wenn eine Seite sehr lange offen war. Bitte lade die Seite neu, melde dich bei Bedarf wieder an und versuch es erneut.',
     ],
     'too_many' => [
         'title' => 'Zu viele Anfragen',

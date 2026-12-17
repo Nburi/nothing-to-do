@@ -42,7 +42,7 @@ return [
         'title' => 'Gib dem Eintrag einen Titel.',
         'title_max' => 'Höchstens :max Zeichen. Der Rest passt in die Notizen.',
         'notes' => 'Höchstens :max Zeichen in den Notizen.',
-        'list' => 'Wähle Inbox, To-dos, Tasks oder Später.',
+        'list' => 'Wähle Inbox, To-Dos, Tasks oder Später.',
         'locked' => 'Das läuft gerade in deiner Session. Beende die Session zuerst.',
         'gone' => 'Den Eintrag gibt es nicht mehr. Die Liste ist aktualisiert.',
         'failed' => 'Das hat nicht geklappt. Versuch es gleich nochmal.',

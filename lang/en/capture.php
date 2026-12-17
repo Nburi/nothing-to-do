@@ -13,6 +13,22 @@ return [
     'saved_reminder' => 'Reminder for :day.',
     'undo_gone_reminder' => 'That can no longer be taken back. The reminder stays.',
     'days' => ['today' => 'today', 'tomorrow' => 'tomorrow', 'after_tomorrow' => 'the day after tomorrow'],
+    // Decision 4: a deadline at capture (resources/views/shell/capture-due.blade.php).
+    'due' => [
+        'hard' => 'Due by',
+        'soft' => 'Nice by',
+        'kind_label' => 'Kind of deadline',
+        'add' => 'Date',
+        'change' => 'Change date',
+        'drop' => 'No date',
+        'from' => 'Read from',
+        'day_label' => 'Deadline on',
+        'other' => 'Another date',
+        'saved_hard' => 'Due by :day',
+        'saved_soft' => 'Nice by :day',
+        'past' => 'This date has passed.',
+        'invalid' => 'I do not understand this date. Pick it with “Date”.',
+    ],
     'line' => [
         'label' => 'Capture',
         'placeholder' => 'What is on your mind?',

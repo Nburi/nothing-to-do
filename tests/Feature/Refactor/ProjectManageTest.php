@@ -591,7 +591,7 @@ class ProjectManageTest extends TestCase
         $g = $this->editor->createGroup($this->user, 'Einkauf', 'todos');
         $a = $this->editor->addGroupStep($this->user, $g, 'Milch');
 
-        $page = $this->groupPage($g)->call('releaseStep', $a->id)->assertSee('„Milch“ liegt wieder auf dem Board (To-dos).');
+        $page = $this->groupPage($g)->call('releaseStep', $a->id)->assertSee('„Milch“ liegt wieder auf dem Board (To-Dos).');
         $this->assertNull($a->fresh()->group_id);
         $this->assertSame('todos', $a->fresh()->list);
 

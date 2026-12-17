@@ -16,8 +16,8 @@ return [
         'message' => 'Either you are not signed in (any more), or this page is not meant for your account.',
     ],
     'expired' => [
-        'title' => 'Session expired',
-        'heading' => 'Your session has expired.',
+        'title' => 'You were signed out',
+        'heading' => 'You were signed out.',
         'message' => 'That happens when a page was open for a very long time. Please reload the page and try again.',
     ],
     'too_many' => [

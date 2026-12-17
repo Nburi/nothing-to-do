@@ -173,7 +173,7 @@ class IdeaSuggestionTest extends TestCase
 
         $html = $this->board();
         $this->assertStringNotContainsString('Jetzt machen', $html);
-        $this->assertStringContainsString('Keine Idee aus Später, solange „Laborbericht“ nicht in deine Arbeitsblöcke passt.', $html);
+        $this->assertStringContainsString('Keine Idee aus Später, solange „Laborbericht“ nicht in deine Fokuszeit passt.', $html);
     }
 
     public function test_deadline_work_that_fits_into_the_blocks_does_not_stop_the_idea(): void
@@ -301,7 +301,7 @@ class IdeaSuggestionTest extends TestCase
 
         $this->assertSame(IdeaStatus::Hidden, $this->ideas()->current($this->user)->status);
         $html = $this->board();
-        $this->assertStringContainsString('Gerade kein Arbeitsblock', $html);
+        $this->assertStringContainsString('Gerade keine Fokuszeit', $html);
         $this->assertStringNotContainsString('Idee aus Später', $html);
     }
 

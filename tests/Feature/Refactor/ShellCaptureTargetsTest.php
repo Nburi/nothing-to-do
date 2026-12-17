@@ -28,7 +28,7 @@ class ShellCaptureTargetsTest extends TestCase
 
     public function test_a_target_files_the_line_straight_into_that_list(): void
     {
-        foreach (['todos' => 'Bei den To-dos.', 'tasks' => 'Bei den Tasks.', 'later' => 'Bei Später.'] as $list => $message) {
+        foreach (['todos' => 'Bei den To-Dos.', 'tasks' => 'Bei den Tasks.', 'later' => 'Bei Später.'] as $list => $message) {
             $id = $this->actingAs($this->user)->postJson('/board/capture', ['text' => "Neu {$list}", 'target' => $list])
                 ->assertCreated()
                 ->assertJson(['list' => $list, 'inbox' => 0, 'message' => $message])

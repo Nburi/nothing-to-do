@@ -13,7 +13,7 @@ return [
         'display_down' => 'the time until the end',
         'display_up' => 'how long you have been working',
         'display_hint' => 'You can also tap the timer during a session.',
-        'categories_note' => 'Your categories with sessions stay your work time. Capacity and the forecast keep counting in 25 minute sessions, also without pomodoro.',
+        'categories_note' => 'Categories with “Blocks are focus time” stay your focus time. Capacity and the forecast keep counting in 25 minute sessions, also without the Pomodoro rhythm.',
         'saved' => 'Saved.',
         'failed' => 'That did not work. Please try again.',
     ],
@@ -42,7 +42,7 @@ return [
         'set' => 'The session now lasts :length.',
         'set_open' => 'The session is open. The timer counts up.',
         'set_block' => 'The session ends with the block again, at :time.',
-        'no_block' => 'No work block is running right now.',
+        'no_block' => 'No focus time right now.',
         'until_block' => 'Until the block ends (:time)',
         'close' => 'Close',
         'topped_up' => '{1} 1 task is planned in.|[2,*] :count tasks are planned in.',
@@ -55,12 +55,12 @@ return [
         'now' => 'Now',
         'next' => 'Then',
         'planned' => ':minutes min still planned',
-        'left' => ':minutes min of work time left',
-        'left_until' => ':minutes min of work time until :time',
+        'left' => ':minutes min of focus time left',
+        'left_until' => ':minutes min of focus time until :time',
         'current_left' => ':minutes left',
         'current_over' => '+:minutes over',
-        'left_pomodoros' => ':minutes min of work in pomodoros until :time',
-        'left_pomodoro' => ':minutes min left in this pomodoro',
+        'left_pomodoros' => ':minutes min of work in sessions until :time',
+        'left_pomodoro' => ':minutes min left in this session',
         'add_label' => 'Plan in “:title”',
         'more' => ':count more – type a little more.',
         'open_left' => 'no end',
@@ -99,7 +99,21 @@ return [
         'task_gone' => 'That task no longer exists. The plan is up to date.',
     ],
 
+    // Decision 3: a running pomodoro session goes on free.
+    'free' => [
+        'switch' => 'Go on without rhythm',
+        'switch_hint' => 'This session only: no more breaks, the work goes on.',
+        'switched' => 'The session now goes on freely, without breaks.',
+    ],
+    // Decision 5: list only.
+    'time_tools' => [
+        'label' => 'Show the time line, battery and call it a day without a week plan',
+        'hint' => 'Without a block in the week plan the board stays a list. With the first block they appear by themselves.',
+    ],
     'reasons' => [
+        // Decision 8: waiting only inside one project or group.
+        'blocked_loose' => '“Blocked by” is only for tasks in a project or group.',
+        'blocker_outside' => 'Only a task from the same project or group can block it.',
         'question' => 'Why take it out? You can skip this.',
         'blocked' => 'Blocked by …',
         'waiting' => 'Waiting for …',

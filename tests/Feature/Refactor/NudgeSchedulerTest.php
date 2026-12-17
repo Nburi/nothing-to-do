@@ -90,7 +90,7 @@ class NudgeSchedulerTest extends TestCase
 
         $this->assertSame(1, $this->sentTo($this->user));
         $this->assertSame('/board?reset=1', $this->sent[0]['payload']['url']);
-        $this->assertSame('Zeit zum Abschalten', $this->sent[0]['payload']['title']);
+        $this->assertSame('Zeit für den Feierabend', $this->sent[0]['payload']['title']);
         $this->assertNotNull(Evening::for($this->user, '2026-11-09')->nudge_sent_at);
     }
 

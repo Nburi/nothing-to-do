@@ -353,7 +353,7 @@ class ReviewFindingsTest extends TestCase
 
         $page = Livewire::actingAs($this->user)->test(\App\Livewire\Shell\Categories::class)
             ->call('deleteArea', $area->id)
-            ->assertSee('Bereich „Schule“ gelöscht, 1 Aufgabe ist jetzt ohne Bereich.')->assertDontSee('|[2,*]', false);
+            ->assertSee('Bereich „Schule“ gelöscht, 1 Task ist jetzt ohne Bereich.')->assertDontSee('|[2,*]', false);
 
         $this->assertNull(\App\Models\Area::find($area->id));
         $this->assertNull($task->fresh()->area_id, 'the task stays, without its area');

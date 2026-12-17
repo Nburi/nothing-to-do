@@ -37,7 +37,7 @@ class NudgeTimesSettingsTest extends TestCase
     public function test_the_card_is_on_the_new_settings_page_with_all_seven_days_and_a_calm_empty_state(): void
     {
         $this->actingAs($this->user)->get('/board/settings')->assertOk()
-            ->assertSee('Abschalten am Abend')
+            ->assertSee('Feierabend')
             ->assertSee(['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'])
             ->assertSee('Noch keine Zeit gesetzt. Bis dahin bietet dir das Board die zehn Minuten ab 17:00 an, ohne Mitteilung.')
             ->assertSee('Zeiten gelten in deiner Zeitzone (Europe/Zurich).')

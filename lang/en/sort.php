@@ -31,6 +31,7 @@ return [
     'soft_after_hard' => 'This is after "Due by". The hard deadline wins.',
     'area' => 'Area',
     'no_area' => 'None',
+    'area_hint' => 'An area is the topic of your tasks, a category is time in the week plan.',
     'first_step' => 'First step',
     'first_step_later' => 'Where to begin?',
     'first_step_placeholder' => 'e.g. open the file, write the heading',
@@ -42,7 +43,7 @@ return [
     'undo' => 'Undo',
     'undone' => 'Back in the Inbox.',
     'done_title' => 'Inbox is empty',
-    'done_body' => 'Everything has a place. In your work blocks the board suggests what is next.',
+    'done_body' => 'Everything has a place. In your focus time the board suggests what is next.',
     'back_to_board' => 'To the board',
     'gone' => 'That was sorted already. On to the next one.',
     'errors' => [

@@ -185,7 +185,7 @@ class ItemEditorComponentTest extends TestCase
             ->assertNotDispatched('items-changed')
             ->assertSet('toast', null)
             ->dispatch('item-move', id: $task->id, list: 'archive')
-            ->assertSee('Wähle Inbox, To-dos, Tasks oder Später.');
+            ->assertSee('Wähle Inbox, To-Dos, Tasks oder Später.');
 
         $this->assertSame('todos', $task->fresh()->list);
     }

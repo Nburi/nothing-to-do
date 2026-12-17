@@ -125,7 +125,7 @@ class ShellAccessibilityTest extends TestCase
     {
         $html = $this->actingAs($this->user)->get('/board')->getContent();
 
-        $this->assertStringContainsString('aria-label="To-dos (1): Formular"', $html);
+        $this->assertStringContainsString('aria-label="To-Dos (1): Formular"', $html);
         $this->assertStringContainsString('aria-label="Inbox (0)"', $html);
     }
 

@@ -67,10 +67,10 @@ class SundayReviewPageTest extends TestCase
             ->assertSee(['Diese Woche', 'Nächste Woche', 'Geschafft', 'Folien fertig'])
             ->assertSee(['Geht in die nächste Woche mit', 'Bewerbung abschicken', 'bis Fr 20.11.'])
             ->assertSee(['Fällig', 'Bericht abgeben', 'fix Do 26.11.'])
-            ->assertSee(['von 20 Sessions sind schon verplant.', 'Platz in Pomodoro-Blöcken', 'Woche anpassen', 'Zurück zum Board'])
+            ->assertSee(['von 20 Sessions sind schon verplant.', 'Platz in der Fokuszeit', 'Woche anpassen', 'Zurück zum Board'])
             ->assertDontSee('data-review-tight', false)
             // Both layouts in one render: Werkbank top bar and the Stapel tabs.
-            ->assertSee(['Ideen', 'Kalender', 'Später', 'Inbox']);
+            ->assertSee(['Ideen', 'Woche', 'Später', 'Inbox']);
     }
 
     public function test_an_empty_week_without_blocks_has_calm_empty_states(): void
@@ -80,7 +80,7 @@ class SundayReviewPageTest extends TestCase
         $this->actingAs($this->user)->get('/board/review')
             ->assertOk()
             ->assertSee(['Eine stille Woche. Nichts erledigt, nichts verloren.', 'Diese Woche ist nichts erledigt.'])
-            ->assertSee(['Noch keine Arbeitsblöcke.', 'Woche planen'])
+            ->assertSee(['Noch keine Fokuszeit.', 'Woche planen'])
             ->assertDontSee(['Geschafft', 'Geht in die nächste Woche mit', 'Fällig']);
     }
 
@@ -139,6 +139,6 @@ class SundayReviewPageTest extends TestCase
 
         $this->actingAs($this->user)->get('/board/review')
             ->assertOk()
-            ->assertSee(['Your week', 'A quiet week. Nothing done, nothing lost.', 'Next week', 'No work blocks yet.']);
+            ->assertSee(['Your week', 'A quiet week. Nothing done, nothing lost.', 'Next week', 'No focus time yet.']);
     }
 }
