@@ -179,6 +179,12 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 - [ ] Niels: keep or revert the two commits that pre-empt his calls (row Start = C192, first evening = 4.5 #14); the hover icons over the title and the „Woche geht auf“ line (C192) stay open.
 - [x] E2E pass (a) (register here, then connect) in the browser: passed 2026-12-17 (`docs/steps/family.md`).
 
+## Part 4: persona review (2026-12-17, 2.4.0_1)
+- [x] Ten review agents (R0 2×, R1 2×, R3 2×, R4 4×) and a fix verifier (R2); every finding with severity and state in `docs/steps/persona-review.md`. Fixed with tests in `PersonaReviewTest`.
+- [ ] Niels: the decisions in `docs/steps/persona-review.md` § For Niels (crunch without work time for an area, undo for „Session beenden“, a running session turning free and 15/20 min, dates at capture, „nur Liste“ mode, one glossary, the week plan's first run, project „wartet auf“ across tasks, prod `APP_NAME`), TESTBERICHT C225.
+- [ ] Open low points of the review for the next pass: back button closes sheets, × keeps drafts, the free line „Frei ab 06:00“ at night, counters (pile vs sheet vs search), the move menu of project steps, the „Wichtig“ strip after a session, week grid hint under the „+“, tab bar without „Projekte“ on the week pages, `day is not defined` in the console after leaving the week page, the 24:59 timer after „Zurück“ (to check).
+- Local review setup (not in the repo): `APP_SWITCHED=true` and `APP_NAME=nothing-to-do` in this worktree's `.env`; review logins in the session's shared notes.
+
 ## Open questions for Niels
 - `main` merged into `refactor/refactor` on 2026-11-16 (`feature/merge-main`): all 21 newer migrations are in; main's features for Projekte, Gruppen, Agenda, Notfallmodus and Vorbereiten were dropped, their tables stay and the data export still reads them. Open from it:
   - The Datenschutz page (`legal/datenschutz.blade.php`) still describes the class Agenda and Projekte. Legal text, so Niels decides what it says after the switch.

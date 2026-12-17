@@ -2,6 +2,24 @@
 
 Notable changes per version. Format of the version number: `docs/VERSIONING.md`.
 
+## 2.4.0_1 (2026-12-17)
+
+Fixes from the persona review (`docs/steps/persona-review.md`, branch `feature/focus-and-family`, part 4).
+
+- New: Einstellungen › „Zuletzt gelöscht“: open tasks deleted in the last 30 days with „Wiederherstellen“.
+- New: a click on a card's text opens „Bearbeiten“.
+- New: a pomodoro session's plan links „Lieber ohne 25-Minuten-Takt? Umstellen“ to the focus settings.
+- Changed: a blocker shows the deadline it carries in „Demnächst fällig“ („damit „X“ weitergeht“); blocked or resting
+  rows there offer no start.
+- Changed: „Wartet auf …“ never lets a task sleep past its hard deadline.
+- Changed: „Kleiner machen“ is „Kleiner einstufen“ and has „Rückgängig“; „Session beenden“ says what happened.
+- Changed: an account without any block hears how to get suggestions; deadlines without work time say so instead of
+  „Sessions fehlen“; a date on an Inbox card shows.
+- Changed: the hub opens the app at /board; after the switch a new registration lands on the new board.
+- Fixed: the „Konto löschen“ dialog lay under its backdrop (Tailwind 4); a hub account was asked for a password there;
+  „Laravel“ in titles and texts; the open app switcher under the phone tab bar; „1 min mehr geplant“ and „Zeit um“ a
+  minute early; an error toast with a ✓; deletion times in UTC; sorting an Inbox item wiped a date set on it before.
+
 ## 2.3.0_1 (2026-12-17)
 
 Refactor leftovers from the reviews 3.6 and 4.5, dependency updates (branch `feature/focus-and-family`, part 3).

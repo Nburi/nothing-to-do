@@ -16,6 +16,12 @@ the board order and grows with every step. The step notes in `docs/steps/` stay 
 - **„Abschalten" by hand pauses the pomodoro.** Started while work runs, the timer waits for the ten minutes and runs on
   afterwards (time up, „Schon fertig", a stopped session and a reload are all covered). A break and a pause the
   user made are left alone.
+- **„Zuletzt gelöscht“ (2.4.0).** Einstellungen lists the open tasks deleted in the last 30 days (newest first, 20 at
+  most, in the person's time) with „Wiederherstellen“; a task comes back where it was. After 30 days `app:purge-deleted`
+  removes them for good.
+- **A click on a card opens „Bearbeiten“ (2.4.0).** On the card's text; buttons inside keep their own click.
+- **A blocker carries its deadline into „Demnächst fällig“ (2.4.0)**, with „damit „X“ weitergeht“; blocked or resting rows
+  there offer no start. „Wartet auf …“ never rests past a hard deadline.
 - **A new, empty account sees its board first.** On the evening an account was made, with no task and no block yet,
   the evening reset is not offered by itself (the nudge link and „Abschalten" still work); from the second evening as
   usual (2.3.0, 4.5 #14).

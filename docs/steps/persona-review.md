@@ -15,6 +15,51 @@ list, never the plan, the diff or these notes.
   and Projekte; areas; the project „motionmodules“ with two stages; deadlines; 20 done tasks), seeded by a local
   script outside the repo. The Schülerin has a hub account (`schuelerin@hub.test`) and comes in through the hub.
 
+## In short
+
+Ten review agents ran one after the other (R0 2×, R1 2×, R3 2×, R4 4×), then a fix verifier (R2). Nothing lost data;
+one dialog could not be used (delete account, fixed); a deleted task had no way back after its toast (fixed with
+„Zuletzt gelöscht“). The focus wishes F1–F6 are met (the blocker's deadline now shows). The family checklist passes
+where it can be seen in a browser; the rest rests on the tests. The biggest open themes are product decisions:
+the crunch when no work category serves an area, dates at capture, a running pomodoro session turning free, a
+„nur Liste“ mode for people who want no sessions, and one glossary for the week pages and sessions.
+
+### What the personas taught (3–5 sentences each)
+
+- **Lina, 16, Gymnasium, from the hub (phone):** The hub is clear to her as „my one account for the school apps“, and
+  „Muss bis“ / „Wäre schön bis“ made sense at once. Getting from the hub into the app took three logins' worth of taps
+  and a „Kein Zugriff“ right after „verbunden“; the app now opens at /board, so the hub's link lands on the login with
+  the hub button. She captured her homework quickly but could not give it a date while capturing and did not learn when
+  to do it: with no work block, „2 Sessions fehlen“ only stressed her; the board now says that no work time is planned
+  and leads to the week plan. Words like Task, Short, Session, Arbeitsblock stay foreign to a 16-year-old.
+- **Thomas, 48, wants a plain list (laptop):** He reached his goal without touching sessions, battery, „Abschalten“ or
+  the week plan — nobody pushed him. Capture with the line kept open and ticking off with undo felt quick and calm. A
+  date he set did not show on the Inbox card (fixed). The time line, battery, „Abschalten“, the block card and a
+  pomodoro switch already on are noise for him; a „nur Liste“ mode would suit this kind of user.
+- **Luca, 17, apprentice with BM and sport (laptop and phone, three weeks of data):** The week plan, the project with
+  next steps, pausing Christmas Day and „Demnächst fällig“ fit his life well; on the phone he got tonight's block and
+  the week's deadlines in seconds and would use it in the bus. The free session was the hard part: ▷ starts a pomodoro
+  at once, the switch lived only in the settings (the session now links to it), it only counts from the next session,
+  and there is no 15/20 minute length. He clicked cards to open them (now opens Bearbeiten) and wanted „bis Freitag“
+  in the text to be a date.
+
+## For Niels (decisions, not built)
+
+1. **Crunch without work time for an area** (R3d-1/2, R3m-2): when no work category serves the late tasks' area, „Mehr
+   Zeit“ and „Lockern“ cannot close the gap. Say which area has no time and offer to link a category, or count only
+   what can help.
+2. **„Session beenden“** (R0a, R1d, R3d, R3m): it now says what happened; an undo (restart the session) is open.
+3. **A running pomodoro session turning free** and **shorter lengths (15/20 min)** (R4m-1, R1d-M4).
+4. **Dates at capture** („bis Freitag“, a date chip) (R4s-4, R4e-2, R4m-2).
+5. **„Nur Liste“ mode**: hide time line, battery, „Abschalten“ and the block card until a first block exists (R4e-6).
+6. **One glossary**: Kalender/Zeitplan/Wochenplan, Session/Sitzung, Quick/Short/Long/Block, „Arbeitsblock“ vs the
+   category „Arbeit“, the two pomodoro switches, hub and app both called „nothing-to-do“ (R1d-M3/M4, R1m-M7, R3m-7,
+   R4s-3/5).
+7. **The week plan's first run** for an empty account (categories first, two „+ Block“ with other defaults) (R1d-M2/M3,
+   R1m-M5).
+8. **Project „wartet auf“ only within the project** vs „Blockiert durch …“ between any tasks (R4l-3).
+9. **Prod `.env`**: check `APP_NAME=nothing-to-do` (R0b-3).
+
 ## Found before the rounds
 
 | Finding | Severity | Fix |
@@ -205,4 +250,39 @@ block holds and what is due this week. He did not find how to work without the 2
 
 Would he go on? „Ja“: week plan, project and „Demnächst fällig“ worked well; the focus mode without the rhythm was the gap
 (now pointed to from the session).
+
+### R4 Persona 3b: Luca on the phone, in the bus at 19:40 (fs-nutzer-simulant, 6 min)
+
+This run already saw the fixes of the desktop run (the „Umstellen“ link, the card click). Luca read tonight's block
+and „Demnächst fällig“ („genau, was ich wissen wollte“), captured two things one after the other, set a „Muss bis“ via
+⋯ › Bearbeiten, started a session, followed „Lieber ohne 25-Minuten-Takt? Umstellen“, switched the rhythm off, ended
+and restarted to get an open session, added a task from the search, took one out with „Heute nicht“ (liked it),
+finished a To-do with „Fertig“ and signed out.
+
+| # | Finding | Severity | State |
+|---|---|---|---|
+| R4m-1 | The new „Umstellen“ link works, but the switch only counts from the next session: he had to end and start again; and „Wie lange?“ has no 15 or 20 minutes | medium | open for Niels: let a running pomodoro session turn free on the spot, and offer shorter lengths (15/20 min). |
+| R4m-2 | „bis Freitag“ in the capture text is not a date (third time: R4s-4, R4e-2) | medium | open for Niels (natural-language dates at capture). |
+| R4m-3 | „Spikes für Hallensaison kaufen“ (no area) shows in tonight's plan of the block „BM lernen“ | low | as designed (a task without area fits any work block); for Niels if areas should be asked at capture. |
+| R4m-4 | Back from the settings into the running session the timer showed 24:59 again although about 30 s had passed | low | to check: likely the page restored from the browser history before the timer's next tick; not reproduced here. |
+| R4m-5 | In Bearbeiten the chosen size is not marked although the card says „Quick“; the Save bar sits over „Notizen“ | low | open (same as R1m-M2 notes). |
+| R4m-6 | The category switches „Pomodoro-Sessions“ under the rhythm switch confuse (same as R1d-M4) | medium | open for Niels. |
+
+Would he use it on the way again? „Ja“, for quick capture and „Demnächst fällig“; a session he would set up at home.
+
+### R2 Fix verifier (fs-fix-verifizierer, 15 min, then my own recheck)
+
+19 fixes checked in the browser: 14 proven fixed (registration lands on the board; the blocker in „Demnächst fällig“
+with „damit … weitergeht“; no start for blocked or resting rows; no „1 min mehr geplant“ at the start; the delete
+dialog usable, also for a hub account; the switcher above the phone tabs; „Wartet auf“ capped by the deadline with its
+notice; the texts without a block and the crunch line; „Zuletzt gelöscht“ in local time with restore and an honest empty
+line; the tour on the phone; no ✓ on an error; „Session beendet …“; the Inbox date; a card click opens Bearbeiten while
+flag, ⋯, start and circle keep their own click; the rhythm link; the top bar from 720 to 1280 px and the phone tabs).
+„Alle zeigen“ was not checked by it (seen in part 3 with 43 tasks). `--filter=PersonaReview` 20/20.
+
+| # | Finding | Severity | State |
+|---|---|---|---|
+| R2-1 | „Rückgängig“ after „Kleiner einstufen“ did nothing in the browser: a public property and the method were both `undoShrink`, so `wire:click` found the property (the server-side test passed) | high (new, from the R3d-3 fix) | fixed: the state is `shrinkUndo`; checked in the browser („Wieder als Short eingestuft.“); a new test fails for any shell component whose public property shares a method's name. |
+| R2-2 | Sorting an Inbox item wiped a date (and area, first step) set on it before: the sort form started empty and wrote that over the task (older, from step 2.3; the Inbox date fix invites the flow) | high (deadlines lost silently) | fixed: the sort form starts from the item's own size, dates, area and first step and opens its details when any is set. |
+| R2-3 | Tab titles still „Laravel“ on the running server (it had read the old `.env` at start) | — | restarted; `/login` and `/register` are titled „nothing-to-do“. |
 
