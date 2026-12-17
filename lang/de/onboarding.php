@@ -22,7 +22,7 @@ return [
         'example' => 'Zahnarzt anrufen',
         'step1' => [
             'title' => 'Alles landet zuerst in der Inbox',
-            'body' => 'Ein Einfall, eine Zeile: Taste C oder das Plus, hinschreiben, Enter. Mehr musst du in dem Moment nicht tun. Einordnen kommt später.',
+            'body' => 'Ein Einfall, eine Zeile: das Plus (am Computer auch die Taste C), hinschreiben, Enter. Mehr musst du in dem Moment nicht tun. Einordnen kommt später.',
         ],
         'step2' => [
             'title' => 'Einmal am Tag sortierst du',

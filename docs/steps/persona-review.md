@@ -83,3 +83,23 @@ session, the block form's inline errors.
 | R1d-M10 | A running session is invisible on the project pages; their Start buttons are disabled with the reason only in a tooltip | medium | open. |
 | R1d-low | English size and phase labels (IN SESSION, Quick/Short/Long/Block); „Pausetage …“ vs „Pausentage“; „Akku: Okay“ is cryptic without a click; the board time line colours blocks unlike the week plan; „Session beenden“ without feedback; in the remove panel „Ohne Grund rausnehmen“ is the dark main button; after „Beiseitelegen“ the search opens by itself; a dangling „BM ·“ before a line break; hover icons over the title (C192); toasts sometimes top, sometimes bottom (bottom ones cover „Session starten“); 21× `day is not defined` in the console after leaving the week page (nothing visible) | low | open, listed for the next pass; the Laravel tab title is fixed (R0b-3). |
 
+### R1 Flow, phone 390 (fs-ablauf-tester, empty / full / misused, 15 min)
+
+Worked: capture through the plus (umlauts, emoji, 400 characters, an empty entry gets an inline message), swiping and
+dragging to sort, the first category and block, a free session with plan, search, „Blockiert durch …“ with a new To-do,
+„Fertig“; a reload keeps the session; double taps finish or capture once; „Rückgängig“ after a delete brings it back.
+
+| # | Finding | Severity | State |
+|---|---|---|---|
+| R1m-H1 | A deleted task cannot be found again once its toast is gone (no question before deleting, no trash), although it is kept for 30 days | high | fixed: Einstellungen › „Zuletzt gelöscht“ lists the open tasks deleted in the last 30 days with „Wiederherstellen“ (back where they were). Deleting stays without a question (undo instead of confirm, CONVENTIONS 7). |
+| R1m-M1 | The browser's back button with a list sheet open leaves the board instead of closing the sheet | medium | open (sheets do not use the history yet). |
+| R1m-M2 | The sheet's × drops edits without a word (edit title; size and first step in the sort) | medium | open for Niels (keep a draft, or ask). |
+| R1m-M3 | „Fertig“ finishes a whole Long task after under a minute, without asking | medium | as designed („Fertig“ means done; „Kleiner machen“ is the other way); for Niels. |
+| R1m-M4 | After „Blockiert durch …“ the blocker becomes the next task of the session and starts on „Fertig“; the notice says „wartet jetzt auf“ | medium | as designed (the blocker comes first, F4c); the wording is right (the task waits on the blocker). Two search fields can be open at once there: low, open. |
+| R1m-M5 | The first block needs a detour through the settings and has no way back; after „Zurück“ the old hint stays | medium | open for Niels (same as R1d-M2). |
+| R1m-M6 | Times contradict: „kein Arbeitsblock“ next to „Frei ab 06:00“, „nächster 20:00“ next to „Frei 06:00–07:30“, „Frei …“ during a session | medium | partly: the card now says what to do without blocks (R1d-M7); the free line under the time line is open. |
+| R1m-M7 | Words differ: Kalender / Zeitplan / Wochenplan, Session / Sitzung, Quick/Short/Long/Block in English, two pomodoro switches | medium | open for Niels (one glossary pass). |
+| R1m-M8 | „Später sortieren“ sits right above the pile „Später“ and reads both ways | medium | open for Niels (wording). |
+| R1m-N1 | The tour says „Taste C“ on the phone | low | fixed: „das Plus (am Computer auch die Taste C)“. Its third title „Abends faltet sich das Board weg“ stays (the signature moment). |
+| R1m-low | The moon icon reads like dark mode; „Short“ is preset in the sort; „0×/2ד in the week plan is not explained; counters differ between board, sort and search; toasts arrive 2–3 s before the list changes; the digit of „1 erledigt heute“ is cut; the „+“ covers a card; „diktier“ without a dictation button; „Session beenden“ without a summary; the newest inbox card is not on top of its pile | low | open, listed. |
+

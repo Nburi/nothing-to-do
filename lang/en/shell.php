@@ -410,6 +410,17 @@ return [
             'other_devices' => '{1} Notifications are on for one other device.|[2,*] Notifications are on for :count other devices.',
         ],
     ],
+    'trash' => [
+        'title' => 'Recently deleted',
+        'intro' => 'Deleted tasks stay here for :days days. After that they are gone for good.',
+        'empty' => 'You have not deleted anything in the last 30 days.',
+        'deleted_at' => 'deleted on :date',
+        'restore' => 'Restore',
+        'restoring' => 'Restoring …',
+        'restore_label' => 'Restore “:title”',
+        'restored' => '“:title” is back, in :list.',
+        'gone' => 'This task is already back or deleted for good.',
+    ],
     'settings' => [
         'title' => 'Settings',
         'intro' => 'Appearance, switching off in the evening and your Shortcut.',

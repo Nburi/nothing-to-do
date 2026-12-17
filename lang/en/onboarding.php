@@ -22,7 +22,7 @@ return [
         'example' => 'Call the dentist',
         'step1' => [
             'title' => 'Everything lands in the Inbox first',
-            'body' => 'One thought, one line: press C or tap the plus, write it down, Enter. That is all you need to do in the moment. Sorting comes later.',
+            'body' => 'One thought, one line: tap the plus (on a computer also the key C), write it down, Enter. That is all you need to do in the moment. Sorting comes later.',
         ],
         'step2' => [
             'title' => 'Once a day you sort',

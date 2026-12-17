@@ -3,6 +3,7 @@
 namespace Tests\Feature\Refactor;
 
 use App\Livewire\Shell\Board;
+use App\Livewire\Shell\RecentlyDeleted;
 use App\Models\EventCategory;
 use App\Models\Task;
 use App\Models\User;
@@ -192,5 +193,39 @@ class PersonaReviewTest extends TestCase
 
         $this->travelTo(CarbonImmutable::parse('2026-11-13 23:00', 'Europe/Zurich'));
         Livewire::actingAs($this->user)->test(Board::class)->assertDontSeeHtml('data-no-plan');
+    }
+
+    /**
+     * R1m H1: a deleted task can be taken back from Einstellungen › „Zuletzt gelöscht“ for 30 days, not only from the
+     * toast; it comes back where it was. Done tasks, older ones and other people's are not listed.
+     */
+    public function test_r1m_a_deleted_task_can_be_restored_from_the_settings(): void
+    {
+        $gone = $this->task('Lange Notiz', 'todos', ['size' => Size::Quick]);
+        $gone->delete();
+        $old = $this->task('Uralt');
+        $old->delete();
+        $old->forceFill(['deleted_at' => now()->subDays(31)])->saveQuietly();
+        $done = $this->task('Erledigt und weg', attrs: ['is_completed' => true, 'completed_at' => now()]);
+        $done->delete();
+        $other = Task::forceCreate(['user_id' => User::factory()->create()->id, 'title' => 'Fremd', 'list' => 'tasks']);
+        $other->delete();
+
+        $this->actingAs($this->user)->get('/board/settings')->assertOk()->assertSee('Zuletzt gelöscht');
+
+        $panel = Livewire::actingAs($this->user)->test(RecentlyDeleted::class)
+            ->assertSee('Lange Notiz')
+            ->assertDontSee('Uralt')
+            ->assertDontSee('Erledigt und weg')
+            ->assertDontSee('Fremd');
+
+        $panel->call('restore', $gone->id)
+            ->assertSee('„Lange Notiz“ ist wieder da, bei To-dos.')
+            ->assertSeeHtml('data-trash-empty');
+        $this->assertFalse($gone->fresh()->trashed());
+        $this->assertSame('todos', $gone->fresh()->list);
+
+        $panel->call('restore', $other->id)->assertSee('Diese Aufgabe ist schon zurück oder endgültig gelöscht.');
+        $this->assertTrue(Task::withTrashed()->find($other->id)->trashed());
     }
 }

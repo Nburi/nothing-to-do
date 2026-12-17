@@ -411,6 +411,17 @@ return [
             'other_devices' => '{1} Auf einem anderen Gerät sind Mitteilungen an.|[2,*] Auf :count anderen Geräten sind Mitteilungen an.',
         ],
     ],
+    'trash' => [
+        'title' => 'Zuletzt gelöscht',
+        'intro' => 'Gelöschte Aufgaben bleiben :days Tage hier. Danach sind sie endgültig weg.',
+        'empty' => 'In den letzten 30 Tagen hast du nichts gelöscht.',
+        'deleted_at' => 'gelöscht am :date',
+        'restore' => 'Wiederherstellen',
+        'restoring' => 'Wird zurückgeholt …',
+        'restore_label' => '„:title“ wiederherstellen',
+        'restored' => '„:title“ ist wieder da, bei :list.',
+        'gone' => 'Diese Aufgabe ist schon zurück oder endgültig gelöscht.',
+    ],
     'settings' => [
         'title' => 'Einstellungen',
         'intro' => 'Aussehen, Abschalten am Abend und dein Kurzbefehl.',

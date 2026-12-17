@@ -37,6 +37,11 @@
             <livewire:shell.capture-tokens />
         </section>
 
+        {{-- Persona review 2026-12-17: a deleted task can be taken back for 30 days, not only from its toast. --}}
+        <section id="geloescht" class="scroll-mt-20 rounded-panel bg-surface p-5 shadow-card wb:p-7" style="border: var(--t-bw) solid var(--t-line)">
+            <livewire:shell.recently-deleted />
+        </section>
+
         <section class="flex flex-col gap-4 rounded-panel bg-surface p-5 shadow-card wb:p-7" style="border: var(--t-bw) solid var(--t-line)">
             <div>
                 <h3 class="mb-1 text-base font-medium text-ink">{{ __('shell.settings.api_title') }}</h3>
