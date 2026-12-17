@@ -109,6 +109,7 @@ return [
         'read_only' => 'This appointment comes from “:source”. Change it there.',
         'from' => '↳ from :source',
         'open' => 'Open in “:source”',
+        'location' => 'Location: :location',
     ],
     'removed' => [
         'once' => 'Removed.',

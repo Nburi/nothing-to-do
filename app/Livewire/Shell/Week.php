@@ -221,7 +221,10 @@ class Week extends Component
             $this->form = null;
             $this->notice = __('week.hub.read_only', ['source' => $hub->hub_source_name ?: __('week.hub.calendar')]);
             $url = is_string($hub->hub_source_url) && preg_match('#^https?://\S+$#', $hub->hub_source_url) ? $hub->hub_source_url : null;
-            $this->hubSource = ['source' => $hub->hub_source_name ?: __('week.hub.calendar'), 'url' => $url, 'notice' => $this->notice];
+            $this->hubSource = [
+                'source' => $hub->hub_source_name ?: __('week.hub.calendar'), 'url' => $url, 'notice' => $this->notice,
+                'location' => $hub->hub_location, 'description' => $hub->hub_description ? Str::limit($hub->hub_description, 280) : null,
+            ];
 
             return;
         }
@@ -640,20 +643,33 @@ class Week extends Component
         return $columns;
     }
 
-    /**
-     * @param  list<SessionSlot>  $slots
-     * @param  list<Block>  $siblings  the blocks of the same day, so overlapping blocks do not count a session twice
-     */
     /** Step family, link 7: the appointments that came from the hub, keyed by row id: where they come from. */
     #[\Livewire\Attributes\Computed]
     public function fromHub(): array
     {
-        // The block shows the busy time with the way there and back; this line says the appointment's own time.
-        return ScheduleEvent::forUser($this->user)->whereNotNull('hub_link_id')->get(['id', 'start_time', 'end_time', 'hub_source_name', 'hub_source_url'])
-            ->mapWithKeys(fn (ScheduleEvent $e) => [$e->id => ['source' => $e->hub_source_name ?: __('week.hub.calendar'), 'url' => $e->hub_source_url, 'time' => $e->start_time.'–'.$e->end_time]])
+        // The block shows the busy time with the way there and back; this line says the appointment's own time. Its
+        // own colour paints it; without one, the source's colour does (hub shape `dated-item`).
+        return ScheduleEvent::forUser($this->user)->whereNotNull('hub_link_id')
+            ->get(['id', 'start_time', 'end_time', 'hub_source_name', 'hub_source_url', 'hub_source_color', 'hub_color', 'hub_location'])
+            ->mapWithKeys(fn (ScheduleEvent $e) => [$e->id => [
+                'source' => $e->hub_source_name ?: __('week.hub.calendar'),
+                'url' => $e->hub_source_url,
+                'time' => $e->start_time.'–'.$e->end_time,
+                'color' => self::hex($e->hub_color) ?? self::hex($e->hub_source_color),
+                'location' => $e->hub_location,
+            ]])
             ->all();
     }
 
+    private static function hex(?string $value): ?string
+    {
+        return is_string($value) && preg_match('/^#[0-9A-Fa-f]{6}$/', $value) ? $value : null;
+    }
+
+    /**
+     * @param  list<SessionSlot>  $slots
+     * @param  list<Block>  $siblings  the blocks of the same day, so overlapping blocks do not count a session twice
+     */
     private function blockArray(Block $block, array $slots, string $kind, array $siblings = []): array
     {
         $category = $block->categoryId === null ? null : $this->categories->get($block->categoryId);

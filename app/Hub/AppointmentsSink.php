@@ -26,7 +26,10 @@ use NothingToDo\HubClient\HubAccounts;
  * - Stored under the link id (`schedule_events.hub_link_id`): a repeated delivery updates the same row. DELETE removes
  *   it. Read-only here: the Kalender is the truth (Week::openBlock says so and links back, WeekPlanEditor refuses
  *   changes); never reported back as a `block` (HubReporter, loop protection).
- * - The thread: source name, colours and `url` are kept and shown („↳ aus Kalender“).
+ * - The thread: source name, colours and `url` are kept and shown („↳ aus Kalender“). The appointment's own `color`
+ *   paints the Termin (else the source colour), `location` and `description` show when it is opened.
+ * - Times: a date-only `end` is the last day itself, inclusive (hub SHAPE-CHANGE §4), so the Termin runs to 24:00; a time
+ *   without an offset is read in the person's time zone. Deliveries without the newer fields still work.
  * - Only for a person connected to the hub, like the inbox sink.
  */
 class AppointmentsSink extends SinkController
@@ -51,6 +54,8 @@ class AppointmentsSink extends SinkController
             'end' => ['nullable', 'string', 'date'],
             'all_day' => ['nullable', 'boolean'],
             'location' => ['nullable', 'string', 'max:200'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'url' => ['nullable', 'string', 'max:2000', 'regex:/^https?:\/\/\S+$/'],
             'buffer_before_minutes' => ['nullable', 'integer', 'min:0', 'max:1440'],
             'buffer_after_minutes' => ['nullable', 'integer', 'min:0', 'max:1440'],
@@ -87,6 +92,9 @@ class AppointmentsSink extends SinkController
                 'hub_source_color' => $color($event['hubsourcecolor'] ?? null),
                 'hub_source_color_dark' => $color($event['hubsourcecolordark'] ?? null),
                 'hub_source_url' => $data['url'] ?? null,
+                'hub_color' => $data['color'] ?? null,
+                'hub_location' => filled($data['location'] ?? null) ? trim($data['location']) : null,
+                'hub_description' => filled($data['description'] ?? null) ? trim($data['description']) : null,
             ])->save();
         });
     }
@@ -100,23 +108,43 @@ class AppointmentsSink extends SinkController
 
     /**
      * The appointment in the person's time: its day and „HH:MM“ start and end. An end on a later day stops at 24:00 of
-     * the first day (a Termin lives on one day); no end means DEFAULT_MINUTES.
+     * the first day (a Termin lives on one day); a date-only end is that last day itself, inclusive (so 24:00 too); no end
+     * means DEFAULT_MINUTES. A time without an offset is wall-clock time in the person's zone.
      *
      * @return array{0: string, 1: string, 2: string}
      */
     private static function localSpan(Model $user, string $start, ?string $end): array
     {
-        $from = CarbonImmutable::parse($start);
-        $local = $from->setTimezone(UserClock::timezone($user, $from));
-        $to = $end !== null ? CarbonImmutable::parse($end) : $from->addMinutes(self::DEFAULT_MINUTES);
-        if ($to->lessThanOrEqualTo($from)) {
+        $zone = UserClock::timezone($user, CarbonImmutable::parse($start));
+        $parse = fn (string $value) => self::hasOffset($value)
+            ? CarbonImmutable::parse($value)->setTimezone($zone)
+            : CarbonImmutable::parse($value, $zone);
+
+        $local = $parse($start);
+        $day = $local->toDateString();
+
+        if ($end !== null && preg_match('/^\d{4}-\d{2}-\d{2}$/', $end) === 1) {
+            if ($end < $day) {
+                throw ValidationException::withMessages(['end' => 'Das Ende muss nach dem Beginn liegen.']);
+            }
+
+            return [$day, $local->format('H:i'), '24:00'];
+        }
+
+        $to = $end !== null ? $parse($end) : $local->addMinutes(self::DEFAULT_MINUTES);
+        if ($to->lessThanOrEqualTo($local)) {
             throw ValidationException::withMessages(['end' => 'Das Ende muss nach dem Beginn liegen.']);
         }
 
-        $toLocal = $to->setTimezone(UserClock::timezone($user, $to));
-        $endTime = $toLocal->toDateString() === $local->toDateString() ? $toLocal->format('H:i') : '24:00';
+        $endTime = $to->toDateString() === $day ? $to->format('H:i') : '24:00';
 
-        return [$local->toDateString(), $local->format('H:i'), $endTime];
+        return [$day, $local->format('H:i'), $endTime];
+    }
+
+    /** „…Z“ or „…+01:00“: the time names its own offset. */
+    private static function hasOffset(string $value): bool
+    {
+        return preg_match('/(Z|[+-]\d{2}:?\d{2})$/i', $value) === 1;
     }
 
     /** The link id comes from the URL: a short token, never longer than the column. */

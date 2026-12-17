@@ -161,7 +161,10 @@
                                 @php($termin = $block['category'] === null)
                                 {{-- A Termin wears its palette colour; without one it keeps the dark Standard block. --}}
                                 @php($tone = $termin ? $block['tint'] : $block['color'])
-                                @php($deep = $termin && $tone === null)
+                                {{-- An appointment from the Kalender wears the colour it brings (#RRGGBB). --}}
+                                @php($hex = $block['hub']['color'] ?? null)
+                                @php($deep = $termin && $tone === null && $hex === null)
+                                @php($paint = $hex ?? 'var(--color-'.$tone.')')
                                 @php($w = 100 / $block['lanes'])
                                 <button type="button" data-block data-kind="{{ $block['kind'] }}" data-id="{{ $block['id'] }}" data-top="{{ $block['top'] }}" data-length="{{ $block['length'] }}"
                                     wire:key="b-{{ $block['kind'] }}-{{ $block['id'] }}-{{ $col['key'] }}-{{ $block['top'] }}"
@@ -172,8 +175,8 @@
                                         'text-ink' => ! $deep,
                                         'ring-2 ring-ink ring-offset-1 ring-offset-surface' => $form && ($form['id'] ?? null) === $block['id'] && ($form['mode'] ?? null) === $block['kind'] && (($form['date'] ?? null) === $block['date'] || $block['kind'] === 'tpl'),
                                     ])
-                                    style="top: calc(var(--ph) * {{ round($block['top'] / 60, 4) }}); height: max(18px, calc(var(--ph) * {{ round($block['length'] / 60, 4) }} - 2px)); left: calc({{ $block['lane'] * $w }}% + 3px); width: calc({{ $w }}% - 6px);{{ $deep ? '' : ' background: color-mix(in srgb, var(--color-'.$tone.') '.($termin ? \App\Support\Theme::TERMIN_TINT_WEIGHT * 100 : ($block['pomodoro'] ? 20 : 13)).'%, var(--t-surface));' }} border: 1px {{ $block['changed'] ? 'dashed' : 'solid' }} {{ $deep ? 'var(--t-deep)' : 'var(--color-'.$tone.')' }}"
-                                    title="{{ $block['start'] }}–{{ $block['end'] }} {{ $block['title'] }}"
+                                    style="top: calc(var(--ph) * {{ round($block['top'] / 60, 4) }}); height: max(18px, calc(var(--ph) * {{ round($block['length'] / 60, 4) }} - 2px)); left: calc({{ $block['lane'] * $w }}% + 3px); width: calc({{ $w }}% - 6px);{{ $deep ? '' : ' background: color-mix(in srgb, '.$paint.' '.($termin ? \App\Support\Theme::TERMIN_TINT_WEIGHT * 100 : ($block['pomodoro'] ? 20 : 13)).'%, var(--t-surface));' }} border: 1px {{ $block['changed'] ? 'dashed' : 'solid' }} {{ $deep ? 'var(--t-deep)' : $paint }}"
+                                    title="{{ $block['start'] }}–{{ $block['end'] }} {{ $block['title'] }}{{ ($block['hub']['location'] ?? null) ? ' · '.$block['hub']['location'] : '' }}"
                                     aria-label="{{ $block['start'] }}–{{ $block['end'] }} {{ $block['title'] }}{{ $termin ? ', '.__('week.form.kind_termin') : ($block['pomodoro'] ? ', '.trans_choice('week.grid.sessions', $block['sessions'], ['count' => $block['sessions']]) : '') }}{{ $block['changed'] ? ', '.__('week.grid.changed') : '' }}">
                                     @if ($block['length'] <= 60)
                                         {{-- Blocks up to an hour: time, title and the session count on one line. Three lines do not fit
@@ -326,9 +329,15 @@
 
     {{-- A calm line after every change, with "Rückgängig" (never a confirm). --}}
     @if ($notice)
-        <div class="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 bottom-[calc(96px+env(safe-area-inset-bottom))] wb:bottom-6" role="status" wire:key="notice-{{ md5($notice) }}" x-data="autoDismiss({ undo: @js((bool) $undo), call: 'dismiss' })" x-show="show" x-transition.opacity>
+        <div class="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 bottom-[calc(96px+env(safe-area-inset-bottom))] wb:bottom-6" role="status" wire:key="notice-{{ md5($notice) }}" x-data="autoDismiss({ undo: @js((bool) $undo), call: 'dismiss'{{ $hubSource && $notice === $hubSource['notice'] && (($hubSource['location'] ?? null) || ($hubSource['description'] ?? null)) ? ', ms: 15000' : '' }} })" x-show="show" x-transition.opacity>
             <p class="pointer-events-auto flex max-w-xl items-center gap-3 rounded-card bg-deep px-4 py-2.5 text-sm font-medium text-on-deep shadow-card">
-                <span class="min-w-0 wrap-break-word">{{ $notice }}</span>
+                <span class="min-w-0 wrap-break-word">{{ $notice }}
+                    @if ($hubSource && $notice === $hubSource['notice'] && (($hubSource['location'] ?? null) || ($hubSource['description'] ?? null)))
+                        {{-- What the Kalender sent along: where, and its note. --}}
+                        @if ($hubSource['location'] ?? null)<span class="mt-0.5 block text-xs font-normal opacity-80" data-hub-location>{{ __('week.hub.location', ['location' => $hubSource['location']]) }}</span>@endif
+                        @if ($hubSource['description'] ?? null)<span class="mt-0.5 block text-xs font-normal opacity-80" data-hub-description>{{ $hubSource['description'] }}</span>@endif
+                    @endif
+                </span>
                 @if (($hubSource['url'] ?? null) && $notice === $hubSource['notice'])
                     <a href="{{ $hubSource['url'] }}" rel="noopener" data-hub-open class="shrink-0 font-semibold underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-on-deep">{{ __('week.hub.open', ['source' => $hubSource['source']]) }}</a>
                 @endif

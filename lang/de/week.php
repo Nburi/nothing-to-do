@@ -109,6 +109,7 @@ return [
         'read_only' => 'Dieser Termin kommt aus „:source“. Ändern kannst du ihn dort.',
         'from' => '↳ aus :source',
         'open' => 'In „:source“ öffnen',
+        'location' => 'Ort: :location',
     ],
     'removed' => [
         'once' => 'Entfernt.',

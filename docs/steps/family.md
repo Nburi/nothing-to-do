@@ -71,7 +71,9 @@ in the manifest) takes the Kalender's own appointments. How they fit nothing-to-
 | Where it lives | As a **Termin of the week plan**: a `schedule_events` row without category on its day, in the person's time (UTC from the hub is converted with the person's offset). So it is on the time line, in the week plan and on the day, like every Termin. |
 | Capacity and work time | Like every Termin it **cuts the work time** of a block it overlaps (fixed appointments win, `SlotCalculator`), so capacity, the crunch and the suggestions see it. Its **buffers count as busy** (the way there and back): `WeekPlanReader` reads such a row with its footprint (`occupied*`). The week grid shows the busy span and names the appointment's own time on its thread line. |
 | All-day appointments | **Not kept**: they take no hours (a holiday is a pause day, the person's call). A delivery that turns a timed appointment into an all-day one removes the row. |
-| Over midnight | A Termin lives on one day: an end on a later day stops at 24:00. No end: 60 minutes. |
+| Over midnight | A Termin lives on one day: an end on a later day stops at 24:00. A **date-only `end` is the last day itself, inclusive** (hub `SHAPE-CHANGE.md` §4), so it runs to 24:00 too. No end: 60 minutes. |
+| Times without offset | Read as wall-clock time in the **person's** time zone (the Kalender reads them as Europe/Zurich; for a person in Zurich that is the same). |
+| Colour, place, note (2026-12-17 evening) | The sink takes `color` (#RRGGBB), `location` and `description` too (migration `2026_12_17_000004`, additive). The appointment's own colour paints the Termin in the week grid, else the source's colour (`hubsourcecolor`, as the shape says). Opening it shows „Ort: …“ and the note (shortened to 280 characters) under the read-only line, which then stays 15 s. A colour that is not #RRGGBB is refused (422), not guessed. Deliveries without the newer fields still work. |
 | Idempotent | Stored under the link id (`schedule_events.hub_link_id`, unique per person): a repeated delivery updates the same row; `DELETE` removes it (the Kalender is the truth, so a hard delete loses nothing). |
 | Read-only | `WeekPlanEditor::updateOnce` refuses it; opening it in the week plan shows „Dieser Termin kommt aus „Kalender“. Ändern kannst du ihn dort.“ with „In „Kalender“ öffnen“ (the delivered `url`). Deleting it here stays possible (contract 6.2: then pause the link in the hub). |
 | Loop protection | Never reported back: `HubReporter` leaves hub rows out of the `block` reports and the snapshot; it is no task, so never a `deadline`. |
@@ -79,7 +81,8 @@ in the manifest) takes the Kalender's own appointments. How they fit nothing-to-
 | Settings (6.3) | „Hierher: … Termine aus dem Kalender stehen in deinem Wochenplan und nehmen dort Arbeitszeit weg, mit dem Weg davor und danach; ändern kannst du sie im Kalender.“ |
 
 Tests: `AppointmentsSinkTest` (time zone, repeat, buffers cut the slots, no report back, all-day and delete, read-only
-with the thread and the link, bad deliveries, the settings text); `FamilyTest` checks the manifest against the
+with the thread and the link, bad deliveries, the settings text, colour/place/note, date-only end and times without
+offset, an old delivery without the newer fields); `FamilyTest` checks the manifest against the
 family example with both sinks. Not run end to end: the Kalender app is not running here.
 
 ## End-to-end run with the hub (2026-12-17)

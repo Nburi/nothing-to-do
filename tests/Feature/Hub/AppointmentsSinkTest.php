@@ -172,6 +172,49 @@ class AppointmentsSinkTest extends TestCase
         $this->assertSame(0, ScheduleEvent::whereNotNull('hub_link_id')->count());
     }
 
+    public function test_it_takes_the_kalender_fields_colour_place_and_note_and_shows_them(): void
+    {
+        $full = $this->dentist(['color' => '#B83A2A', 'description' => 'Karte mitnehmen.']);
+        $this->assertMatchesHubSchema('shape-dated-item', $full);
+
+        $this->sink('PUT', 'lnk_a1', $this->event($full))->assertNoContent();
+        $row = ScheduleEvent::where('hub_link_id', 'lnk_a1')->sole();
+        $this->assertSame(['#B83A2A', 'Bahnhofstrasse 1', 'Karte mitnehmen.'], [$row->hub_color, $row->hub_location, $row->hub_description]);
+
+        Livewire::actingAs($this->user)->test(Week::class)
+            ->assertSeeHtml('color-mix(in srgb, #B83A2A')
+            ->call('openBlock', 'once', $row->id, '2026-11-10')
+            ->assertSee('Ort: Bahnhofstrasse 1')
+            ->assertSee('Karte mitnehmen.');
+
+        // Without its own colour the source's colour paints it; a bad colour is refused, not guessed.
+        $this->sink('PUT', 'lnk_a1', $this->event($this->dentist()))->assertNoContent();
+        $this->assertNull($row->fresh()->hub_color);
+        Livewire::actingAs($this->user)->test(Week::class)->assertSeeHtml('color-mix(in srgb, #3B5BDB');
+        $this->sink('PUT', 'lnk_a1', $this->event($this->dentist(['color' => 'red'])))->assertUnprocessable();
+    }
+
+    public function test_a_date_only_end_is_the_last_day_itself_and_times_without_offset_are_the_persons_time(): void
+    {
+        $this->sink('PUT', 'lnk_d1', $this->event(['title' => 'Workshop', 'start' => '2026-11-10T14:00:00+01:00', 'end' => '2026-11-10']))->assertNoContent();
+        $this->assertSame(['14:00', '24:00'], array_values(ScheduleEvent::where('hub_link_id', 'lnk_d1')->sole()->only(['start_time', 'end_time'])));
+
+        $this->sink('PUT', 'lnk_d2', $this->event(['title' => 'Probe', 'start' => '2026-11-11T18:30:00', 'end' => '2026-11-11T20:00:00']))->assertNoContent();
+        $row = ScheduleEvent::where('hub_link_id', 'lnk_d2')->sole();
+        $this->assertSame(['2026-11-11', '18:30', '20:00'], [$row->date->toDateString(), $row->start_time, $row->end_time], 'wall-clock time, not UTC');
+
+        $this->sink('PUT', 'lnk_d3', $this->event(['title' => 'Falsch', 'start' => '2026-11-11T18:30:00+01:00', 'end' => '2026-11-10']))->assertUnprocessable();
+    }
+
+    public function test_an_old_delivery_without_the_newer_fields_still_works(): void
+    {
+        $this->sink('PUT', 'lnk_o1', $this->event(['title' => 'Alt', 'start' => '2026-11-10T08:00:00Z']))->assertNoContent();
+        $row = ScheduleEvent::where('hub_link_id', 'lnk_o1')->sole();
+        $this->assertSame(['09:00', '10:00', 0, 0], [$row->start_time, $row->end_time, $row->buffer_before, $row->buffer_after]);
+        $this->assertNull($row->hub_color);
+        $this->assertNull($row->hub_location);
+    }
+
     public function test_the_settings_explain_the_new_link(): void
     {
         $this->actingAs($this->user)->get('/board/settings')
