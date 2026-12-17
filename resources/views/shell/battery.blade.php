@@ -10,8 +10,9 @@
         class="inline-flex h-11 wb:h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm font-medium text-ink-soft transition hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent"
     >
         @include('shell.icon', ['name' => 'battery', 'class' => 'size-4'])
-        {{-- O17: between 720 and 1280 px only the level is shown; a screen reader still hears "Akku: …". --}}
-        <span class="whitespace-nowrap"><span class="wb:max-xl:sr-only">{{ __('shell.battery.label') }}: </span>{{ __('shell.battery.'.$battery->value) }}</span>
+        {{-- O17: below 1280 px only the battery icon and the level are shown (the phone head has the app switcher
+             too); a screen reader still hears "Akku: …". --}}
+        <span class="whitespace-nowrap"><span class="max-xl:sr-only">{{ __('shell.battery.label') }}: </span>{{ __('shell.battery.'.$battery->value) }}</span>
     </x-shell.action>
     <div
         x-show="open" x-cloak x-transition.opacity.duration.120ms

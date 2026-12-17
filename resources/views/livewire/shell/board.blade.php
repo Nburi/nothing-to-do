@@ -220,8 +220,9 @@
     {{-- ════════════════════ Stapel (mobile, < 720 px) ════════════════════ --}}
     <div class="relative flex min-h-dvh flex-col wb:hidden" data-layout-root="stapel" style="background: color-mix(in srgb, var(--t-warn) 5%, var(--t-bg))" @if ($covered) inert aria-hidden="true" @endif>
         <section data-region="board" wire:key="stapel-board" class="flex min-h-dvh flex-col pb-[calc(88px+env(safe-area-inset-bottom))]" @if ($inSession) inert aria-hidden="true" @endif>
-            <header class="fold-away sticky top-0 z-20 flex items-center gap-2 px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))]" style="background: color-mix(in srgb, var(--t-warn) 5%, var(--t-bg))">
-                <a href="{{ route('shell.board') }}" class="font-display text-[15px] text-ink" style="font-weight: var(--t-dw)" wire:navigate>nothing-to-do</a>
+            <header class="fold-away sticky top-0 z-20 flex items-center gap-1.5 px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))]" style="background: color-mix(in srgb, var(--t-warn) 5%, var(--t-bg))">
+                {{-- The name never wraps; on a very narrow phone with the app switcher it is cut rather than broken. --}}
+                <a href="{{ route('shell.board') }}" class="min-w-0 truncate whitespace-nowrap font-display text-[15px] text-ink" style="font-weight: var(--t-dw)" wire:navigate>nothing-to-do</a>
                 @include('shell.family-apps', ['layout' => 'stapel', 'mode' => 'board'])
                 <div class="ml-auto flex items-center gap-2">
                     @include('shell.reset-button', ['layout' => 'stapel', 'mode' => 'board'])

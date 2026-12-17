@@ -4,9 +4,11 @@
      @param $layout, $mode, $lists, $entries (step 4.8: cards and rows in the one board order), $resting, $todoSession (To-do session), $counts, $important (open marked tasks), $suggestedId, $locked --}}
 <div class="flex min-h-0 flex-1 flex-col">
     @php
-        $tabClass = 'shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent';
+        $tabClass = 'shrink-0 rounded-full px-2.5 py-1.5 text-sm font-semibold transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent';
     @endphp
-    <div class="flex gap-1 overflow-x-auto border-b border-line px-3 pb-2" role="tablist">
+    {{-- 4.5 #11: the five tabs fit a 390 px phone. Below 384 px of row the „Wichtig" tab is its flag and count
+         (the word stays for screen readers), so it is no longer cut to „Wicht…" at the edge. --}}
+    <div class="@container flex gap-0.5 overflow-x-auto border-b border-line px-2 pb-2" role="tablist">
         @foreach (\App\Models\Task::LISTS as $list)
             @if ($list === 'later')
                 <x-shell.action key="browse_later" :layout="$layout" :mode="$mode" role="tab"
@@ -21,7 +23,7 @@
         @endforeach
         <button type="button" role="tab" data-peek-tab="important" @click="peek = 'important'" x-bind:aria-selected="peek === 'important'"
             x-bind:class="peek === 'important' ? 'bg-ink text-paper' : 'text-ink-soft hover:text-ink'"
-            class="{{ $tabClass }}">{{ __('shell.important.label') }} <span class="font-mono text-xs font-normal">{{ $important->count() }}</span></button>
+            class="{{ $tabClass }} inline-flex items-center gap-1">@include('shell.icon', ['name' => 'flag', 'class' => 'size-3.5 text-warn', 'filled' => true])<span class="sr-only @sm:not-sr-only">{{ __('shell.important.label') }}</span> <span class="font-mono text-xs font-normal">{{ $important->count() }}</span></button>
     </div>
     <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3">
         @if ($locked)
