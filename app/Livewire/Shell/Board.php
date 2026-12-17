@@ -55,7 +55,7 @@ class Board extends Component
 {
     use ManagesFocusPlan;
 
-    /** Items shown per list before "+ N more". */
+    /** Loose tasks shown per list before „Alle zeigen" (4.5 #7). */
     public const LIST_LIMIT = 40;
 
     /** Rows of the „Wichtig" reminder before "+ N more" (step 4.6); the rest sits at the top of its list. */
@@ -70,6 +70,15 @@ class Board extends Component
 
     /** The exact notice the undo belongs to: any other notice replaces it and the button goes. */
     public ?string $undoNotice = null;
+
+    /**
+     * Lists whose column (and Stapel sheet) shows every loose task, after „Alle zeigen" (4.5 #7). Page state
+     * only: a reload shows the first LIST_LIMIT again. Every loose task is loaded anyway, so it costs no query.
+     *
+     * @var list<string>
+     */
+    #[Locked]
+    public array $showAll = [];
 
     /** The nudge links to /board?reset=1 (step 3.3): offer the reset even before the nudge time (EveningNudge::offerFrom). */
     #[Locked]
@@ -357,13 +366,32 @@ class Board extends Component
         $out = [];
         foreach (Task::LISTS as $list) {
             $cards = $this->bundles[$list]->map(fn (Bundle $b) => ['ref' => $b->ref(), 'at' => $b->position, 'bundle' => $b, 'task' => null]);
-            $tasks = $this->lists[$list]->take(self::LIST_LIMIT)->map(fn (Task $t) => ['ref' => BoardOrder::ref($t), 'at' => $t->board_position ?? PHP_INT_MAX, 'bundle' => null, 'task' => $t]);
+            $tasks = $this->lists[$list]->take($this->shownOf($list))->map(fn (Task $t) => ['ref' => BoardOrder::ref($t), 'at' => $t->board_position ?? PHP_INT_MAX, 'bundle' => null, 'task' => $t]);
 
             // sortBy is stable: equal places keep the cards ahead of the loose tasks.
             $out[$list] = $cards->concat($tasks)->sortBy('at')->values()->map(fn (array $e) => ['ref' => $e['ref'], 'bundle' => $e['bundle'], 'task' => $e['task']]);
         }
 
         return $out;
+    }
+
+    /** How many loose tasks a list shows: LIST_LIMIT, or all after „Alle zeigen" (4.5 #7). */
+    public function shownOf(string $list): int
+    {
+        return in_array($list, $this->showAll, true) ? PHP_INT_MAX : self::LIST_LIMIT;
+    }
+
+    /** „Alle zeigen" / „Weniger zeigen" on a list with more than LIST_LIMIT loose tasks (4.5 #7). */
+    public function toggleShowAll(string $list): void
+    {
+        if (! in_array($list, Task::LISTS, true)) {
+            return;
+        }
+
+        $this->showAll = in_array($list, $this->showAll, true)
+            ? array_values(array_diff($this->showAll, [$list]))
+            : [...$this->showAll, $list];
+        unset($this->entries);
     }
 
     #[Computed]

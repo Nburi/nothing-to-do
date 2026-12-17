@@ -33,6 +33,8 @@ return [
         'pile' => 'Leer',
     ],
     'more_items' => '+ :count weitere',
+    'show_all' => 'Alle zeigen (+ :count)',
+    'show_less' => 'Weniger zeigen',
     'sizes' => [
         'quick' => 'Quick',
         'short' => 'Short',

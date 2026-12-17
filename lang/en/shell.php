@@ -32,6 +32,8 @@ return [
         'pile' => 'Empty',
     ],
     'more_items' => '+ :count more',
+    'show_all' => 'Show all (+ :count)',
+    'show_less' => 'Show fewer',
     'sizes' => [
         'quick' => 'Quick',
         'short' => 'Short',

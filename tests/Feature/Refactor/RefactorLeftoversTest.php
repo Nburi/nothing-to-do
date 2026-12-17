@@ -10,6 +10,7 @@ use App\Planning\Size;
 use App\Services\Planning\WeekPlanEditor;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -75,5 +76,43 @@ class RefactorLeftoversTest extends TestCase
             ->assertSeeHtml('<div class="@container flex gap-0.5 overflow-x-auto border-b border-line px-2 pb-2" role="tablist">')
             ->assertSeeHtml('<span class="sr-only @sm:not-sr-only">Wichtig</span> <span class="font-mono text-xs font-normal">1</span>')
             ->assertSeeHtml('class="min-w-0 truncate whitespace-nowrap font-display text-[15px] text-ink"');
+    }
+
+    /**
+     * 4.5 #7: a list with more than 40 loose tasks shows the first 40 and „Alle zeigen (+ N)"; the toggle shows
+     * the rest in place and folds back with „Weniger zeigen". An unknown list changes nothing.
+     */
+    public function test_4_5_7_alle_zeigen_reaches_every_task_of_a_long_list(): void
+    {
+        foreach (range(1, 43) as $i) {
+            $this->task(sprintf('Aufgabe %02d', $i), 'tasks', ['size' => Size::Short, 'board_position' => $i]);
+        }
+
+        $board = Livewire::actingAs($this->user)->test(Board::class)
+            ->assertSee('Aufgabe 40')
+            ->assertDontSee('Aufgabe 41')
+            ->assertSee('Alle zeigen (+ 3)')
+            ->assertSeeHtml('data-show-all="tasks"');
+
+        $board->call('toggleShowAll', 'tasks')
+            ->assertSet('showAll', ['tasks'])
+            ->assertSee('Aufgabe 43')
+            ->assertSee('Weniger zeigen')
+            ->assertDontSee('Alle zeigen (+ 3)');
+
+        $board->call('toggleShowAll', 'nope')->assertSet('showAll', ['tasks']);
+
+        $board->call('toggleShowAll', 'tasks')
+            ->assertSet('showAll', [])
+            ->assertDontSee('Aufgabe 41')
+            ->assertSee('Alle zeigen (+ 3)');
+    }
+
+    /** 4.5 #7: the list of what is shown is server-written; the browser cannot set it. */
+    public function test_4_5_7_show_all_cannot_be_set_from_the_browser(): void
+    {
+        $this->expectException(CannotUpdateLockedPropertyException::class);
+
+        Livewire::actingAs($this->user)->test(Board::class)->set('showAll', ['tasks']);
     }
 }

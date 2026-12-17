@@ -76,7 +76,7 @@
                     @if ($list === 'inbox')
                         <li><x-shell.action key="sort" :layout="$layout" :mode="$mode" wire:click="$dispatch('open-sort')" @click="peek = null" class="px-1 text-xs text-ink-soft underline decoration-line underline-offset-4 hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">{{ __('shell.more_items', ['count' => $lists[$list]->count() - \App\Livewire\Shell\Board::LIST_LIMIT]) }}</x-shell.action></li>
                     @else
-                        <li class="px-1 text-xs text-ink-faint">{{ __('shell.more_items', ['count' => $lists[$list]->count() - \App\Livewire\Shell\Board::LIST_LIMIT]) }}</li>
+                        @include('shell.show-all', ['list' => $list, 'rest' => $lists[$list]->count() - \App\Livewire\Shell\Board::LIST_LIMIT, 'open' => in_array($list, $showAll, true)])
                     @endif
                 @endif
             </ul>
