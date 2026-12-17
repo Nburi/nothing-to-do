@@ -13,6 +13,9 @@ use Illuminate\Support\Collection;
  * tap away from the focus screen and the board. Hard and soft deadlines, with the project stage date the engine
  * also sees (planningSoftDeadline). Overdue tasks come first. Inbox, To-dos and Tasks only: Later is "someday",
  * its dates belong to the Ideen page. Read-only.
+ *
+ * A blocker („Blockiert durch …“) carries the deadline of what waits on it, as the engine does (Pick\Blocking): it is
+ * listed with that date and says for whom („damit „X“ weitergeht“), also along a chain. Derived, never written.
  */
 final class DueSoon
 {
@@ -20,7 +23,7 @@ final class DueSoon
     public const DAYS = 7;
 
     /**
-     * @return list<array{key: string, label: string, overdue: bool, tasks: Collection<int, array{task: Task, hard: bool, date: string}>}>
+     * @return list<array{key: string, label: string, overdue: bool, tasks: Collection<int, array{task: Task, hard: bool, date: string, for: ?Task}>}>
      */
     public function for(User $user, ?CarbonImmutable $now = null): array
     {
@@ -33,12 +36,15 @@ final class DueSoon
                 ->orWhereNotNull('deadline')->orWhereNotNull('due_date')->orWhereNotNull('stage_id'))
             ->with(['stage:id,target_date', 'area'])
             ->get()
-            ->map(function (Task $t) {
+            ->mapWithKeys(function (Task $t) {
                 $planned = $t->toPlannedTask();
 
-                return ['task' => $t, 'date' => $planned->bindingDeadline(), 'hard' => $planned->bindingIsHard()];
+                return [$t->id => ['task' => $t, 'date' => $planned->bindingDeadline(), 'hard' => $planned->bindingIsHard(), 'for' => null]];
             })
-            ->filter(fn (array $r) => $r['date'] !== null && $r['date'] <= $last)
+            ->filter(fn (array $r) => $r['date'] !== null);
+
+        $rows = $this->withBlockers($user, $rows)
+            ->filter(fn (array $r) => $r['date'] <= $last)
             ->sortBy(fn (array $r) => [$r['date'], $r['hard'] ? 0 : 1, $r['task']->is_important ? 0 : 1, $r['task']->board_position ?? PHP_INT_MAX, $r['task']->id]);
 
         $groups = [];
@@ -55,6 +61,45 @@ final class DueSoon
         }
 
         return array_values($groups);
+    }
+
+    /**
+     * Adds the open blockers of dated tasks with the waiting task's date where it binds earlier (hard before soft).
+     *
+     * @param  Collection<int, array{task: Task, hard: bool, date: string, for: ?Task}>  $rows  keyed by task id
+     * @return Collection<int, array{task: Task, hard: bool, date: string, for: ?Task}>
+     */
+    private function withBlockers(User $user, Collection $rows): Collection
+    {
+        $waitsOn = Task::forUser($user)->active()->whereNotNull('waits_on_id')->pluck('waits_on_id', 'id')->map(fn ($id) => (int) $id)->all();
+        if ($waitsOn === []) {
+            return $rows;
+        }
+
+        $carry = [];
+        foreach ($rows as $row) {
+            $seen = [$row['task']->id => true];
+            for ($at = $waitsOn[$row['task']->id] ?? null; $at !== null && ! isset($seen[$at]); $at = $waitsOn[$at] ?? null) {
+                $seen[$at] = true;
+                $best = $carry[$at] ?? null;
+                if ($best === null || [$row['date'], $row['hard'] ? 0 : 1] < [$best['date'], $best['hard'] ? 0 : 1]) {
+                    $carry[$at] = ['date' => $row['date'], 'hard' => $row['hard'], 'for' => $row['task']];
+                }
+            }
+        }
+
+        $blockers = Task::forUser($user)->active()->whereIn('list', Task::BOARD_LISTS)->whereIn('id', array_keys($carry))
+            ->with(['stage:id,target_date', 'area'])->get();
+        foreach ($blockers as $blocker) {
+            $carried = $carry[$blocker->id];
+            $own = $rows->get($blocker->id);
+            if ($own !== null && [$own['date'], $own['hard'] ? 0 : 1] <= [$carried['date'], $carried['hard'] ? 0 : 1]) {
+                continue;
+            }
+            $rows->put($blocker->id, ['task' => $own['task'] ?? $blocker] + $carried);
+        }
+
+        return $rows;
     }
 
     public function count(User $user, ?CarbonImmutable $now = null): int

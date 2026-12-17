@@ -159,6 +159,7 @@ return [
         'take' => 'Into this session',
         'take_label' => 'Bring “:title” into this session',
         'in_plan' => 'Planned',
+        'for' => 'so „:title“ can go on',
         'running' => 'Running now',
         'start' => 'Start',
         'start_label' => 'Start “:title” now',

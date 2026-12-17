@@ -71,7 +71,7 @@
                 <div class="flex items-center gap-2 py-2">
                     <span class="w-11 shrink-0 font-mono text-[10.5px] font-semibold uppercase tracking-wider {{ $row['current'] ? 'text-good' : 'text-ink-faint' }}">{{ $row['current'] ? __('focus.plan.now') : $index + 1 }}</span>
                     <span class="min-w-0 flex-1">
-                        <span class="line-clamp-2 text-sm wrap-break-word {{ $row['current'] ? 'font-semibold text-ink' : 'text-ink' }}" title="{{ $task->title }}">
+                        <span class="line-clamp-2 text-sm wrap-break-word hyphens-auto {{ $row['current'] ? 'font-semibold text-ink' : 'text-ink' }}" title="{{ $task->title }}">
                             @if ($task->area)<span class="mr-1 inline-block size-2 rounded-full align-middle" style="background: {{ \App\Shell\TaskFace::areaColor($task->area->color) }}" aria-hidden="true"></span>@endif{{ $title }}
                         </span>
                         @if ($aside = \App\Shell\TaskFace::aside($task))

@@ -160,6 +160,7 @@ return [
         'take_label' => '„:title“ in diese Sitzung holen',
         'in_plan' => 'Im Plan',
         'running' => 'Läuft gerade',
+        'for' => 'damit „:title“ weitergeht',
         'start' => 'Starten',
         'start_label' => '„:title“ jetzt starten',
         'close' => 'Schliessen',

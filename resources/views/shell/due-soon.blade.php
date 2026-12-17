@@ -37,6 +37,7 @@
                                 $title = \Illuminate\Support\Str::limit($task->title, 80);
                                 $planned = in_array($task->id, $planIds, true);
                                 $running = $currentId === $task->id;
+                                $aside = \App\Shell\TaskFace::aside($task);
                             @endphp
                             <li wire:key="due-{{ $task->id }}" class="flex items-center gap-3 border-t border-line py-2.5 first:border-t-0" data-due-row="{{ $task->id }}">
                                 <span class="min-w-0 flex-1">
@@ -46,7 +47,10 @@
                                         <span>{{ __('shell.lists.'.$task->list) }}</span>
                                         @if ($task->area)<span class="inline-flex items-center gap-1"><span class="size-1.5 rounded-full" style="background: {{ \App\Shell\TaskFace::areaColor($task->area->color) }}" aria-hidden="true"></span>{{ $task->area->name }}</span>@endif
                                     </span>
-                                    @if ($aside = \App\Shell\TaskFace::aside($task))
+                                    @if ($row['for'] ?? null)
+                                        <span class="mt-0.5 block text-[11px] text-ink-soft" data-due-for>{{ __('focus.due.for', ['title' => \Illuminate\Support\Str::limit($row['for']->title, 40)]) }}</span>
+                                    @endif
+                                    @if ($aside)
                                         <span class="mt-0.5 block text-[11px] italic text-ink-faint" data-due-aside>{{ $aside }}</span>
                                     @endif
                                 </span>
@@ -54,6 +58,8 @@
                                     <span class="shrink-0 text-xs font-semibold text-good">{{ __('focus.due.running') }}</span>
                                 @elseif ($planned)
                                     <span class="shrink-0 text-xs font-semibold text-ink-soft">{{ __('focus.due.in_plan') }}</span>
+                                @elseif ($aside)
+                                    {{-- Blocked or set aside: the reason holds here too (persona review R0a); „Wieder vorschlagen“ is in the row's ⋯ menu. --}}
                                 @else
                                     <button type="button" wire:click="takeDue({{ $task->id }})" wire:loading.attr="disabled" aria-label="{{ $inSession ? __('focus.due.take_label', ['title' => $title]) : __('focus.due.start_label', ['title' => $title]) }}"
                                         class="inline-flex min-h-11 wb:min-h-9 shrink-0 items-center gap-1.5 rounded-card border border-line px-3 text-xs font-semibold text-ink transition hover:border-ink-faint focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60">
