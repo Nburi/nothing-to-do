@@ -54,6 +54,20 @@ trait InteractsWithHub
         ], self::$hubKey['private'], 'RS256', $kid);
     }
 
+    /** A Logout Token as the hub issues it (OpenID Connect Back-Channel Logout 1.0, SDK 0.3 "Überall abmelden"). */
+    protected function logoutJwt(string $sub, string $audience, array $claims = [], string $kid = 'hub-key-1'): string
+    {
+        return JWT::encode($claims + [
+            'iss' => self::HUB,
+            'aud' => $audience,
+            'sub' => $sub,
+            'iat' => time(),
+            'exp' => time() + 120,
+            'jti' => bin2hex(random_bytes(8)),
+            'events' => ['http://schemas.openid.net/event/backchannel-logout' => new \stdClass],
+        ], self::$hubKey['private'], 'RS256', $kid, ['typ' => 'logout+jwt']);
+    }
+
     /** Calls a widget endpoint as the hub would, for the user linked to hub account $sub. */
     protected function asHub(string $sub): static
     {

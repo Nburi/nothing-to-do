@@ -81,6 +81,25 @@ return [
         // post_logout_redirect_uri: must be declared in the manifest (auth.post_logout_redirect_uris).
         // Null = the app's start page, which the default manifest declares.
         'post_logout_redirect' => null,
+
+        /*
+         * SDK 0.3, "Überall abmelden" (OpenID Connect Back-Channel Logout 1.0, round 2, Niels 2026-12-18). When a
+         * person signs out in the hub, the hub calls this app server to server and every web session of that person
+         * here ends (`hub.session` in the `web` group). API and MCP tokens stay: they are the person's own
+         * connections (Claude, Kurzbefehle), not a browser on a shared computer.
+         * Needs a cache all processes share for the replay guard (CACHE_STORE database/redis/file, never array) and
+         * HUB_URL equal to the hub's APP_URL.
+         */
+        'backchannel' => [
+            'enabled' => env('HUB_BACKCHANNEL_LOGOUT', true),
+            'path' => 'auth/hub/backchannel-logout',
+            'column' => 'hub_logged_out_at',
+            'max_age' => 120,
+            // false: bootstrap/app.php adds `hub.session` to the `web` group itself and runs it before `auth`
+            // (appended by the package it ran after `auth`, and a signed-out request reached the page: a 500).
+            'push_middleware' => false,
+            'guard' => null,
+        ],
     ],
 
     /*

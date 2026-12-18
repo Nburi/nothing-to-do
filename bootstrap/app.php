@@ -22,7 +22,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // No-ops on every route that isn't a module page — see the
         // middleware's own docblock for why this is registered globally
         // instead of attached per-route.
-        $middleware->web(append: [RecordModuleVisit::class, SetUserLocale::class]);
+        $middleware->web(append: [RecordModuleVisit::class, SetUserLocale::class, \NothingToDo\HubClient\Http\Middleware\EndLoggedOutSessions::class]);
+        // SDK 0.3 "Überall abmelden": a session the hub signed out ends before `auth` looks at it, so the page answers
+        // with the sign-in page, not with a page for nobody (a 500). The SDK would append it after `auth`
+        // (config hub-client.logout.backchannel.push_middleware is false for that reason).
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            prepend: \NothingToDo\HubClient\Http\Middleware\EndLoggedOutSessions::class,
+        );
         // The browser's time zone, written by the guest pages' script (App\Support\TimezoneDefaults): not encrypted.
         $middleware->encryptCookies(except: ['tz']);
     })

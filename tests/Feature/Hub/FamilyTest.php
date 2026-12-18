@@ -234,7 +234,7 @@ class FamilyTest extends TestCase
 
     // ---- §6.2 emitters, snapshot, loop protection, K4 ------------------------------------------
 
-    public function test_a_deadline_is_reported_whole_and_deleted_when_done_and_never_for_a_sink_task(): void
+    public function test_a_deadline_is_reported_whole_and_ticked_off_when_done_and_never_for_a_sink_task(): void
     {
         $this->hub();
         $this->connect($this->user);
@@ -250,8 +250,10 @@ class FamilyTest extends TestCase
         $task->forceFill(['sort_order' => 9])->save();
         Http::assertSentCount(1); // nothing the hub sees changed
 
+        // SDK 0.3 (round 2, ".done: yes"): a finished deadline stays in the hub, ticked off.
         $task->forceFill(['is_completed' => true, 'completed_at' => now()])->save();
-        Http::assertSent(fn ($r) => str_contains($r->body(), '"deadline.deleted"'));
+        Http::assertSent(fn ($r) => str_contains($r->body(), '"deadline.upserted"') && str_contains($r->body(), '"done":true'));
+        Http::assertNotSent(fn ($r) => str_contains($r->body(), '"deadline.deleted"'));
     }
 
     public function test_with_sdk_0_3_a_finished_deadline_stays_in_the_hub_ticked_off(): void
