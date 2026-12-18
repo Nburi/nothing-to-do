@@ -131,7 +131,7 @@ also has a `PomodoroCycleTest` and a `SchedulePauseTest` (retired with the old s
 | A242 | R3 | „Demnächst fällig“ 14 days; weekday within 7 days, date after (cards, toast, hub widget, hub text with date); „am Samstag“ / „am 19.12.“ are „Muss bis“ (`DayLabelTest`, `FocusFlexTest`, `CaptureDueTest`, `CrunchScreenTest`, `FamilyTest`, `tests/js/capture-date.test.js`) | PHPUnit, node --test | bestanden 2026-12-18 |
 | A243 | R9 | Hilfe-Center glossary data migration: new phrases free of retired words, untouched articles change, an admin's edit is skipped and reported, twice is harmless, down() restores, runs on an empty Hilfe-Center (`HelpGlossaryTest`) | PHPUnit | bestanden 2026-12-18 |
 | A244 | R7 | `done` on a finished deadline only when the installed SDK's dated-item knows it; with SDK 0.2 still `deleted` (`FamilyTest`) | PHPUnit | bestanden 2026-12-18 |
-| A245 | R7 | SDK 0.3 back-channel logout: a signed logout token ends the web session (next request lands on the sign-in page), API tokens stay, foreign audience and no token refused, people without the hub untouched, manifest announces the URI; finished deadline as `done: true` with the 0.3 schema (`BackChannelLogoutTest`, `FamilyTest`) | PHPUnit | bestanden 2026-12-18 |
+| A245 | R7 | SDK 0.3 (932167a) back-channel logout: a signed logout token ends the web session (next request behind `web` + `auth` lands on the sign-in page), a late retry leaves a newer session alone, API tokens stay, foreign audience and no token refused, people without the hub untouched, manifest announces the URI; finished deadline as `done: true` with the 0.3 schema (`BackChannelLogoutTest`, `FamilyTest`) | PHPUnit | bestanden 2026-12-18 |
 
 ## B. Claude prüft visuell
 

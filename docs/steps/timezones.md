@@ -75,17 +75,18 @@ content rewrite before the release (or unpublishing what no longer exists).
 
 ## 7. SDK 0.3 and back-channel logout („Black-Chanel logout: yes")
 
-- `nothing-to-do/hub-client` `^0.2@dev` → `^0.3@dev` (0.3.x-dev 62ca915, same VCS repository, nothing else changed).
+- `nothing-to-do/hub-client` `^0.2@dev` → `^0.3@dev` (0.3.x-dev 932167a, same VCS repository, nothing else changed).
 - Migration `add_hub_logged_out_at_to_users_table` (nullable, additive). `vendor:publish --tag=hub-client-migrations`
   also copied the SDK's two older migrations again; they were already in (2026-12-16) and the copies are removed:
   their `down()` would drop `hub_sub` on a rollback.
 - The SDK's route `POST /auth/hub/backchannel-logout` ends every web session of the person the hub signed out.
-- Found: appended to the `web` group as the SDK does by default, `hub.session` ran after `auth`, logged the person
-  out and let the request reach the page, which then had no user (a 500). nothing-to-do adds it itself
-  (`bootstrap/app.php`), in the `web` group and in the priority list before `AuthenticatesRequests`
-  (`logout.backchannel.push_middleware` false). A page or a Livewire action of a signed-out session now lands on the
-  sign-in page (tested, and in the browser by setting `hub_logged_out_at`). Every other Laravel app of the family with
-  pages behind `auth` has the same problem with the default; the SDK should register the middleware before `auth`.
+- Found with 62ca915: appended to the `web` group, `hub.session` ran after `auth`, logged the person out and let the
+  request reach the page, which then had no user (a 500). nothing-to-do first placed it itself before `auth`; the
+  hub's review found the same, and 932167a places it right after StartSession. nothing-to-do uses that again
+  (`push_middleware` true, nothing in `bootstrap/app.php`). Tested: a page behind `web` + `auth` after a logout answers
+  with the redirect to the sign-in page; a late retry (the hub's `signed_out_at` before the new session) leaves a
+  session started after the sign-out alone. In the browser (62ca915 with the own placement): the next Livewire action
+  and the next page load of a signed-out session land on the sign-in page.
 - API and MCP tokens stay: they are the person's own connections (Kurzbefehle, Claude), not a browser on a shared
   computer. Sessions end per person (the hub always sends `sub`).
 - The manifest announces `auth.backchannel_logout_uri`. After deploying, press „Aktualisieren" for nothing-to-do in
