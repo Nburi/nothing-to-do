@@ -95,9 +95,9 @@ return [
             'path' => 'auth/hub/backchannel-logout',
             'column' => 'hub_logged_out_at',
             'max_age' => 120,
-            // false: bootstrap/app.php adds `hub.session` to the `web` group itself and runs it before `auth`
-            // (appended by the package it ran after `auth`, and a signed-out request reached the page: a 500).
-            'push_middleware' => false,
+            // true: the package adds `hub.session` to the `web` group, right after StartSession and so before
+            // `auth` (since 932167a; in 62ca915 it ran after `auth` and a signed-out request reached the page).
+            'push_middleware' => true,
             'guard' => null,
         ],
     ],

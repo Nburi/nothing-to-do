@@ -55,6 +55,17 @@ class BackChannelLogoutTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_a_late_retry_leaves_a_session_started_after_the_sign_out(): void
+    {
+        // The hub retries a delivery that failed; the person had signed out 10 minutes ago and back in 5 minutes ago.
+        $user = User::factory()->create(['hub_sub' => 'hub-markus', 'shell_tour_seen_at' => now()]);
+        $session = [\NothingToDo\HubClient\Http\Middleware\EndLoggedOutSessions::SESSION_KEY => time() - 300];
+
+        $this->logout('hub-markus', ['signed_out_at' => time() - 600])->assertOk();
+
+        $this->actingAs($user->fresh())->withSession($session)->get('/board')->assertOk();
+    }
+
     public function test_api_and_mcp_tokens_stay(): void
     {
         $user = User::factory()->create(['hub_sub' => 'hub-markus']);

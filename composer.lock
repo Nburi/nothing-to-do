@@ -3351,12 +3351,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Nburi/hub-client.git",
-                "reference": "62ca9152a05a74ad057075cfe0444baf7df6ee96"
+                "reference": "932167a92e71f0034c78e9cfa3064ac0479fd79a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Nburi/hub-client/zipball/62ca9152a05a74ad057075cfe0444baf7df6ee96",
-                "reference": "62ca9152a05a74ad057075cfe0444baf7df6ee96",
+                "url": "https://api.github.com/repos/Nburi/hub-client/zipball/932167a92e71f0034c78e9cfa3064ac0479fd79a",
+                "reference": "932167a92e71f0034c78e9cfa3064ac0479fd79a",
                 "shasum": ""
             },
             "require": {
@@ -3397,7 +3397,7 @@
                 "source": "https://github.com/Nburi/hub-client/tree/0.3.x",
                 "issues": "https://github.com/Nburi/hub-client/issues"
             },
-            "time": "2026-12-18T08:27:22+00:00"
+            "time": "2026-12-18T12:24:02+00:00"
         },
         {
             "name": "nunomaduro/termwind",

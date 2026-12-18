@@ -64,6 +64,7 @@ trait InteractsWithHub
             'iat' => time(),
             'exp' => time() + 120,
             'jti' => bin2hex(random_bytes(8)),
+            'signed_out_at' => time(), // the hub's extra claim (SDK 932167a): when the person signed out
             'events' => ['http://schemas.openid.net/event/backchannel-logout' => new \stdClass],
         ], self::$hubKey['private'], 'RS256', $kid, ['typ' => 'logout+jwt']);
     }
