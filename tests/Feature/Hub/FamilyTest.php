@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Hub;
 
+use App\Hub\HubShapes;
 use App\Livewire\Shell\AccountSettings;
 use App\Models\EventCategory;
 use App\Models\HubReport;
@@ -251,6 +252,37 @@ class FamilyTest extends TestCase
 
         $task->forceFill(['is_completed' => true, 'completed_at' => now()])->save();
         Http::assertSent(fn ($r) => str_contains($r->body(), '"deadline.deleted"'));
+    }
+
+    public function test_with_sdk_0_3_a_finished_deadline_stays_in_the_hub_ticked_off(): void
+    {
+        // Round 2 (Niels 2026-12-18, ".done: yes"). The installed SDK decides: its dated-item must know `done`.
+        $this->assertSame(
+            isset(json_decode((string) file_get_contents(\NothingToDo\HubClient\Protocol::schemas().'/shape-dated-item.json'), true)['properties']['done']),
+            HubShapes::sendsDone(),
+        );
+
+        HubShapes::$doneFieldOverride = true;
+        try {
+            $this->hub();
+            $this->connect($this->user);
+            Http::fake([self::HUB.'/api/v1/events' => Http::response(['accepted' => 1])]);
+
+            $task = $this->task('Vortrag', 'tasks', hard: '2026-11-11');
+            Http::assertSent(fn ($r) => str_contains($r->body(), '"deadline.upserted"') && str_contains($r->body(), '"done":false'));
+
+            $task->forceFill(['is_completed' => true, 'completed_at' => now()])->save();
+            Http::assertSent(fn ($r) => str_contains($r->body(), '"deadline.upserted"') && str_contains($r->body(), '"done":true'));
+            Http::assertNotSent(fn ($r) => str_contains($r->body(), '"deadline.deleted"'));
+
+            $task->forceFill(['is_completed' => false, 'completed_at' => null])->save();
+            Http::assertSentCount(3); // open, done, open again
+
+            $task->delete();
+            Http::assertSent(fn ($r) => str_contains($r->body(), '"deadline.deleted"'));
+        } finally {
+            HubShapes::$doneFieldOverride = null;
+        }
     }
 
     public function test_blocks_of_the_week_plan_go_out_with_colour_and_the_snapshot_matches_the_schemas(): void

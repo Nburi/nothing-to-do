@@ -30,11 +30,39 @@ final class HubShapes
         'signal' => '#A8392A',
     ];
 
-    /** Whether a task is reported as a `deadline` at all. */
+    /** @internal tests only: pretend the SDK's dated-item has (true) or lacks (false) the `done` field */
+    public static ?bool $doneFieldOverride = null;
+
+    private static ?bool $doneField = null;
+
+    /**
+     * Round 2 (Niels 2026-12-18, ".done: yes"): a finished task stays in the hub, ticked off, instead of vanishing.
+     * The `done` field comes with SDK 0.3; until the installed SDK's dated-item schema knows it, a finished task goes
+     * as `deleted`, as before (the 0.2 schema refuses unknown fields).
+     */
+    public static function sendsDone(): bool
+    {
+        if (self::$doneFieldOverride !== null) {
+            return self::$doneFieldOverride;
+        }
+
+        return self::$doneField ??= (function (): bool {
+            try {
+                $file = rtrim(\NothingToDo\HubClient\Protocol::schemas(), '/\\').'/shape-dated-item.json';
+                $schema = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+
+                return isset($schema['properties']['done']);
+            } catch (\Throwable) {
+                return false;
+            }
+        })();
+    }
+
+    /** Whether a task is reported as a `deadline` at all (a finished one too, once the hub can show it ticked off). */
     public static function reportsDeadline(Task $task): bool
     {
         return $task->hub_link_id === null
-            && ! $task->is_completed
+            && (! $task->is_completed || self::sendsDone())
             && ! $task->trashed()
             && $task->list !== Task::LATER
             && ($task->hardDeadline() !== null || $task->softDeadline() !== null);
@@ -61,6 +89,8 @@ final class HubShapes
             'category' => $task->area?->name !== null ? Str::limit($task->area->name, 57) : null,
             'description' => implode("\n", $lines),
             'url' => url('/board'),
+            // SDK 0.3: true when ticked off, false when open (or reopened), so the hub shows it either way.
+            'done' => self::sendsDone() ? (bool) $task->is_completed : null,
         ], fn ($v) => $v !== null && $v !== '');
     }
 
