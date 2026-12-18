@@ -314,7 +314,7 @@ class CrunchScreenTest extends TestCase
             ->assertSet('open', true)
             ->assertSee('Bis Mittwoch')
             ->assertSee('Fehlt: 5 Sessions')
-            ->assertSeeInOrder(['Zuerst lockern', 'Lesen', 'Auf 17.11.', '„Muss“-Deadlines', 'Bericht', 'Auf Donnerstag …'])
+            ->assertSeeInOrder(['Zuerst lockern', 'Lesen', 'Auf Di 17.11.', '„Muss“-Deadlines', 'Bericht', 'Auf Donnerstag …'])
             ->assertSee('Mehr Zeit: heute 17:30–19:30 (+3 Sessions)');
     }
 
@@ -325,7 +325,7 @@ class CrunchScreenTest extends TestCase
         $screen = Livewire::actingAs($this->user)->test(Crunch::class)->call('openScreen')
             ->call('moveSoft', $lesen->id)
             ->assertDispatched('crunch-changed')
-            ->assertSee('«Lesen»: Deadline jetzt 17.11.')->assertDontSee('17.11..');
+            ->assertSee('«Lesen»: Deadline jetzt Di 17.11.')->assertDontSee('17.11..');
         $this->assertSame('2026-11-17', $lesen->fresh()->soft_deadline->toDateString());
 
         $screen->call('drop', $lesen->id)->assertSee('«Lesen» liegt in Später.');

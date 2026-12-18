@@ -48,8 +48,9 @@ final class HubShapes
         $binding = $hard === null ? $soft : ($soft === null ? $hard : min($hard, $soft));
 
         $lines = array_filter([
-            $hard !== null ? __('family.shape.hard', ['date' => Dates::short($hard)]) : null,
-            $soft !== null ? __('family.shape.soft', ['date' => Dates::short($soft)]) : null,
+            // Stored in the hub and read later: always the date, with its weekday („Muss bis Sa 19.12.“).
+            $hard !== null ? __('family.shape.hard', ['date' => \App\Services\Planning\DayLabel::dated($hard)]) : null,
+            $soft !== null ? __('family.shape.soft', ['date' => \App\Services\Planning\DayLabel::dated($soft)]) : null,
         ]);
 
         return array_filter([

@@ -400,8 +400,8 @@ class FamilyTest extends TestCase
         $soft = Task::forceCreate(['user_id' => $this->user->id, 'title' => 'Lesen', 'list' => 'todos', 'soft_deadline' => '2026-11-12', 'board_position' => 2]);
 
         $items = $this->asHub('hub-lea')->getJson('/api/hub/widgets/deadlines')->assertOk()->json('items');
-        $this->assertSame('muss bis 11.11. · Tasks', $items[0]['subtitle']);
-        $this->assertSame('wäre schön bis 12.11. · To-Dos', $items[1]['subtitle']);
+        $this->assertSame('muss bis Mi · Tasks', $items[0]['subtitle']);
+        $this->assertSame('wäre schön bis Do · To-Dos', $items[1]['subtitle']);
         $this->assertSame(url('/board?item='.$hard->id), $items[0]['href']);
         $this->assertSame(url('/board?item='.$soft->id), $items[1]['href']);
         $brot = $this->task('Brot kaufen', 'todos');
@@ -473,7 +473,7 @@ class FamilyTest extends TestCase
         $this->assertSame(['In acht Tagen'], array_column($this->asHub('hub-lea')->getJson('/api/hub/widgets/deadlines')->json('items'), 'title'));
 
         $this->asHub('hub-lea')->postJson('/api/hub/widgets/capture', ['title' => 'Steuern', 'due' => '2026-11-13', 'due_kind' => 'soft'])
-            ->assertOk()->assertJsonPath('toast', 'In der Inbox. Wäre schön bis Fr 13.11.');
+            ->assertOk()->assertJsonPath('toast', 'In der Inbox. Wäre schön bis Freitag.');
         $this->assertSame('2026-11-13', Task::where('title', 'Steuern')->sole()->soft_deadline->toDateString());
         $this->asHub('hub-lea')->postJson('/api/hub/widgets/capture', ['title' => 'Alt', 'due' => '2026-11-01'])->assertUnprocessable();
 

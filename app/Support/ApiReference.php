@@ -188,7 +188,7 @@ final class ApiReference
                         params: [self::field('minutes', 'Zahl | null', true, '5–600. `null`: der Timer zählt hoch, ohne Ende.')],
                         body: ['minutes' => 60],
                         note: '422 in einer Pomodoro-Session. Eine längere Session plant den Rest der Zeit dazu.'),
-                    self::endpoint('GET', '/due-soon', 'Demnächst fällig: offene Tasks mit Frist in den nächsten 7 Tagen, Überfälliges zuerst.'),
+                    self::endpoint('GET', '/due-soon', 'Demnächst fällig: offene Tasks mit Frist in den nächsten 14 Tagen, Überfälliges zuerst.'),
                     self::endpoint('POST', '/tasks/{id}/set-aside', 'Legt einen Task mit Grund beiseite, auch ausserhalb einer Session.',
                         params: [
                             self::field('reason', 'blocked | waiting | not_today | too_big | not_needed', true, 'Wie bei `/session/plan/{id}/remove`.'),

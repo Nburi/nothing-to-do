@@ -19,8 +19,8 @@ use Illuminate\Support\Collection;
  */
 final class DueSoon
 {
-    /** Today and the six days after it. */
-    public const DAYS = 7;
+    /** Today and the 13 days after it (round 2, Niels 2026-12-18: 14 days, like the hub's "Deadlines" card). */
+    public const DAYS = 14;
 
     /**
      * @return list<array{key: string, label: string, overdue: bool, tasks: Collection<int, array{task: Task, hard: bool, date: string, for: ?Task}>}>

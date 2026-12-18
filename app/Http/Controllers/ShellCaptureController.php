@@ -173,13 +173,9 @@ class ShellCaptureController extends Controller
     /** "heute", "morgen", or the weekday with the date: "Fr 19.12.". */
     public static function dueLabel(User $user, string $date): string
     {
-        $ahead = (int) round($user->localToday()->copy()->startOfDay()->diffInDays(Carbon::parse($date)->startOfDay(), false));
-
-        return match ($ahead) {
-            0 => __('capture.days.today'),
-            1 => __('capture.days.tomorrow'),
-            default => Carbon::parse($date)->locale(app()->getLocale())->isoFormat('dd D.M.'),
-        };
+        // Round 2 (Niels 2026-12-18): the weekday within the next seven days, the date after (DayLabel). A toast is a
+        // sentence, so the weekday is written out: „Muss bis Samstag.“
+        return \App\Services\Planning\DayLabel::for($date, \App\Support\UserClock::now($user));
     }
 
     /** @param  array<string, int>  $parameters */

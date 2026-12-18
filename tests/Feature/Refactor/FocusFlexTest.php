@@ -292,22 +292,23 @@ class FocusFlexTest extends TestCase
         app(SetAside::class)->apply($this->user, $this->task('A', 'tasks')->id, 'because');
     }
 
-    public function test_due_soon_lists_the_next_seven_days_overdue_first(): void
+    public function test_due_soon_lists_the_next_fourteen_days_overdue_first(): void
     {
         $this->task('Überfällig', 'tasks', hard: '2026-11-07');
         $this->task('Heute weich', 'todos', soft: '2026-11-09');
         $this->task('Freitag fix', 'tasks', hard: '2026-11-13');
-        $this->task('Zu weit weg', 'tasks', hard: '2026-11-20');
+        $this->task('Übernächste Woche', 'tasks', hard: '2026-11-20'); // round 2: 14 days, not 7
+        $this->task('Zu weit weg', 'tasks', hard: '2026-11-23');
         $this->task('Idee mit Datum', 'later', soft: '2026-11-10');
         $this->task('Ohne Datum', 'tasks');
 
         $groups = app(DueSoon::class)->for($this->user);
 
-        $this->assertSame(['overdue', '2026-11-09', '2026-11-13'], array_column($groups, 'key'));
+        $this->assertSame(['overdue', '2026-11-09', '2026-11-13', '2026-11-20'], array_column($groups, 'key'));
         $this->assertSame('Überfällig', $groups[0]['tasks'][0]['task']->title);
         $this->assertFalse($groups[1]['tasks'][0]['hard']);
         $this->assertTrue($groups[2]['tasks'][0]['hard']);
-        $this->assertSame(3, app(DueSoon::class)->count($this->user));
+        $this->assertSame(4, app(DueSoon::class)->count($this->user));
     }
 
     public function test_a_project_step_waiting_on_another_step_is_hidden_from_its_card_until_that_is_done(): void

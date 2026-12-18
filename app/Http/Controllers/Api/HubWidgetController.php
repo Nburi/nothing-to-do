@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
  * Step family: the three widgets of nothing-to-do on the hub's dashboard (docs/family.md 6.1). Data only, never markup
  * (K5); the hub draws them. Every call is the person the hub's JWT names (RequireHubUserToken + `hub`).
  *
- * - `deadlines` (agenda): open tasks whose deadline binds in the next 7 days, overdue first ("Demnächst fällig").
+ * - `deadlines` (agenda): open tasks whose deadline binds in the next 14 days, overdue first ("Demnächst fällig").
  * - `today` (checklist): what is on for today: the open To-dos and every task due today or overdue, ticked off right
  *   in the widget (PUT …/today/{id}/done, undoable); what was ticked off today stays in the list, checked.
  * - `capture` (form): one sentence into the Inbox; the app sorts it later.
@@ -31,21 +31,22 @@ class HubWidgetController extends Controller
     public const TODAY_LIMIT = 8;
 
     /** Hub family run: the widget looks two weeks ahead (an item due in 8 days was missing); the app's panel keeps 7. */
-    public const DEADLINE_DAYS = 14;
+    public const DEADLINE_DAYS = DueSoon::DAYS;
 
     public const OPEN_LIMIT = 8;
 
     public function deadlines(Request $request, DueSoon $due): JsonResponse
     {
         $groups = $due->for($request->user(), days: self::DEADLINE_DAYS);
+        $now = \App\Support\UserClock::now($request->user());
         $rows = collect($groups)->flatMap(fn (array $g) => $g['tasks']);
 
         return response()->json([
             'items' => $rows->take(12)->map(fn (array $r) => array_filter([
                 'id' => (string) $r['task']->id,
                 'title' => Str::limit($r['task']->title, 117),
-                // Hub review: the same words as the app's row („muss bis 18.12.“ / „wäre schön bis 18.12.“).
-                'subtitle' => Str::limit($this->deadlineText($r).' · '.__('shell.lists.'.$r['task']->list), 117),
+                // Hub review: the same words as the app's row („muss bis Sa“ / „wäre schön bis Di 29.12.“).
+                'subtitle' => Str::limit($this->deadlineText($r, $now).' · '.__('shell.lists.'.$r['task']->list), 117),
                 'start' => $r['date'],
                 'all_day' => true,
                 'href' => url('/board?item='.$r['task']->id),
@@ -140,9 +141,9 @@ class HubWidgetController extends Controller
      * The deadline as the app says it on a row (TaskFace, `shell.hard` / `shell.soft`): „muss bis 18.12.“ or „wäre schön
      * bis 18.12.“, with the date that binds (DueSoon; for a blocker the date of what waits on it).
      */
-    private function deadlineText(array $row): string
+    private function deadlineText(array $row, \Carbon\CarbonImmutable $now): string
     {
-        return __($row['hard'] ? 'shell.hard' : 'shell.soft', ['date' => \App\Support\Dates::short($row['date'])]);
+        return __($row['hard'] ? 'shell.hard' : 'shell.soft', ['date' => \App\Services\Planning\DayLabel::short($row['date'], $now)]);
     }
 
     /** Snapshot of a reported resource: what exists when a link is switched on (`deadline`, `block`). */

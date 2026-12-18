@@ -35,6 +35,11 @@ const cases = [
     ['Geschenk kaufen heute', THURSDAY, '2026-12-17', 'soft', 'Geschenk kaufen'],
     ['Steuern bis Freitag, nicht Montag', THURSDAY, '2026-12-18', 'hard', 'Steuern, nicht Montag'],
     ['Steuererklärung bis 31. März', THURSDAY, '2027-03-31', 'hard', 'Steuererklärung'], // persona review R4e-2
+    // Round 2 (Niels 2026-12-18): „am <Wochentag>“ is a deadline like „am 19.12.“, the next such day within 7 days.
+    ['Geburtstag Oma am Samstag', THURSDAY, '2026-12-19', 'hard', 'Geburtstag Oma'],
+    ['Geburtstag Oma am 19.12.', THURSDAY, '2026-12-19', 'hard', 'Geburtstag Oma'],
+    ['Probe am Donnerstag', THURSDAY, '2026-12-24', 'hard', 'Probe'], // on a Thursday: in seven days, not today
+    ['Abgabe am Mittwoch', THURSDAY, '2026-12-23', 'hard', 'Abgabe'],
 ];
 
 for (const [typed, today, date, kind, title] of cases) {
