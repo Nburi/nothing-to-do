@@ -10,6 +10,7 @@
             <meta name="presence-url" content="{{ route('presence.heartbeat') }}">
         @endauth
         @include('partials.theme-style')
+        @include('partials.tz-cookie')
         @include('partials.pwa-head')
 
         <title>{{ $title ?? 'nothing-to-do' }}</title>
@@ -28,6 +29,8 @@
             @include('shell.capture-sheet')
             {{-- Step 5.1: the first-run tour (opens for accounts that have not seen it, or with ?tour=1). --}}
             <livewire:shell.tour />
+            {{-- Round 2: the one-time "Stimmt deine Zeitzone?" for accounts still on +00:00 (never with the tour). --}}
+            <livewire:shell.zone-check />
             @include('shell.guided-tour')
         @endauth
 

@@ -23,6 +23,11 @@ final class UserClock
 
     public static function timezone(User $user, ?CarbonImmutable $at = null): string
     {
+        // Round 2 (2026-12-18): the account's own IANA zone, when it has one, wins over every guess below.
+        if (TimezoneDefaults::isValid($user->timezone)) {
+            return $user->timezone;
+        }
+
         $base = (int) round($user->timezoneOffsetHours() * 60);
 
         if ($user->timezone_auto_dst && isset(self::EU_ZONES[$base])) {

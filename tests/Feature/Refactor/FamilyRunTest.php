@@ -20,10 +20,12 @@ class FamilyRunTest extends TestCase
 
     public function test_a_zone_becomes_its_winter_offset_and_auto_dst(): void
     {
-        $this->assertSame(['timezone_offset' => 1, 'timezone_auto_dst' => true], TimezoneDefaults::forZone('Europe/Zurich'));
-        $this->assertSame(['timezone_offset' => -5, 'timezone_auto_dst' => true], TimezoneDefaults::forZone('America/New_York'));
-        $this->assertSame(['timezone_offset' => 9, 'timezone_auto_dst' => false], TimezoneDefaults::forZone('Asia/Tokyo'));
-        $this->assertSame(['timezone_offset' => 10, 'timezone_auto_dst' => true], TimezoneDefaults::forZone('Australia/Sydney'));
+        $this->assertSame(['timezone' => 'Europe/Zurich', 'timezone_offset' => 1.0, 'timezone_auto_dst' => true], TimezoneDefaults::forZone('Europe/Zurich'));
+        $this->assertSame(['timezone' => 'America/New_York', 'timezone_offset' => -5.0, 'timezone_auto_dst' => true], TimezoneDefaults::forZone('America/New_York'));
+        $this->assertSame(['timezone' => 'Asia/Tokyo', 'timezone_offset' => 9.0, 'timezone_auto_dst' => false], TimezoneDefaults::forZone('Asia/Tokyo'));
+        $this->assertSame(['timezone' => 'Australia/Sydney', 'timezone_offset' => 10.0, 'timezone_auto_dst' => true], TimezoneDefaults::forZone('Australia/Sydney'));
+        // Round 2: half hours stay exact (decimal column).
+        $this->assertSame(['timezone' => 'Asia/Kolkata', 'timezone_offset' => 5.5, 'timezone_auto_dst' => false], TimezoneDefaults::forZone('Asia/Kolkata'));
     }
 
     public function test_a_registration_without_the_browser_fields_takes_the_cookie_or_zurich(): void
@@ -32,7 +34,7 @@ class FamilyRunTest extends TestCase
             'name' => 'Markus', 'email' => 'markus@example.test', 'password' => 'Ein-gutes-Passwort-1', 'password_confirmation' => 'Ein-gutes-Passwort-1',
         ])->assertRedirect();
         $london = User::where('email', 'markus@example.test')->sole();
-        $this->assertSame([0, true], [(int) $london->timezone_offset, (bool) $london->timezone_auto_dst]);
+        $this->assertSame([0, true, 'Europe/London'], [(int) $london->timezone_offset, (bool) $london->timezone_auto_dst, $london->timezone]);
 
         auth()->logout();
         $this->withUnencryptedCookie('tz', 'Not/AZone')->post('/register', [
@@ -49,7 +51,7 @@ class FamilyRunTest extends TestCase
         $new = User::factory()->create(['timezone_offset' => 0, 'timezone_auto_dst' => false, 'hub_sub' => 'hub-markus']);
         $this->assertTrue($new->wasRecentlyCreated);
         TimezoneDefaults::applyToNewAccount($new, $request);
-        $this->assertSame([-5, true], [(int) $new->fresh()->timezone_offset, (bool) $new->fresh()->timezone_auto_dst]);
+        $this->assertSame([-5, true, 'America/New_York'], [(int) $new->fresh()->timezone_offset, (bool) $new->fresh()->timezone_auto_dst, $new->fresh()->timezone]);
 
         // The Login event wires it in (an account found again is not touched).
         $old = User::query()->whereKey(User::factory()->create(['timezone_offset' => 0, 'timezone_auto_dst' => false])->id)->sole();
