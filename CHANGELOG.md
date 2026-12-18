@@ -14,8 +14,9 @@ Niels' round 2 decisions (`docs/steps/timezones.md`).
 - Changed: a day is a weekday within the next seven days („muss bis Sa“), after that a date („Di 29.12.“), on cards,
   in toasts and in the hub.
 - Changed: the Hilfe-Center articles use the glossary words (a data migration that never overwrites an admin's edit).
-- New: with SDK 0.3 a finished deadline stays in the hub, ticked off.
-- Fixed: the last two tap targets under 44 px on the phone.
+- New: hub-client 0.3. Signing out in the nothing-to-do hub ends the person's web sessions here too („Überall
+  abmelden“); API and MCP tokens stay. A finished deadline stays in the hub, ticked off.
+- Fixed: the last two tap targets under 44 px on the phone; a zone save without an answer says so.
 
 ## 2.7.0_1 (2026-12-17)
 

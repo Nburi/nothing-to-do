@@ -131,6 +131,7 @@ also has a `PomodoroCycleTest` and a `SchedulePauseTest` (retired with the old s
 | A242 | R3 | „Demnächst fällig“ 14 days; weekday within 7 days, date after (cards, toast, hub widget, hub text with date); „am Samstag“ / „am 19.12.“ are „Muss bis“ (`DayLabelTest`, `FocusFlexTest`, `CaptureDueTest`, `CrunchScreenTest`, `FamilyTest`, `tests/js/capture-date.test.js`) | PHPUnit, node --test | bestanden 2026-12-18 |
 | A243 | R9 | Hilfe-Center glossary data migration: new phrases free of retired words, untouched articles change, an admin's edit is skipped and reported, twice is harmless, down() restores, runs on an empty Hilfe-Center (`HelpGlossaryTest`) | PHPUnit | bestanden 2026-12-18 |
 | A244 | R7 | `done` on a finished deadline only when the installed SDK's dated-item knows it; with SDK 0.2 still `deleted` (`FamilyTest`) | PHPUnit | bestanden 2026-12-18 |
+| A245 | R7 | SDK 0.3 back-channel logout: a signed logout token ends the web session (next request lands on the sign-in page), API tokens stay, foreign audience and no token refused, people without the hub untouched, manifest announces the URI; finished deadline as `done: true` with the 0.3 schema (`BackChannelLogoutTest`, `FamilyTest`) | PHPUnit | bestanden 2026-12-18 |
 
 ## B. Claude prüft visuell
 
@@ -220,7 +221,7 @@ screenshot comes out, Claude **stops and tells Niels**, and the affected rows mo
 | B174 | R1, R3, R5, R9 | Review of the decisions: R1 phone flow (Sonnet), R4 Thomas (list only), Lina (dates, tours, phone), Luca (Wartet auf, free session, undo) on Opus, R2 fix check (Sonnet); findings and fixes in `docs/steps/persona-decisions.md` › Review | Playwright MCP, sub-agents | bestanden 2026-12-17 |
 | B175 | R1, R7 | Family-run fixes in the browser: first sign-in at 390 shows only the introduction (evening, no session yet), the settings show „Europe/Zurich“ and no introduction, the „+“ hides while a field is focused (390), the hub sign-in button spins and says it can take up to 20 s (1280) | Playwright MCP | bestanden 2026-12-17 |
 | B176 | R1, R7 | 390 px: the hint „Stimmt deine Zeitzone?“ on the board of a UTC account (screenshot `.playwright-mcp/r2-zone-hint-390.png`); hit test over board, week, week plan, settings: every target ≥ 44 px except the week's day strip (days 42, ‹ and Sunday 35; 9 targets in 390 px) | Claude, Playwright | bestanden 2026-12-18 (strip: question for Niels) |
-| B177 | R1, R3, R7 | Review: R2 fix check (Sonnet) and persona Markus (Opus, phone, UTC account, to-dos and Kalender appointments) | Claude, Playwright | siehe unten |
+| B177 | R1, R3, R7 | Review: R2 fix check (Sonnet, 8/9 ok, the zone card's lost save fixed and re-checked with an aborted request) and persona Markus (Opus, 390, UTC account: one tap fixed the zone, all three appointments right, 14 days, „am Samstag“ as deadline; the mixed day headings fixed). Back-channel logout: a signed-out session's next Livewire action and page load land on the sign-in page | Claude, Playwright | bestanden 2026-12-18 (`docs/steps/timezones.md` › Reviews) |
 
 ## C. Niels prüft
 
@@ -374,3 +375,4 @@ screenshot comes out, Claude **stops and tells Niels**, and the affected rows mo
 | C241 | MUSS | R9 | On prod after the release: the migration's log line says which Hilfe-Center articles changed or were skipped. |  |
 | C242 | SOLLTE | R1 | Woche at 390 px: the day strip with ‹ › (9 targets, 396 px needed). Keep or move ‹ › next to the range? |  |
 | C243 | KANN | R7 | After SDK 0.3 is in: tick off a task with a deadline, it stays in the hub ticked off. |  |
+| C244 | MUSS | R7 | After the hub sends logouts: sign in to nothing-to-do through the hub on two devices, sign out in the hub; both nothing-to-do tabs land on the sign-in page at the next tap, the Kurzbefehle and Claude keep working. Before: „Aktualisieren“ in the hub. |  |

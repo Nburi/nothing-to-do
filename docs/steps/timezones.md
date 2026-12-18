@@ -73,10 +73,40 @@ content rewrite before the release (or unpublishing what no longer exists).
   (‹, seven days, ›); 9 × 44 px is 396 px, more than the screen. Measured: days 42 × 66, Sunday and ‹ 35 wide.
   Options: keep it (approved one-row header, TEST_NOTES 2), or move ‹ › next to the week range (one row more).
 
-## 7. SDK 0.3 and back-channel logout
+## 7. SDK 0.3 and back-channel logout („Black-Chanel logout: yes")
 
-Waiting for the orchestrator's go (branch `0.3.x` not pushed yet on 2026-12-18).
+- `nothing-to-do/hub-client` `^0.2@dev` → `^0.3@dev` (0.3.x-dev 62ca915, same VCS repository, nothing else changed).
+- Migration `add_hub_logged_out_at_to_users_table` (nullable, additive). `vendor:publish --tag=hub-client-migrations`
+  also copied the SDK's two older migrations again; they were already in (2026-12-16) and the copies are removed:
+  their `down()` would drop `hub_sub` on a rollback.
+- The SDK's route `POST /auth/hub/backchannel-logout` ends every web session of the person the hub signed out.
+- Found: appended to the `web` group as the SDK does by default, `hub.session` ran after `auth`, logged the person
+  out and let the request reach the page, which then had no user (a 500). nothing-to-do adds it itself
+  (`bootstrap/app.php`), in the `web` group and in the priority list before `AuthenticatesRequests`
+  (`logout.backchannel.push_middleware` false). A page or a Livewire action of a signed-out session now lands on the
+  sign-in page (tested, and in the browser by setting `hub_logged_out_at`). Every other Laravel app of the family with
+  pages behind `auth` has the same problem with the default; the SDK should register the middleware before `auth`.
+- API and MCP tokens stay: they are the person's own connections (Kurzbefehle, Claude), not a browser on a shared
+  computer. Sessions end per person (the hub always sends `sub`).
+- The manifest announces `auth.backchannel_logout_uri`. After deploying, press „Aktualisieren" for nothing-to-do in
+  the hub. `CACHE_STORE` must be shared by all processes (database, as now; never `array`); `HUB_URL` must equal the
+  hub's `APP_URL`.
+- `dated-item.done` is in the 0.3 schemas: a finished deadline is now an upsert with `done: true` (item 6).
 
 ## Reviews
 
-See `docs/TESTBERICHT.md` B176–B177.
+- **R2 (Sonnet), 9 checks:** 8 ok, the zone card partly: a save cut off in the browser showed no error and an old
+  „Gespeichert.“ stayed. Fixed (4ffa3cc): after 10 s without an answer „Nicht gespeichert …“ and the stored zone back;
+  checked in the browser with the request aborted. Also fixed: the date twice in „Demnächst fällig“ after the first
+  week, the header name 43.5 px. R2 ran in the browser where the Markus account was signed in and answered the hint
+  there; the account was reset before the persona check.
+- **Persona Markus (Opus, 390 px, UTC account, to-dos and Kalender appointments, password sign-in because the hub
+  was not running):** goal reached. The card „Stimmt deine Zeitzone?“ explained the wrong „Frei bis 13:00“, one tap
+  fixed it, Zahnarzt 14:00, Elternabend 18:30 and Physio 08:15 were right; „Demnächst fällig“ showed 14 days;
+  „Geschenk für Lea am Samstag kaufen“ became a „Muss bis morgen“ with „am Samstag“ out of the title. Fixed
+  (8aeed3c): the day headings read „Sonntag · 20.12.“ and „So 27.12.“; now always „<Wochentag> · <Datum>“.
+  Seen, not changed (not part of this round): the „Demnächst fällig“ entry on the board does not look like a button;
+  „0×“ under the week's days is unexplained; „Quick“ is unexplained; an appointment at the bottom of the day sits
+  under the „+“; the week page's tab bar has no „Projekte“. The two gift entries were the seeded one plus his own.
+- **Back-channel logout in the browser:** with `hub_logged_out_at` set while the settings page was open, the next
+  Livewire action answered 302 and the browser landed on the sign-in page; a page load too.
