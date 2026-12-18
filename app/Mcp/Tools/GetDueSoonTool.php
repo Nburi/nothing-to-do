@@ -7,7 +7,7 @@ use App\Mcp\McpTool;
 use App\Models\User;
 use App\Services\Planning\DueSoon;
 
-/** Step focus-flex: "Demnächst fällig", the open tasks whose deadline binds in the next 7 days. */
+/** Step focus-flex: "Demnächst fällig", the open tasks whose deadline binds in the next 14 days. */
 class GetDueSoonTool extends McpTool
 {
     public function name(): string
@@ -17,7 +17,7 @@ class GetDueSoonTool extends McpTool
 
     public function description(): string
     {
-        return 'Open tasks (Inbox, To-dos, Tasks) whose deadline binds in the next 7 days, overdue first, grouped by day. '
+        return 'Open tasks (Inbox, To-dos, Tasks) whose deadline binds in the next 14 days, overdue first, grouped by day. '
             .'hard = a hard deadline ("muss bis"), else a soft one ("wäre schön bis"). Later items are not listed.';
     }
 

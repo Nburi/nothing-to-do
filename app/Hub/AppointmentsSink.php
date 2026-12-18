@@ -141,6 +141,51 @@ class AppointmentsSink extends SinkController
         return [$day, $local->format('H:i'), $endTime];
     }
 
+    /**
+     * Round 2 (2026-12-18): a delivered appointment is stored in the person's wall time of that moment. When the
+     * person's time zone changes (the hint "Stimmt deine Zeitzone?", the settings, the old settings, the API), the
+     * stored rows would stay an hour off until the Kalender sends them again. So they are moved: back to the instant
+     * under the old settings, then into the new zone. Only rows from the Kalender (`hub_link_id`); a Termin the
+     * person typed is a wall-clock time and stays as it is.
+     *
+     * @param  array{timezone: ?string, timezone_offset: mixed, timezone_auto_dst: mixed}  $before  the old settings
+     */
+    public static function relocalise(\App\Models\User $user, array $before): int
+    {
+        $old = (new \App\Models\User)->forceFill([
+            'timezone' => $before['timezone'] ?? null,
+            'timezone_offset' => $before['timezone_offset'] ?? 0,
+            'timezone_auto_dst' => (bool) ($before['timezone_auto_dst'] ?? false),
+        ]);
+        $moved = 0;
+
+        ScheduleEvent::where('user_id', $user->id)->whereNotNull('hub_link_id')->whereNotNull('start_time')
+            ->get()->each(function (ScheduleEvent $row) use ($user, $old, &$moved) {
+                $date = $row->date instanceof \DateTimeInterface ? $row->date->format('Y-m-d') : substr((string) $row->date, 0, 10);
+                $start = substr((string) $row->start_time, 0, 5);
+                $wall = CarbonImmutable::parse("{$date} {$start}", 'UTC');
+                $instant = CarbonImmutable::parse("{$date} {$start}", UserClock::timezone($old, $wall))->utc();
+                $local = $instant->setTimezone(UserClock::timezone($user, $instant));
+
+                if ($local->format('Y-m-d H:i') === "{$date} {$start}") {
+                    return;
+                }
+
+                $end = substr((string) $row->end_time, 0, 5);
+                if ($end !== '' && $end !== '24:00') {
+                    [$sh, $sm] = array_map('intval', explode(':', $start));
+                    [$eh, $em] = array_map('intval', explode(':', $end));
+                    $to = $local->addMinutes(($eh * 60 + $em) - ($sh * 60 + $sm));
+                    $end = $to->toDateString() === $local->toDateString() ? $to->format('H:i') : '24:00';
+                }
+
+                $row->forceFill(['date' => $local->toDateString(), 'start_time' => $local->format('H:i'), 'end_time' => $end ?: $row->end_time])->save();
+                $moved++;
+            });
+
+        return $moved;
+    }
+
     /** „…Z“ or „…+01:00“: the time names its own offset. */
     private static function hasOffset(string $value): bool
     {

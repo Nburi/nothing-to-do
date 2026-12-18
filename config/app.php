@@ -30,7 +30,7 @@ return [
     // Hub family run: the zone of a new account when the browser does not say one (App\Support\TimezoneDefaults).
     'default_user_timezone' => env('APP_DEFAULT_USER_TIMEZONE', 'Europe/Zurich'),
 
-    'version' => '2.7.0_1',
+    'version' => '2.8.0_1',
 
     /*
     |--------------------------------------------------------------------------

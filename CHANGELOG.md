@@ -2,6 +2,22 @@
 
 Notable changes per version. Format of the version number: `docs/VERSIONING.md`.
 
+## 2.8.0_1 (2026-12-18)
+
+Niels' round 2 decisions (`docs/steps/timezones.md`).
+
+- New: time zones by name. The account keeps its IANA zone; days, appointments, deadlines and reminders follow it,
+  summer hour included, also outside Europe. A „Zeitzone“ card in the settings („Wie dein Gerät“ as one tap).
+- New: accounts still on UTC see one card „Stimmt deine Zeitzone?“ with the device's zone as a one-tap fix, once.
+  Appointments from the Kalender move with the zone.
+- Changed: „Demnächst fällig“ looks 14 days ahead, like the hub's „Deadlines“ card.
+- Changed: a day is a weekday within the next seven days („muss bis Sa“), after that a date („Di 29.12.“), on cards,
+  in toasts and in the hub.
+- Changed: the Hilfe-Center articles use the glossary words (a data migration that never overwrites an admin's edit).
+- New: hub-client 0.3. Signing out in the nothing-to-do hub ends the person's web sessions here too („Überall
+  abmelden“); API and MCP tokens stay. A finished deadline stays in the hub, ticked off.
+- Fixed: the last two tap targets under 44 px on the phone; a zone save without an answer says so.
+
 ## 2.7.0_1 (2026-12-17)
 
 What the hub's family run found (`docs/steps/family-run.md`).

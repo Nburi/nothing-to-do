@@ -16,6 +16,11 @@
             <livewire:shell.language-picker />
         </section>
 
+        {{-- Round 2 (2026-12-18): the time zone (IANA), so days, appointments and deadlines are right all year. --}}
+        <section id="zeitzone" class="scroll-mt-20 rounded-panel bg-surface p-5 shadow-card wb:p-7" style="border: var(--t-bw) solid var(--t-line)">
+            <livewire:shell.timezone-settings />
+        </section>
+
         {{-- Step family: the account, "Abmelden" and (only with a hub) the nothing-to-do hub. --}}
         <section id="konto" class="scroll-mt-20 rounded-panel bg-surface p-5 shadow-card wb:p-7" style="border: var(--t-bw) solid var(--t-line)">
             <livewire:shell.account-settings />

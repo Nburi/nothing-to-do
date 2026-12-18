@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1fa941d36381f4e0f1755fc45fbb2403",
+    "content-hash": "d46d0804ff464cfe1f94aff26da99d93",
     "packages": [
         {
             "name": "brick/math",
@@ -3347,16 +3347,16 @@
         },
         {
             "name": "nothing-to-do/hub-client",
-            "version": "0.2.x-dev",
+            "version": "0.3.x-dev",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Nburi/hub-client.git",
-                "reference": "3dcf7b0f18a76f6a6d18ebc2b617978ad8b7f852"
+                "reference": "932167a92e71f0034c78e9cfa3064ac0479fd79a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Nburi/hub-client/zipball/3dcf7b0f18a76f6a6d18ebc2b617978ad8b7f852",
-                "reference": "3dcf7b0f18a76f6a6d18ebc2b617978ad8b7f852",
+                "url": "https://api.github.com/repos/Nburi/hub-client/zipball/932167a92e71f0034c78e9cfa3064ac0479fd79a",
+                "reference": "932167a92e71f0034c78e9cfa3064ac0479fd79a",
                 "shasum": ""
             },
             "require": {
@@ -3394,10 +3394,10 @@
             ],
             "description": "Connect a Laravel app to the nothing-to-do hub: sign-in, manifest, widgets, events and sinks.",
             "support": {
-                "source": "https://github.com/Nburi/hub-client/tree/0.2.x",
+                "source": "https://github.com/Nburi/hub-client/tree/0.3.x",
                 "issues": "https://github.com/Nburi/hub-client/issues"
             },
-            "time": "2026-12-17T22:24:18+00:00"
+            "time": "2026-12-18T12:24:02+00:00"
         },
         {
             "name": "nunomaduro/termwind",

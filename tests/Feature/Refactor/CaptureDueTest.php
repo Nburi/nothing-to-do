@@ -53,7 +53,7 @@ class CaptureDueTest extends TestCase
     {
         $id = $this->actingAs($this->user)->postJson('/board/capture', ['text' => 'Präsentation', 'target' => 'tasks', 'due_on' => '2026-12-23', 'due_kind' => 'soft'])
             ->assertCreated()
-            ->assertJsonPath('message', 'Bei den Tasks. Wäre schön bis Mi 23.12.')
+            ->assertJsonPath('message', 'Bei den Tasks. Wäre schön bis Mittwoch.')
             ->json('id');
 
         $task = Task::find($id);

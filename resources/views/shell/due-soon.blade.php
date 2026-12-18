@@ -1,5 +1,5 @@
 {{-- Step focus-flex: "Demnächst fällig", one panel over both layouts (a panel on the right from 720 px, a sheet
-     from the bottom on the phone). Hard and soft deadlines of the next 7 days, overdue first. During a session
+     from the bottom on the phone). Hard and soft deadlines of the next 14 days, overdue first. During a session
      each task can be brought into the session's plan; on the idle board it can be started. Opened by the
      `due_soon` entry points (event `due-open`), closed with Escape, the backdrop or the close button.
      It is read only while open (Board::$dueOpen): a calm skeleton shows until the server has answered.
@@ -29,7 +29,7 @@
             @else
             @forelse ($groups as $group)
                 <section class="flex flex-col pt-3" aria-labelledby="due-{{ $group['key'] }}" wire:key="due-group-{{ $group['key'] }}">
-                    <h3 id="due-{{ $group['key'] }}" class="pb-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider {{ $group['overdue'] ? 'text-bad' : 'text-ink-faint' }}">{{ $group['label'] }}@unless ($group['overdue']) · {{ \App\Support\Dates::short($group['key']) }}@endunless</h3>
+                    <h3 id="due-{{ $group['key'] }}" class="pb-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider {{ $group['overdue'] ? 'text-bad' : 'text-ink-faint' }}">{{ $group['heading'] ?? $group['label'] }}@unless ($group['overdue']) · {{ \App\Support\Dates::short($group['key']) }}@endunless</h3>
                     <ul class="flex flex-col">
                         @foreach ($group['tasks'] as $row)
                             @php

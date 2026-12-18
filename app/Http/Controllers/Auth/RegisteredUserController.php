@@ -46,8 +46,11 @@ class RegisteredUserController extends Controller
         // detectTimezoneDefaults(), called via a hidden field in auth/register.blade.php)
         // — ignored rather than validated-and-rejected when missing or out of range (JS
         // disabled, a non-browser signup), so registration itself never depends on it.
+        // Round 2 (2026-12-18): the browser's IANA zone (the `tz` cookie) comes first; it knows its own summer hour.
         $timezoneOffset = $request->input('timezone_offset');
-        if (is_numeric($timezoneOffset) && $timezoneOffset >= -12 && $timezoneOffset <= 14) {
+        if (\App\Support\TimezoneDefaults::browserZone($request) !== null) {
+            $attributes += \App\Support\TimezoneDefaults::fromRequest($request);
+        } elseif (is_numeric($timezoneOffset) && $timezoneOffset >= -12 && $timezoneOffset <= 14) {
             $attributes['timezone_offset'] = (float) $timezoneOffset;
             $attributes['timezone_auto_dst'] = $request->boolean('timezone_auto_dst');
         } else {

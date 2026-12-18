@@ -209,7 +209,7 @@ class PlanningController extends Controller
         return $this->running($request, $sessions, fn (CarbonImmutable $now) => $sessions->setLength($request->user(), $data['minutes'], $now));
     }
 
-    /** "Demnächst fällig": open tasks whose deadline binds in the next 7 days, overdue first, grouped by day. */
+    /** "Demnächst fällig": open tasks whose deadline binds in the next 14 days, overdue first, grouped by day. */
     public function dueSoon(Request $request, DueSoon $due): JsonResponse
     {
         return response()->json(['data' => PlanningPayload::dueSoon($due->for($request->user()))]);

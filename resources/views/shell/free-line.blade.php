@@ -2,7 +2,8 @@
      now or the next one today stays free, no idea in it. In every layout and mode (A11); hidden while the
      idea card shows its own "Meins behalten" button, and once the slot is kept.
      @param $layout, $mode, $idea (IdeaOffer), $free (string), $class (optional) --}}
-<p @class(['flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft', $class ?? ''])>
+{{-- Round 2 (44-px tap targets): py-1 keeps „Meins behalten“ 44 px away from the links below. --}}
+<p @class(['flex flex-wrap items-center gap-x-2 gap-y-1 py-1 text-sm text-ink-soft', $class ?? ''])>
     <span>{{ $free }}</span>
     @if ($idea->canKeepMine() && ! ($mode === 'board' && $idea->hasIdea()))
         <span aria-hidden="true" class="text-ink-faint">·</span>

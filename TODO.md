@@ -191,6 +191,13 @@ Open tasks between sessions. The full build order is in [docs/REFACTOR_PLAN.md �
 - [ ] Niels: C227–C233; help-centre articles in the database still use the old words (admin).
 - [x] Hub review items for the app sessions: honest „Verbunden“, widget links to the entry, widget deadlines in the app's words.
 
+## Round 2: Niels' decisions (2026-12-18, 2.8.0_1, `feature/timezones`, stacked on #62)
+- [x] 1 Zeitzonen-Hinweis für alte UTC-Konten, 2 IANA-Zone + Einstellung, 3 14 Tage, 4 Wochentag oder Datum, 5 Hilfe-Center-Wörter, 6 `done` im Hub (ab SDK 0.3), 44-px-Tap-Ziele.
+- [x] 7 SDK 0.3 + Back-Channel-Logout (`hub.session` vor `auth`, API-/MCP-Tokens bleiben).
+- [ ] Nach dem Deploy: im Hub bei nothing-to-do „Aktualisieren“ (Manifest mit `backchannel_logout_uri`).
+- [ ] Niels: C238–C244; Hilfe-Center-Artikel beschreiben noch die alte App (Inhalt neu schreiben vor dem Release); Tagesleiste der Woche bei 390 px (9 Ziele, 396 px).
+- [ ] Lokal unter Windows: `PushDoctorTest` (4 Tests) scheitert seit d7cf990 („Unable to create the key“, `VAPID::createVapidKeys()` braucht eine OpenSSL-Config); CI unter Linux grün.
+
 ## Open questions for Niels
 - `main` merged into `refactor/refactor` on 2026-11-16 (`feature/merge-main`): all 21 newer migrations are in; main's features for Projekte, Gruppen, Agenda, Notfallmodus and Vorbereiten were dropped, their tables stay and the data export still reads them. Open from it:
   - The Datenschutz page (`legal/datenschutz.blade.php`) still describes the class Agenda and Projekte. Legal text, so Niels decides what it says after the switch.

@@ -19,8 +19,8 @@ use Illuminate\Support\Collection;
  */
 final class DueSoon
 {
-    /** Today and the six days after it. */
-    public const DAYS = 7;
+    /** Today and the 13 days after it (round 2, Niels 2026-12-18: 14 days, like the hub's "Deadlines" card). */
+    public const DAYS = 14;
 
     /**
      * @return list<array{key: string, label: string, overdue: bool, tasks: Collection<int, array{task: Task, hard: bool, date: string, for: ?Task}>}>
@@ -54,6 +54,8 @@ final class DueSoon
             $groups[$key] ??= [
                 'key' => $key,
                 'label' => $overdue ? __('focus.due.overdue') : DayLabel::for($row['date'], $now),
+                // The list's heading, beside the date: „Sonntag · 27.12.“ in every week (round 2).
+                'heading' => $overdue ? __('focus.due.overdue') : DayLabel::heading($row['date'], $now),
                 'overdue' => $overdue,
                 'tasks' => collect(),
             ];
