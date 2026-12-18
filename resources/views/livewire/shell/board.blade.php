@@ -246,7 +246,8 @@
         <section data-region="board" wire:key="stapel-board" class="flex min-h-dvh flex-col pb-[calc(88px+env(safe-area-inset-bottom))]" @if ($inSession) inert aria-hidden="true" @endif>
             <header class="fold-away sticky top-0 z-20 flex items-center gap-1.5 px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))]" style="background: color-mix(in srgb, var(--t-warn) 5%, var(--t-bg))">
                 {{-- The name never wraps; on a very narrow phone with the app switcher it is cut rather than broken. --}}
-                <a href="{{ route('shell.board') }}" class="min-w-0 truncate whitespace-nowrap font-display text-[15px] text-ink" style="font-weight: var(--t-dw)" wire:navigate>nothing-to-do</a>
+                {{-- Round 2: truncate clips the shell's 44-px hit area (::after), so the padding makes the link itself 44 px tall. --}}
+                <a href="{{ route('shell.board') }}" class="-my-[10.5px] min-w-0 truncate whitespace-nowrap py-[10.5px] font-display text-[15px] text-ink" style="font-weight: var(--t-dw)" wire:navigate>nothing-to-do</a>
                 @include('shell.family-apps', ['layout' => 'stapel', 'mode' => 'board'])
                 <div class="ml-auto flex items-center gap-2">
                     @unless ($listOnly)
