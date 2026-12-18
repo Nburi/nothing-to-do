@@ -54,6 +54,8 @@ final class DueSoon
             $groups[$key] ??= [
                 'key' => $key,
                 'label' => $overdue ? __('focus.due.overdue') : DayLabel::for($row['date'], $now),
+                // The list's heading, beside the date: „Sonntag · 27.12.“ in every week (round 2).
+                'heading' => $overdue ? __('focus.due.overdue') : DayLabel::heading($row['date'], $now),
                 'overdue' => $overdue,
                 'tasks' => collect(),
             ];

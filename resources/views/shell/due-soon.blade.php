@@ -29,7 +29,7 @@
             @else
             @forelse ($groups as $group)
                 <section class="flex flex-col pt-3" aria-labelledby="due-{{ $group['key'] }}" wire:key="due-group-{{ $group['key'] }}">
-                    <h3 id="due-{{ $group['key'] }}" class="pb-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider {{ $group['overdue'] ? 'text-bad' : 'text-ink-faint' }}">{{ $group['label'] }}@unless ($group['overdue'] || str_ends_with($group['label'], \App\Support\Dates::short($group['key']))) · {{ \App\Support\Dates::short($group['key']) }}@endunless</h3>
+                    <h3 id="due-{{ $group['key'] }}" class="pb-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider {{ $group['overdue'] ? 'text-bad' : 'text-ink-faint' }}">{{ $group['heading'] ?? $group['label'] }}@unless ($group['overdue']) · {{ \App\Support\Dates::short($group['key']) }}@endunless</h3>
                     <ul class="flex flex-col">
                         @foreach ($group['tasks'] as $row)
                             @php

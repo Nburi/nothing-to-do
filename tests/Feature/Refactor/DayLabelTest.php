@@ -56,7 +56,11 @@ class DayLabelTest extends TestCase
         $this->assertSame('wäre schön bis Di 29.12.', TaskFace::soft($later));
 
         // „Demnächst fällig“ heads a day with its label and date, never the date twice (R2).
-        $this->get('/board?due=1')->assertOk()->assertSee('Di 29.12.')->assertDontSee('Di 29.12. · 29.12.')->assertSeeInOrder(['Samstag', '· 19.12.']);
+        // Every heading reads „<Wochentag> · <Datum>“ (persona Markus: „Sonntag · 20.12.“ next to „So 27.12.“ was odd).
+        $this->get('/board?due=1')->assertOk()->assertDontSee('Di 29.12. · 29.12.')
+            ->assertSeeInOrder(['Samstag', '· 19.12.', 'Dienstag', '· 29.12.']);
+        $this->assertSame('Dienstag', DayLabel::heading('2026-12-29', CarbonImmutable::parse('2026-12-17 10:00', 'Europe/Zurich')));
+        $this->assertSame('morgen', DayLabel::heading('2026-12-18', CarbonImmutable::parse('2026-12-17 10:00', 'Europe/Zurich')));
 
         $this->assertSame('Samstag', ShellCaptureController::dueLabel($user, '2026-12-19'));
         $this->assertSame('morgen', ShellCaptureController::dueLabel($user, '2026-12-18'));

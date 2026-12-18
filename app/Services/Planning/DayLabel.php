@@ -27,6 +27,19 @@ final class DayLabel
         return self::label($date instanceof CarbonInterface ? $date->toDateString() : $date, $now, 'dd');
     }
 
+    /**
+     * A day heading in a list that writes the date beside it („Sonntag · 27.12.“): heute, morgen or the weekday,
+     * never the date, so every heading reads the same way (persona Markus, round 2).
+     */
+    public static function heading(string $date, CarbonImmutable $now): string
+    {
+        $label = self::for($date, $now);
+
+        return str_ends_with($label, Dates::short(CarbonImmutable::parse($date)))
+            ? CarbonImmutable::parse($date)->locale(app()->getLocale())->isoFormat('dddd')
+            : $label;
+    }
+
     public static function dated(CarbonInterface|string $date): string
     {
         $day = $date instanceof CarbonInterface ? CarbonImmutable::parse($date->toDateString()) : CarbonImmutable::parse($date);
