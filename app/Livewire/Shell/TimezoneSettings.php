@@ -40,6 +40,9 @@ class TimezoneSettings extends Component
     {
         $this->saved = false;
 
+        // The card waits for this answer; without one it says the zone was not saved (no connection).
+        $this->dispatch('timezone-saved');
+
         if (! TimezoneDefaults::isValid($zone)) {
             $this->zone = (string) (Auth::user()->timezone ?? '');
             $this->addError('zone', __('timezone.settings.unknown'));

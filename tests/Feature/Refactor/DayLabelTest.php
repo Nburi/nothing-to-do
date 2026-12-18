@@ -50,10 +50,13 @@ class DayLabelTest extends TestCase
         $user = User::factory()->create(['timezone' => 'Europe/Zurich']);
         $this->actingAs($user);
 
-        $soon = Task::factory()->for($user)->create(['list' => 'todo', 'hard_deadline' => '2026-12-19']);
-        $later = Task::factory()->for($user)->create(['list' => 'todo', 'soft_deadline' => '2026-12-29']);
+        $soon = Task::factory()->for($user)->create(['list' => 'todos', 'hard_deadline' => '2026-12-19']);
+        $later = Task::factory()->for($user)->create(['list' => 'todos', 'soft_deadline' => '2026-12-29']);
         $this->assertSame('muss bis Sa', TaskFace::hard($soon));
         $this->assertSame('wäre schön bis Di 29.12.', TaskFace::soft($later));
+
+        // „Demnächst fällig“ heads a day with its label and date, never the date twice (R2).
+        $this->get('/board?due=1')->assertOk()->assertSee('Di 29.12.')->assertDontSee('Di 29.12. · 29.12.')->assertSeeInOrder(['Samstag', '· 19.12.']);
 
         $this->assertSame('Samstag', ShellCaptureController::dueLabel($user, '2026-12-19'));
         $this->assertSame('morgen', ShellCaptureController::dueLabel($user, '2026-12-18'));

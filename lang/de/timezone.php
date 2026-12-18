@@ -13,6 +13,7 @@ return [
         'choose' => 'Bitte wählen …',
         'saving' => 'Speichern …',
         'saved' => 'Gespeichert. Zeiten in der App folgen jetzt dieser Zeitzone.',
+        'failed' => 'Nicht gespeichert: Es kam keine Antwort. Prüf die Verbindung und wähl die Zeitzone nochmal.',
         'unknown' => 'Diese Zeitzone kennen wir nicht. Wähl bitte eine aus der Liste.',
     ],
 

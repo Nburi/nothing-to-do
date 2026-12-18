@@ -147,6 +147,7 @@ class TimezoneTest extends TestCase
         Livewire::withCookie('tz', 'Europe/Zurich')->actingAs($user)->test(TimezoneSettings::class)
             ->assertSee('Wie dein Gerät: Zurich (Europa)')
             ->call('useDevice')
+            ->assertDispatched('timezone-saved') // the card stops waiting (else: "Nicht gespeichert" after 10 s)
             ->assertSet('saved', true)
             ->assertSee('Zurich (Europa)')
             ->assertDontSee('Wie dein Gerät');

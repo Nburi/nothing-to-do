@@ -13,6 +13,7 @@ return [
         'choose' => 'Please choose …',
         'saving' => 'Saving …',
         'saved' => 'Saved. Times in the app now follow this time zone.',
+        'failed' => 'Not saved: no answer came back. Check your connection and choose the time zone again.',
         'unknown' => 'We don\'t know this time zone. Please pick one from the list.',
     ],
 
