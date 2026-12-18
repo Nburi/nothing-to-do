@@ -24,10 +24,12 @@ when Europe/Zurich has summer time (+1 in winter, +2 in summer, tested). With `t
 fixed: such an account is an hour behind from the end of March to the end of October. That is what the old hub accounts
 had (0 and no auto DST: two hours off in summer for Zurich).
 
-Limits that stay (not changed, user data): the column is whole hours (a zone like India +5:30 is stored as +5 or +6),
-and auto DST uses the European dates (a zone in the US switches a few weeks apart). A fix would store the IANA zone name
-(`users.timezone`, additive) and let `UserClock` use it; existing accounts would keep offset and auto DST until they
-choose a zone. Not done without asking.
+Limits that stay (not changed, user data): auto DST uses the European dates (a zone in the US switches a few weeks
+apart). A fix would store the IANA zone name (`users.timezone`, additive) and let `UserClock` use it; existing accounts
+would keep offset and auto DST until they choose a zone. Not done without asking.
+
+Correction (round 2, 2026-12-18): the column is decimal (4,2), not whole hours; only `TimezoneDefaults::forZone()`
+rounded. Round 2 stores the IANA zone and keeps half hours (`docs/steps/timezones.md`).
 
 Existing accounts with `0` and no auto DST (made by the hub before this fix) keep their values. The new app's settings
 show the zone but have no field to change it (only the old app's settings at `/app/settings` do): a zone choice in the
