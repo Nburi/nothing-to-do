@@ -36,12 +36,12 @@ final class TaskFace
 
     public static function hard(Task $task): ?string
     {
-        return $task->hard_deadline ? __('shell.hard', ['date' => self::date($task->hard_deadline)]) : null;
+        return $task->hard_deadline ? __('shell.hard', ['date' => self::date($task->hard_deadline, $task)]) : null;
     }
 
     public static function soft(Task $task): ?string
     {
-        return $task->soft_deadline ? __('shell.soft', ['date' => self::date($task->soft_deadline)]) : null;
+        return $task->soft_deadline ? __('shell.soft', ['date' => self::date($task->soft_deadline, $task)]) : null;
     }
 
     /** "Schule · Short · muss bis 12.11." */
@@ -90,8 +90,11 @@ final class TaskFace
         return null;
     }
 
-    private static function date(CarbonInterface $date): string
+    /** Round 2 (Niels 2026-12-18): „muss bis Sa“ within the next seven days, „muss bis Di 29.12.“ after (DayLabel). */
+    private static function date(CarbonInterface $date, Task $task): string
     {
-        return Dates::short($date);
+        $user = auth()->user() ?? ($task->relationLoaded('user') ? $task->user : null);
+
+        return $user instanceof \App\Models\User ? DayLabel::short($date, UserClock::now($user)) : DayLabel::dated($date);
     }
 }

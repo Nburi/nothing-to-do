@@ -21,7 +21,7 @@ use Laravel\Sanctum\HasApiTokens;
     'day_start_time', 'day_end_time', 'weekday_day_bounds',
     'pomodoro_work', 'pomodoro_short_break', 'pomodoro_long_break', 'pomodoro_long_every', 'pomodoro_autostart',
     'notify_event_start', 'notify_pomo_start', 'notify_break_start', 'notify_event_upcoming',
-    'timezone_offset', 'timezone_auto_dst',
+    'timezone_offset', 'timezone_auto_dst', 'timezone',
     'day_preview_seen_on',
     'notify_day_preview', 'day_preview_notification_time', 'day_preview_notification_sent_on',
     'reminder_evening_time', 'reminder_morning_time', 'reminder_smart_timing',
@@ -359,6 +359,14 @@ class User extends Authenticatable
      */
     public function utcOffsetMinutes(?Carbon $at = null): int
     {
+        // Round 2 (2026-12-18): an IANA zone, when set, is the truth: its own summer hour, on its own dates.
+        if (\App\Support\TimezoneDefaults::isValid($this->timezone)) {
+            return \App\Support\TimezoneDefaults::offsetMinutes(
+                $this->timezone,
+                new \DateTimeImmutable('@'.($at ?? Carbon::now())->getTimestamp()),
+            );
+        }
+
         $offset = $this->timezoneOffsetHours();
 
         if ($this->timezone_auto_dst) {
@@ -521,6 +529,33 @@ class User extends Authenticatable
         };
     }
 
+    /**
+     * Round 2 (2026-12-18): `timezone` (IANA) and the old `timezone_offset` / `timezone_auto_dst` never disagree.
+     * Setting a zone derives the other two; changing the offset or the summer switch on its own (the old settings,
+     * the API, MCP) means the person chose a fixed offset, so the zone is cleared and the offset wins.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (User $user): void {
+            if ($user->isDirty('timezone')) {
+                if (\App\Support\TimezoneDefaults::isValid($user->timezone)) {
+                    $user->forceFill(\App\Support\TimezoneDefaults::forZone($user->timezone));
+                } else {
+                    $user->timezone = null;
+                }
+            } elseif ($user->timezone !== null && $user->isDirty(['timezone_offset', 'timezone_auto_dst'])) {
+                $user->timezone = null;
+            }
+        });
+
+        // Appointments from the Kalender were stored in the old wall time: move them with the zone.
+        static::updated(function (User $user): void {
+            if ($user->wasChanged(['timezone', 'timezone_offset', 'timezone_auto_dst'])) {
+                \App\Hub\AppointmentsSink::relocalise($user, $user->getOriginal());
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -528,6 +563,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'timezone_offset' => 'float',
             'timezone_auto_dst' => 'boolean',
+            'timezone_checked_at' => 'datetime',
             'pomodoro_autostart' => 'boolean',
             'notify_event_start' => 'boolean',
             'notify_pomo_start' => 'boolean',

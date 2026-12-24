@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Hub;
 
+use App\Hub\HubShapes;
 use App\Livewire\Shell\AccountSettings;
 use App\Models\EventCategory;
 use App\Models\HubReport;
@@ -233,7 +234,7 @@ class FamilyTest extends TestCase
 
     // ---- §6.2 emitters, snapshot, loop protection, K4 ------------------------------------------
 
-    public function test_a_deadline_is_reported_whole_and_deleted_when_done_and_never_for_a_sink_task(): void
+    public function test_a_deadline_is_reported_whole_and_ticked_off_when_done_and_never_for_a_sink_task(): void
     {
         $this->hub();
         $this->connect($this->user);
@@ -249,8 +250,41 @@ class FamilyTest extends TestCase
         $task->forceFill(['sort_order' => 9])->save();
         Http::assertSentCount(1); // nothing the hub sees changed
 
+        // SDK 0.3 (round 2, ".done: yes"): a finished deadline stays in the hub, ticked off.
         $task->forceFill(['is_completed' => true, 'completed_at' => now()])->save();
-        Http::assertSent(fn ($r) => str_contains($r->body(), '"deadline.deleted"'));
+        Http::assertSent(fn ($r) => str_contains($r->body(), '"deadline.upserted"') && str_contains($r->body(), '"done":true'));
+        Http::assertNotSent(fn ($r) => str_contains($r->body(), '"deadline.deleted"'));
+    }
+
+    public function test_with_sdk_0_3_a_finished_deadline_stays_in_the_hub_ticked_off(): void
+    {
+        // Round 2 (Niels 2026-12-18, ".done: yes"). The installed SDK decides: its dated-item must know `done`.
+        $this->assertSame(
+            isset(json_decode((string) file_get_contents(\NothingToDo\HubClient\Protocol::schemas().'/shape-dated-item.json'), true)['properties']['done']),
+            HubShapes::sendsDone(),
+        );
+
+        HubShapes::$doneFieldOverride = true;
+        try {
+            $this->hub();
+            $this->connect($this->user);
+            Http::fake([self::HUB.'/api/v1/events' => Http::response(['accepted' => 1])]);
+
+            $task = $this->task('Vortrag', 'tasks', hard: '2026-11-11');
+            Http::assertSent(fn ($r) => str_contains($r->body(), '"deadline.upserted"') && str_contains($r->body(), '"done":false'));
+
+            $task->forceFill(['is_completed' => true, 'completed_at' => now()])->save();
+            Http::assertSent(fn ($r) => str_contains($r->body(), '"deadline.upserted"') && str_contains($r->body(), '"done":true'));
+            Http::assertNotSent(fn ($r) => str_contains($r->body(), '"deadline.deleted"'));
+
+            $task->forceFill(['is_completed' => false, 'completed_at' => null])->save();
+            Http::assertSentCount(3); // open, done, open again
+
+            $task->delete();
+            Http::assertSent(fn ($r) => str_contains($r->body(), '"deadline.deleted"'));
+        } finally {
+            HubShapes::$doneFieldOverride = null;
+        }
     }
 
     public function test_blocks_of_the_week_plan_go_out_with_colour_and_the_snapshot_matches_the_schemas(): void
@@ -400,8 +434,8 @@ class FamilyTest extends TestCase
         $soft = Task::forceCreate(['user_id' => $this->user->id, 'title' => 'Lesen', 'list' => 'todos', 'soft_deadline' => '2026-11-12', 'board_position' => 2]);
 
         $items = $this->asHub('hub-lea')->getJson('/api/hub/widgets/deadlines')->assertOk()->json('items');
-        $this->assertSame('muss bis 11.11. · Tasks', $items[0]['subtitle']);
-        $this->assertSame('wäre schön bis 12.11. · To-Dos', $items[1]['subtitle']);
+        $this->assertSame('muss bis Mi · Tasks', $items[0]['subtitle']);
+        $this->assertSame('wäre schön bis Do · To-Dos', $items[1]['subtitle']);
         $this->assertSame(url('/board?item='.$hard->id), $items[0]['href']);
         $this->assertSame(url('/board?item='.$soft->id), $items[1]['href']);
         $brot = $this->task('Brot kaufen', 'todos');
@@ -473,7 +507,7 @@ class FamilyTest extends TestCase
         $this->assertSame(['In acht Tagen'], array_column($this->asHub('hub-lea')->getJson('/api/hub/widgets/deadlines')->json('items'), 'title'));
 
         $this->asHub('hub-lea')->postJson('/api/hub/widgets/capture', ['title' => 'Steuern', 'due' => '2026-11-13', 'due_kind' => 'soft'])
-            ->assertOk()->assertJsonPath('toast', 'In der Inbox. Wäre schön bis Fr 13.11.');
+            ->assertOk()->assertJsonPath('toast', 'In der Inbox. Wäre schön bis Freitag.');
         $this->assertSame('2026-11-13', Task::where('title', 'Steuern')->sole()->soft_deadline->toDateString());
         $this->asHub('hub-lea')->postJson('/api/hub/widgets/capture', ['title' => 'Alt', 'due' => '2026-11-01'])->assertUnprocessable();
 

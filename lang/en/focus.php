@@ -166,12 +166,12 @@ return [
 
     'due' => [
         'title' => 'Due soon',
-        'intro' => 'Deadlines of the next 7 days.',
+        'intro' => 'Deadlines of the next 14 days.',
         'overdue' => 'Overdue',
         'hard' => 'must',
         'soft' => 'nice by',
         'was' => 'by :date',
-        'empty' => 'Nothing is due in the next 7 days.',
+        'empty' => 'Nothing is due in the next 14 days.',
         'take' => 'Into this session',
         'take_label' => 'Bring “:title” into this session',
         'in_plan' => 'Planned',

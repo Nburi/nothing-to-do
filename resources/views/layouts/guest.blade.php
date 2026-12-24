@@ -31,9 +31,6 @@
         </div>
 
         @livewireScripts
-        {{-- Hub family run: the browser's zone for a new account (App\Support\TimezoneDefaults), also for the hub sign-in. --}}
-        <script>
-            try { document.cookie = 'tz=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || '') + ';path=/;max-age=2592000;samesite=lax'; } catch (e) {}
-        </script>
+        @include('partials.tz-cookie')
     </body>
 </html>

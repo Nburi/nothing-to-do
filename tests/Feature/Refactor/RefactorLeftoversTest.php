@@ -77,7 +77,8 @@ class RefactorLeftoversTest extends TestCase
         Livewire::actingAs($this->user)->test(Board::class)
             ->assertSeeHtml('<div class="@container flex gap-0.5 overflow-x-auto border-b border-line px-2 pb-2" role="tablist">')
             ->assertSeeHtml('<span class="sr-only @sm:not-sr-only">Wichtig</span> <span class="font-mono text-xs font-normal">1</span>')
-            ->assertSeeHtml('class="min-w-0 truncate whitespace-nowrap font-display text-[15px] text-ink"');
+            // Round 2: the name keeps one line and, with its own padding, a 44-px tap target (truncate clips ::after).
+            ->assertSeeHtml('class="-my-[11px] min-w-0 truncate whitespace-nowrap py-[11px] font-display text-[15px] text-ink"');
     }
 
     /**

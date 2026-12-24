@@ -166,12 +166,12 @@ return [
 
     'due' => [
         'title' => 'Demnächst fällig',
-        'intro' => 'Deadlines der nächsten 7 Tage.',
+        'intro' => 'Deadlines der nächsten 14 Tage.',
         'overdue' => 'Überfällig',
         'hard' => 'muss',
         'soft' => 'wäre schön',
         'was' => 'bis :date',
-        'empty' => 'In den nächsten 7 Tagen ist nichts fällig.',
+        'empty' => 'In den nächsten 14 Tagen ist nichts fällig.',
         'take' => 'In diese Session',
         'take_label' => '„:title“ in diese Session holen',
         'in_plan' => 'Im Plan',
