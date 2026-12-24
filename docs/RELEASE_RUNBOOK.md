@@ -6,6 +6,10 @@ the new app (R8: nobody loses anything). Everything here is derived from the mig
 config in this repository. What could **not** be checked from the repository is marked
 **`UNVERIFIED`**; confirm those on the real server (or on the production copy) before the night.
 
+**Brought up to date on 2026-12-24** for `feature/timezones` (PRs #61, #62 and #63 merged into `refactor/refactor`): 41 migrations instead
+of 21, new packages, the worker, the scheduler and the compare flags of step 11. Checked by running steps 7, 9 to 12 and 14 and the rollback on a
+scratch SQLite database with invented rows. Every later deploy follows [deployment.md](deployment.md); do its section 1 (server) before the night.
+
 **Rule for the whole night:** never skip a backup, never run a step you do not understand, and stop at
 the first red result. The rollback plan is in section 7.
 
@@ -15,7 +19,7 @@ Nothing below is decided in the code. Each decision has options; the recommendat
 
 | # | Decision | Options | Recommendation |
 |---|---|---|---|
-| D1 | **Categories linked to a project, group or Agenda entry** (`event_categories.task_source` = `project`, `group`, `agenda_entry`, `agenda_generic`). The new app shows no link for them; the block falls back to the normal suggestion. `app:switch-preflight` counts them (WARN). Your own prod data: unknown until the copy exists. | (a) **Clear** the link at the switch (`task_source = NULL`, the linked ids stay). (b) **Turn it into a text link** (`task_source = 'text'`, `linked_text` = the project/group/entry name): nothing is lost visibly. (c) **Build** "suggest this project's next steps in this block" (4.3 now has projects and groups again): a new feature, not part of the switch. | (b) at the switch, (c) later if you want it. Either way write down the ids first (section 5, step 6) so it can be undone. |
+| D1 | **Categories linked to a project, group or Agenda entry** (`event_categories.task_source` = `project`, `group`, `agenda_entry`, `agenda_generic`). The new app shows no link for them; the block falls back to the normal suggestion. `app:switch-preflight` counts them (WARN). Your own prod data: unknown until the copy exists. | (a) **Clear** the link at the switch (`task_source = NULL`, the linked ids stay). (b) **Turn it into a text link** (`task_source = 'text'`, `linked_text` = the project/group/entry name): nothing is lost visibly. (c) **Build** "suggest this project's next steps in this block" (4.3 now has projects and groups again): a new feature, not part of the switch. | **Decided and built** ("catlinks", 2026-11-27, migration 28): a link to a project or group keeps working, an Agenda link becomes a text link. Nothing to do in the night except writing down the ids (section 5, step 6). |
 | D2 | **Users with many „Wichtig“ marks** (`tasks.is_important`, old Eisenhower board users). The new board ranks marked tasks right after the deadline work, so 30 marks flood it. The preflight lists users with more than 10 open marks (`--important-limit`). | (a) Keep every mark as it is. (b) Clear the marks of users above a limit at the switch, after saving which tasks had one. (c) Keep them and say so in the first-run text (`docs/announcement-draft.md`). | Look at the real numbers first (C45). If only a few users are affected, (c). Clearing (b) changes user data, so it needs the saved list and a sentence in the announcement. |
 | D3 | **Datenschutz text** (`resources/views/legal/datenschutz.blade.php`). It still describes the class Agenda and Projekte; the new app removes the Agenda and has the evening row (battery), push subscriptions and the arrival/capture tokens. Legal text: yours to write. | (a) Update before the switch. (b) Switch first, update within a fixed number of days and say so. | (a). A draft is in `feature/release-prep` (`resources/views/legal/datenschutz.blade.php`), waiting for Niels' legal review. |
 | D4 | **Version number** (global rule 9, format `r.f.h_b`). The app has none yet. | (a) `2.0.0_1` (TODO suggestion): `config/app.php` `version`, shown in Settings, git tag on the merge commit. (b) Git tag only. | (a). Built in `feature/release-prep`: `2.0.0_1`, see `docs/VERSIONING.md`. |
@@ -63,11 +67,11 @@ the tour (step 13b) already is a second message on the day itself, so one earlie
 
 | Fact | Status |
 |---|---|
-| 21 migrations are new compared with `origin/main` (list in section 4); `composer.json`/`composer.lock` are unchanged compared with `main`, `package.json` changes (Tailwind 4, fonts), no new `.env` keys (`.env.example` unchanged), one new config file `config/themes.php`. | verified with `git diff origin/main` on 2026-11-25 |
+| 41 migrations are new compared with `origin/main` (list in section 4). `composer.lock` updates packages (Laravel 13.48, Livewire 4.4.13) and adds `nothing-to-do/hub-client` from the public repository `Nburi/hub-client`. `package.json` changes (Tailwind 4, fonts). New config files: `config/themes.php`, `config/hub-client.php`. No new `.env` key is required; optional are `APP_SWITCHED` (step 15), `APP_DEFAULT_USER_TIMEZONE` (default `Europe/Zurich`) and `HUB_*` ([deployment.md](deployment.md), section 5). | verified with `git diff origin/main...feature/timezones` on 2026-12-24 |
 | `config/app.php` forces `locale = de`; `APP_LOCALE` is not read. The old TODO line "Prod `.env`: `APP_LOCALE=de`" is therefore not needed. | verified (`tests/Feature/GermanLocaleTest.php`) |
-| The app dispatches no queued jobs (no `ShouldQueue`, no `app/Jobs`). `QUEUE_CONNECTION=database` in `.env.example` is only a default. No queue worker is needed for the new code. | verified by search |
-| Scheduled commands (`bootstrap/app.php`): nine every minute, `app:prune-error-occurrences` daily, `app:run-planning-checks` hourly. None runs `evenInMaintenanceMode()`, so **maintenance mode pauses all of them**. | verified |
-| Rollback of all 21 migrations loses no row; the only thing that is not undone is the list move of migration 1 (`projects` → `tasks`). | verified by `MigrationRehearsalTest` (A12, fixtures on SQLite) |
+| Only reports to the nothing-to-do hub are queued (`SendEvents` in `nothing-to-do/hub-client`). Without a connected hub nothing is queued and no worker is needed; with one see [deployment.md](deployment.md), section 5. | verified by search on 2026-12-24 |
+| Scheduled commands (`bootstrap/app.php`): nine every minute, `app:prune-error-occurrences` daily, `app:run-planning-checks` hourly, `app:purge-deleted` at 03:30, `hub:report-blocks` at 00:15 (does nothing without a hub). None runs `evenInMaintenanceMode()`, so **maintenance mode pauses all of them**. | verified |
+| Rollback of all 41 migrations loses no row. Not undone: the list move of migration 1 (`projects` → `tasks`) and the `updated_at` of the help articles (migration 40). | verified by `MigrationRehearsalTest` (A12, fixtures on SQLite) and by hand on 2026-12-24 |
 | `php artisan route:cache` works with the current routes (closures and the new redirects). | verified locally |
 | Which database runs in production (SQLite or MariaDB/MySQL), the hosting, PHP and Node version, how cron and PHP-FPM are set up, whether `public/build` is built on the server. | **`UNVERIFIED`** (open question in `docs/spikes/0.3-migration-dry-run.md`). Both database variants are given below. |
 | The migrations on MariaDB/MySQL (all tests run on SQLite). | **`UNVERIFIED`**: this is what the production-copy dry run (C3) must show. |
@@ -83,7 +87,7 @@ the tour (step 13b) already is a second message on the day itself, so one earlie
    the tour reset) are merged into `refactor/refactor` (all three are in `feature/release-prep`).
 3. **`main` into `refactor/refactor`** (D7), test suite green again.
 4. **Release candidate review (5.5):** `php artisan test`, `npm run build`, `composer audit`, `npm audit`.
-5. **Production `.env` check** (no new keys are needed): `APP_ENV=production`, `APP_DEBUG=false`,
+5. **Production `.env` check** (no new key is required, the optional ones are in section 2): `APP_ENV=production`, `APP_DEBUG=false`,
    `APP_URL` is the real address, `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are set
    (without them the push commands skip their tick and nobody can subscribe; `config/webpush.php`). Check it with
    `php artisan app:push-doctor` (read-only): every line `[ OK ]`. The production pair must stay the same for
@@ -96,7 +100,7 @@ the tour (step 13b) already is a second message on the day itself, so one earlie
 
 ## 4. The migrations, in the order `php artisan migrate` runs them
 
-All 21 are new compared with `main`. Plain schema steps are additive (new table or nullable/defaulted column),
+All 41 are new compared with `main`. Plain schema steps are additive (new table or nullable/defaulted column),
 nothing is dropped. The ones that touch existing rows are marked **DATA**.
 
 | # | Migration | What it does | Existing rows | Undo (`down`) |
@@ -122,6 +126,26 @@ nothing is dropped. The ones that touch existing rows are marked **DATA**.
 | 19 | `2026_11_18_000001_create_notes_and_tags_tables` | new `notes`, `tags`, `note_tag` | none | drops them |
 | 20 | `2026_11_18_000002_copy_old_notes_into_note_cards` | **DATA.** every non-blank `projects.brainstorm` and every group note of a group that is still a group becomes a note card (`notes.legacy_source` makes it idempotent); `#tags` are read from the text. Old columns untouched. | adds `notes`, `tags`, `note_tag` rows | removes only cards with a `legacy_source` and unused tags |
 | 21 | `2026_11_23_000001_add_moved_from_id_to_schedule_events_table` | nullable column | none | drops it |
+| 22 | `2026_11_24_000001_add_board_position` | **DATA.** `board_position` on `tasks`, `projects` and `task_groups`, filled so the board opens in the order the old one had | only the new column is filled | drops the columns |
+| 23 | `2026_11_24_000001_add_pause_exception_to_schedule_events_table` | `schedule_events.pause_exception` default false | none | drops it |
+| 24 | `2026_11_24_000002_add_termin_color_to_schedule_events_and_templates` | `termin_color` on `schedule_events` and `event_templates`, nullable | none | drops both |
+| 25 | `2026_11_25_000001_add_deleted_at_to_tasks_table` | soft delete column on `tasks` | none | drops the column (tasks deleted since then come back) |
+| 26 | `2026_11_26_000001_add_locale_and_shell_tour_to_users_table` | **DATA.** `users.locale` default `de`; `users.shell_tour_seen_at` is set to now for every existing account (step 13b clears it once) | only the new columns are filled | drops both |
+| 27 | `2026_11_26_000002_add_deadline_asked_at_to_tasks_table` | nullable column | none | drops it |
+| 28 | `2026_11_27_000001_map_category_links_to_the_new_engine` | **DATA.** A category linked to an Agenda entry or to the class Agenda becomes a text link with the entry's title; the original goes into the new column `legacy_task_source`. Links to projects and groups stay (D1). | changes `event_categories.task_source` and `linked_text` of those rows | puts both back (a link changed since then stays), drops the column |
+| 29 | `2026_12_16_000001_add_focus_settings_to_users_table` | `users.focus_pomodoro` default true, `users.focus_timer_up` default false | every user gets the defaults | drops both |
+| 30 | `2026_12_16_000002_add_set_aside_to_tasks_table` | `tasks.snoozed_until`, `tasks.waiting_for`, nullable | none | drops both |
+| 31 | `2026_12_16_224739_add_hub_sub_to_users_table` | `users.hub_sub`, nullable, unique | none | drops it |
+| 32 | `2026_12_16_224740_add_hub_password_unset_to_users_table` | `users.hub_password_unset` default false | none | drops it |
+| 33 | `2026_12_17_000001_add_hub_link_to_tasks_table` | five nullable `hub_*` columns on `tasks` | none | drops them |
+| 34 | `2026_12_17_000002_create_hub_reports_table` | new table | none | drops it |
+| 35 | `2026_12_17_000003_add_hub_link_to_schedule_events_table` | the same five columns on `schedule_events` | none | drops them |
+| 36 | `2026_12_17_000004_add_hub_details_to_schedule_events_table` | three more nullable `hub_*` columns on `schedule_events` | none | drops them |
+| 37 | `2026_12_17_000005_add_show_time_tools_to_users_table` | `users.show_time_tools` default false | none | drops it |
+| 38 | `2026_12_17_000006_add_week_first_run_dismissed_at_to_users_table` | nullable column | none | drops it |
+| 39 | `2026_12_18_000001_add_timezone_to_users_table` | `users.timezone`, `users.timezone_checked_at`, nullable | none | drops both |
+| 40 | `2026_12_18_000002_update_help_articles_to_the_glossary` | **DATA.** Replaces the retired words in nine Hilfe-Center articles and prints which ones; an article an admin has edited at one of those places is left alone | changes `help_articles.content` and `updated_at` | puts the old words back (`updated_at` stays new) |
+| 41 | `2026_12_18_115811_add_hub_logged_out_at_to_users_table` | nullable column | none | drops it |
 
 Hotfixes on `main` that are not in this list: none (PR #14 has no migration).
 
@@ -135,9 +159,9 @@ Placeholders: `<APP_DIR>` the app folder on the server, `<BACKUP_DIR>` a folder 
 cd <APP_DIR>
 git status --short                 # must be empty
 git rev-parse HEAD                 # write this down: PREV_RELEASE
-php artisan migrate:status | grep -c Pending    # 21 expected (the list in section 4)
+php artisan migrate:status | grep -c Pending    # 41 expected (the list in section 4)
 ```
-Stop if something other than the 21 migrations is pending.
+Stop if the pending migrations are not exactly the 41 of section 4.
 
 **2. Maintenance mode (all scheduled commands pause with it)**
 ```bash
@@ -206,25 +230,28 @@ git checkout main && git merge --ff-only origin/main        # after the PR refac
 composer install --no-dev --optimize-autoloader --no-interaction
 npm ci && npm run build                                     # UNVERIFIED: skip if the assets are built elsewhere; Node 22 in CI
 ```
-`composer.lock` is the same as on the old release, so `composer install` should report nothing to change.
+`composer install` updates packages and adds new ones, among them `nothing-to-do/hub-client` from `https://github.com/Nburi/hub-client`
+(public, no key needed; the server must reach GitHub).
 
 **9. Look before you migrate**
 ```bash
-php artisan migrate --pretend | head -60          # the schema SQL; the DATA migrations 1, 17, 20 print little (they read rows)
+php artisan migrate --pretend | head -60          # the schema SQL; the DATA migrations 1, 17, 20, 22, 28 and 40 print little (they read rows)
 ```
-**10. Migrate** (all 21 run in one batch; the next `migrate:rollback` undoes exactly this batch)
+**10. Migrate** (all 41 run in one batch; the next `migrate:rollback` undoes exactly this batch)
 ```bash
 php artisan migrate --force
-php artisan migrate:status | tail -25               # all Ran, same batch number
+php artisan migrate:status | tail -45               # all Ran, the 41 new ones with the same batch number
 ```
 **11. Counts and fingerprint after migrate, before the craft ideas**
 ```bash
 php artisan app:rehearsal-snapshot after --user=<your email>
 php artisan app:rehearsal-compare before after \
   --same=tasks.deadline:tasks.hard_deadline --same=tasks.due_date:tasks.soft_deadline \
-  --ignore=tasks.list --ignore=tasks.project_id --ignore=event_categories.task_source --ignore=event_categories.linked_text
+  --ignore=tasks.list --ignore=tasks.project_id --ignore=event_categories.task_source --ignore=event_categories.linked_text \
+  --ignore=help_articles.content --ignore=help_articles.updated_at
 ```
-Expected: "Nothing lost". `tasks.list` changes on purpose (migration 1) and `tasks.project_id` for the tasks of
+Expected: "Nothing lost". The help articles change on purpose (migration 40); without the last two flags the command ends with
+"2 problem(s). Do not release this migration." `tasks.list` changes on purpose (migration 1) and `tasks.project_id` for the tasks of
 converted groups (migration 17). If the compare names anything else, stop and go to section 7.
 (`--ignore=tasks.project_id` was **not** exercised with a mixed group in the rehearsal fixtures; the production copy shows it.)
 
@@ -273,7 +300,7 @@ php artisan optimize                 # config, events, routes and views cached (
 - Start and finish a session on the board (pomodoro engine).
 - `/profile/export` (data export of your own account) downloads.
 - `/app/admin/errors` (error log) shows nothing new except what you caused.
-- `php artisan schedule:list` shows the eleven commands; `php artisan schedule:test` is not needed.
+- `php artisan schedule:list` shows the thirteen commands; `php artisan schedule:test` is not needed.
 - A push test from Settings reaches your phone (VAPID keys are right).
 
 **17. Open it**
@@ -300,9 +327,9 @@ files is the full before/after list. Rules for what must and must not change:
 | `projects` | before **+ mixed groups** (the NOTE `groups with open tasks in several lists` of the preflight) |
 | `craft_idea_copies` | equals `craft_ideas` after step 12 |
 | `notes` | non-blank `projects.brainstorm` after step 10 **+** non-blank `group_notes` of groups that are still groups (see SQL below) |
-| `areas`, `category_area`, `evenings`, `pomodoro_sessions`, `crunch_alerts`, `project_stages` | 0 (new, empty). Later they fill by use. |
+| `areas`, `category_area`, `evenings`, `pomodoro_sessions`, `crunch_alerts`, `project_stages`, `hub_reports` | 0 (new, empty). Later they fill by use. |
 | `tags`, `note_tag` | filled from `#tags` in the copied notes |
-| `migrations` | before + 21 |
+| `migrations` | before + 41 |
 | `sessions`, `cache`, `jobs` | not compared (volatile) |
 
 The SQL that backs the rules. Run it before and after (SQLite and MariaDB/MySQL); keep the numbers next to the backup.
@@ -341,7 +368,7 @@ After that, prefer to fix forward.
 |---|---|---|
 | Before step 10 (nothing migrated) | Leave maintenance mode. | `php artisan up` (nothing else changed; if the code was already deployed, `git checkout <PREV_RELEASE>` and rebuild, below) |
 | Steps 10–16, still in maintenance mode | **Option A (cleanest): restore the backup.** Exact, loses nothing because nobody wrote. | SQLite: `cp <BACKUP_DIR>/<STAMP>/database.sqlite <DB_FILE>`. MySQL: `mysql -u <DB_USER> -p <DB_NAME> < <BACKUP_DIR>/<STAMP>/database.sql` (the dump drops and recreates its tables by default; **`UNVERIFIED`** for your dump options). |
-| | **Option B: roll the batch back.** Only if a restore is not possible. | `php artisan migrate:rollback --force` (undoes all 21 if they are one batch: check `migrate:status` first). Then restore what migration 1 moved: `UPDATE tasks SET list = 'projects' WHERE id IN (<ids from projects-list-task-ids.txt>);`. Craft ideas copied in step 12 stay as tasks in `later` (`down` of migration 12 does not delete them): delete them by id from `craft_idea_copies` **before** the rollback if they must go. |
+| | **Option B: roll the batch back.** Only if a restore is not possible. | `php artisan migrate:rollback --force` (undoes all 41 if they are one batch: check `migrate:status` first). Then restore what migration 1 moved: `UPDATE tasks SET list = 'projects' WHERE id IN (<ids from projects-list-task-ids.txt>);`. Craft ideas copied in step 12 stay as tasks in `later` (`down` of migration 12 does not delete them): delete them by id from `craft_idea_copies` **before** the rollback if they must go. |
 | After `up`, with new writes | **Restore the backup, and accept losing everything written since** (tell the users), or fix forward. Do not roll the migrations back: that drops the tables with the users' new data (areas, evenings, notes, project stages, sessions) and a mixed group's project. | as above |
 
 Landing page and tour: set `APP_SWITCHED=false` (or remove the line) and run `php artisan optimize` to send everybody

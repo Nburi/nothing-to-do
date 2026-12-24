@@ -17,6 +17,9 @@ Niels' round 2 decisions (`docs/steps/timezones.md`).
 - New: hub-client 0.3. Signing out in the nothing-to-do hub ends the person's web sessions here too („Überall
   abmelden“); API and MCP tokens stay. A finished deadline stays in the hub, ticked off.
 - Fixed: the last two tap targets under 44 px on the phone; a zone save without an answer says so.
+- Docs (2026-12-24): `docs/deployment.md`, tick lists for the server, the first deploy, every update, the check afterwards
+  and connecting the hub. `docs/RELEASE_RUNBOOK.md` is up to date again: 41 migrations instead of 21, new packages, the
+  worker, and two more flags for the compare in step 11, which would have stopped the night with a false alarm.
 
 ## 2.7.0_1 (2026-12-17)
 

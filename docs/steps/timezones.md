@@ -89,7 +89,7 @@ content rewrite before the release (or unpublishing what no longer exists).
   and the next page load of a signed-out session land on the sign-in page.
 - API and MCP tokens stay: they are the person's own connections (Kurzbefehle, Claude), not a browser on a shared
   computer. Sessions end per person (the hub always sends `sub`).
-- The manifest announces `auth.backchannel_logout_uri`. After deploying, press „Aktualisieren" for nothing-to-do in
+- The manifest announces `auth.backchannel_logout_uri`. After deploying, press „Neu laden“ for nothing-to-do in
   the hub. `CACHE_STORE` must be shared by all processes (database, as now; never `array`); `HUB_URL` must equal the
   hub's `APP_URL`.
 - `dated-item.done` is in the 0.3 schemas: a finished deadline is now an upsert with `done: true` (item 6).

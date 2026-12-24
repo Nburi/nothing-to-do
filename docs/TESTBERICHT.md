@@ -375,4 +375,4 @@ screenshot comes out, Claude **stops and tells Niels**, and the affected rows mo
 | C241 | MUSS | R9 | On prod after the release: the migration's log line says which Hilfe-Center articles changed or were skipped. |  |
 | C242 | SOLLTE | R1 | Woche at 390 px: the day strip with ‹ › (9 targets, 396 px needed). Keep or move ‹ › next to the range? |  |
 | C243 | KANN | R7 | After SDK 0.3 is in: tick off a task with a deadline, it stays in the hub ticked off. |  |
-| C244 | MUSS | R7 | After the hub sends logouts: sign in to nothing-to-do through the hub on two devices, sign out in the hub; both nothing-to-do tabs land on the sign-in page at the next tap, the Kurzbefehle and Claude keep working. Before: „Aktualisieren“ in the hub. |  |
+| C244 | MUSS | R7 | After the hub sends logouts: sign in to nothing-to-do through the hub on two devices, sign out in the hub; both nothing-to-do tabs land on the sign-in page at the next tap, the Kurzbefehle and Claude keep working. Before: „Neu laden“ on the app's page in the hub. |  |
