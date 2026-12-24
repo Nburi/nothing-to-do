@@ -340,6 +340,7 @@ class McpScheduleTest extends TestCase
 
     public function test_pause_list_and_unpause_a_day_inside_a_range(): void
     {
+        $this->travelTo('2026-12-28 10:00:00'); // a pause that is over is no longer listed
         $user = User::factory()->create();
         $this->tool($user, 'create_week_plan_block', ['kind' => 'appointment', 'title' => 'Schule', 'color' => 'ink', 'start_time' => '08:00', 'end_time' => '09:00', 'days' => [1, 2, 3, 4, 5, 6, 7]]);
 
