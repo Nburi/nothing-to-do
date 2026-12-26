@@ -25,6 +25,7 @@
         },
     }"
     @captured.window="typed = ''; forced = null"
+    @quick-capture-close.window="$store.quickCapture.hide()"
     @quick-capture-opened.window="typed = $event.detail?.title ?? ''; forced = null"
     x-show="$store.quickCapture.open"
     x-cloak
@@ -42,7 +43,7 @@
     ></div>
 
     <div
-        class="relative w-full max-w-lg overflow-hidden rounded-card border border-line bg-surface shadow-map"
+        class="relative max-h-[80dvh] w-full max-w-lg overflow-y-auto rounded-card border border-line bg-surface shadow-map"
         x-trap.noscroll="$store.quickCapture.open"
         @keydown.escape.window="$store.quickCapture.hide()"
         x-transition:enter="transition ease-tactile duration-200"
@@ -137,13 +138,9 @@
 
                     {{-- Duration is narrower than deadline/due above: Inbox writes a Task
                          too, but it's untriaged and out of the Planer's scope. --}}
-                    <div x-show="$wire.target !== 'inbox'" style="display: none;" class="mt-3 max-w-[9rem]">
+                    <div x-show="$wire.target !== 'inbox' || $wire.projectId" style="display: none;" class="mt-3 max-w-[9rem]">
                         <label for="qc-duration" class="mb-1 block text-[11px] font-medium text-ink-faint">Geschätzte Dauer (Min.)</label>
                         <input id="qc-duration" type="number" min="1" max="600" step="1" wire:model="duration" placeholder="z. B. 25" class="w-full rounded-card border-line bg-paper text-sm text-ink placeholder:text-ink-faint focus:border-overprint focus:ring-0" />
-                    </div>
-
-                    <div class="mt-3">
-                        @include('livewire.partials.notes-editor', ['fieldName' => 'notes', 'htmlProperty' => 'notesHtml', 'idPrefix' => 'qc'])
                     </div>
                 </div>
 
@@ -226,6 +223,75 @@
                         <label for="qc-group-duration" class="mb-1 block text-[11px] font-medium text-ink-faint">Geschätzte Dauer (Min.)</label>
                         <input id="qc-group-duration" type="number" min="1" max="600" step="1" wire:model="duration" placeholder="z. B. 25" class="w-full rounded-card border-line bg-paper text-sm text-ink placeholder:text-ink-faint focus:border-overprint focus:ring-0" />
                     </div>
+                </div>
+
+                {{-- What the edit sheet offers for every task, shared by the single-task
+                     targets and the group target. --}}
+                <div x-show="['inbox','todos','tasks','group'].includes($wire.target)" style="display: none;" class="mt-3 flex flex-col gap-3">
+                    @if ($this->projects->isNotEmpty())
+                        <div x-show="$wire.target !== 'group'">
+                            <span class="mb-1 block text-[11px] font-medium text-ink-faint" id="qc-project-label">Projekt</span>
+                            <div class="flex max-h-24 flex-wrap items-center gap-1.5 overflow-y-auto p-0.5" role="group" aria-labelledby="qc-project-label">
+                                <button
+                                    type="button"
+                                    wire:click="$set('projectId', null)"
+                                    @class([
+                                        'rounded-full border px-3 py-1 text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-overprint',
+                                        'border-forest bg-forest text-white' => $projectId === null,
+                                        'border-line bg-paper text-ink-soft hover:border-ink-faint/60 hover:text-ink' => $projectId !== null,
+                                    ])
+                                    aria-pressed="{{ $projectId === null ? 'true' : 'false' }}"
+                                >Kein Projekt</button>
+                                @foreach ($this->projects as $project)
+                                    <button
+                                        type="button"
+                                        wire:key="qc-project-{{ $project->id }}"
+                                        wire:click="$set('projectId', {{ $project->id }})"
+                                        @class([
+                                            'max-w-[16ch] truncate rounded-full border px-3 py-1 text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-overprint',
+                                            'border-forest bg-forest text-white' => $projectId === $project->id,
+                                            'border-line bg-paper text-ink-soft hover:border-ink-faint/60 hover:text-ink' => $projectId !== $project->id,
+                                        ])
+                                        aria-pressed="{{ $projectId === $project->id ? 'true' : 'false' }}"
+                                    >{{ $project->name }}</button>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    <div>
+                        <span class="mb-1 block text-[11px] font-medium text-ink-faint" id="qc-repeat-label">Wiederholen</span>
+                        <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-labelledby="qc-repeat-label">
+                            @foreach (['' => 'Nie'] + \App\Models\Task::REPEAT_RULES as $ruleKey => $ruleLabel)
+                                <button
+                                    type="button"
+                                    role="radio"
+                                    :aria-checked="($wire.repeatRule ?? '') === @js($ruleKey)"
+                                    @click="$wire.set('repeatRule', @js($ruleKey) || null, false)"
+                                    class="rounded-full border px-3 py-1 text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-overprint"
+                                    :class="($wire.repeatRule ?? '') === @js($ruleKey) ? 'border-forest bg-forest-soft font-medium text-forest' : 'border-line text-ink-soft hover:text-ink'"
+                                >{{ $ruleLabel }}</button>
+                            @endforeach
+                        </div>
+                        <p x-show="$wire.repeatRule" style="display: none;" class="mt-1.5 text-xs text-ink-faint">
+                            Sobald du sie erledigst, entsteht die nächste automatisch.
+                        </p>
+                    </div>
+
+                    @include('livewire.partials.notes-editor', ['fieldName' => 'notes', 'htmlProperty' => 'notesHtml', 'idPrefix' => 'qc'])
+
+                    @if (auth()->user()->planner_enabled)
+                        <button
+                            type="button"
+                            x-show="['todos','tasks'].includes($wire.target) || ($wire.target === 'inbox' && $wire.projectId) || ($wire.target === 'group' && $wire.groupList !== 'inbox')"
+                            style="display: none;"
+                            wire:click="saveAndSplit"
+                            class="flex w-full items-center gap-2.5 rounded-card border border-dashed border-line px-3 py-2 text-left text-sm text-ink-soft transition hover:border-forest/40 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-overprint"
+                        >
+                            <svg class="h-4 w-4 flex-none" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h4M9.5 4h4M2.5 8h11M2.5 12h2M7 12h2M11.5 12h2"/></svg>
+                            <span class="min-w-0 flex-1">Erfassen und auf mehrere Tage aufteilen …</span>
+                        </button>
+                    @endif
                 </div>
 
                 <div x-show="$wire.target === 'project'" style="display: none;">
@@ -376,6 +442,12 @@
                     <span class="text-signal">{{ $message }}</span>
                 @enderror
                 @error('notes')
+                    <span class="text-signal">{{ $message }}</span>
+                @enderror
+                @error('repeatRule')
+                    <span class="text-signal">{{ $message }}</span>
+                @enderror
+                @error('projectId')
                     <span class="text-signal">{{ $message }}</span>
                 @enderror
                 @error('whereToBegin')
