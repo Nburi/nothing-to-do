@@ -25,7 +25,7 @@ use Laravel\Sanctum\HasApiTokens;
     'timezone_offset', 'timezone_auto_dst',
     'prepare_time_of_day', 'prepare_reminder_mode', 'prepare_reminder_time',
     'prepared_on', 'prepare_reminder_sent_on', 'prepare_prompt_dismissed_on',
-    'day_preview_seen_on',
+    'day_preview_seen_on', 'day_preview_auto_open',
     'notify_day_preview', 'day_preview_notification_time', 'day_preview_notification_sent_on',
     'reminder_evening_time', 'reminder_morning_time', 'reminder_smart_timing',
     'emergency_project_id',
@@ -62,6 +62,7 @@ class User extends Authenticatable
     protected $attributes = [
         'is_admin' => false,
         'show_presence' => true,
+        'day_preview_auto_open' => false,
         'deadline_preview_enabled' => true,
         'homework_preview_enabled' => true,
         'daily_task_goal' => 5,
@@ -452,6 +453,20 @@ class User extends Authenticatable
         return $this->day_preview_seen_on?->toDateString() === $this->localToday()->toDateString();
     }
 
+    /**
+     * Where "open the app" leads: the Tagesüberblick on the day's first start for
+     * whoever opted in, the chosen landing page otherwise. Only the app's entry
+     * points ask this — a deep link or notification is never redirected.
+     */
+    public function startRouteName(): string
+    {
+        if ($this->day_preview_auto_open && ! $this->needsOnboarding() && ! $this->hasSeenDayPreviewToday()) {
+            return 'today';
+        }
+
+        return $this->defaultLandingRouteName();
+    }
+
     public function markDayPreviewSeen(): void
     {
         $this->update(['day_preview_seen_on' => $this->localToday()]);
@@ -591,6 +606,7 @@ class User extends Authenticatable
             'prepare_reminder_sent_on' => 'date',
             'prepare_prompt_dismissed_on' => 'date',
             'day_preview_seen_on' => 'date',
+            'day_preview_auto_open' => 'boolean',
             'notify_day_preview' => 'boolean',
             'reminder_smart_timing' => 'boolean',
             'day_preview_notification_sent_on' => 'date',

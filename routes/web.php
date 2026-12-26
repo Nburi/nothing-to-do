@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return auth()->check()
-        ? redirect()->route(auth()->user()->defaultLandingRouteName())
+        ? redirect()->route(auth()->user()->startRouteName())
         : view('welcome');
 })->name('home');
 
@@ -227,7 +227,7 @@ Route::get('/docs/mcp', function () {
 // the board for a guest hitting this URL directly (matches the previous
 // static redirect's behavior — /app itself bounces a guest on to login).
 Route::get('/dashboard', function () {
-    return redirect()->route(auth()->check() ? auth()->user()->defaultLandingRouteName() : 'app');
+    return redirect()->route(auth()->check() ? auth()->user()->startRouteName() : 'app');
 })->name('dashboard');
 
 Route::middleware('auth')->group(function () {

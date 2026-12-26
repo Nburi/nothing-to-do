@@ -83,6 +83,8 @@ class Settings extends Component
 
     public bool $notifyStreakRisk = false;
 
+    public bool $dayPreviewAutoOpen = false;
+
     public bool $notifyDayPreview = false;
 
     public string $dayPreviewNotificationTime = '07:30';
@@ -147,6 +149,7 @@ class Settings extends Component
         $this->notifyDailyReminder = (bool) $user->notify_daily_reminder;
         $this->dailyReminderTime = $user->daily_reminder_time ?? '19:00';
         $this->notifyStreakRisk = (bool) $user->notify_streak_risk;
+        $this->dayPreviewAutoOpen = (bool) $user->day_preview_auto_open;
         $this->notifyDayPreview = (bool) $user->notify_day_preview;
         $this->dayPreviewNotificationTime = $user->day_preview_notification_time ?? '07:30';
         $this->reminderEveningTime = $user->reminder_evening_time ?? '19:00';
@@ -324,6 +327,13 @@ class Settings extends Component
         $user = auth()->user();
         $user->update(['notify_streak_risk' => ! $user->notify_streak_risk]);
         $this->notifyStreakRisk = (bool) $user->notify_streak_risk;
+    }
+
+    public function toggleDayPreviewAutoOpen(): void
+    {
+        $user = auth()->user();
+        $user->update(['day_preview_auto_open' => ! $user->day_preview_auto_open]);
+        $this->dayPreviewAutoOpen = (bool) $user->day_preview_auto_open;
     }
 
     /** Morning push ("Dein Tag ist bereit") once dayPreviewNotificationTime has passed — see App\Console\Commands\SendDayPreviewNotifications. */

@@ -25,6 +25,141 @@ class DayPreviewTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_ticking_a_task_keeps_it_listed_and_can_be_undone(): void
+    {
+        Carbon::setTestNow('2026-09-17 09:00:00');
+        $user = User::factory()->create(['timezone_offset' => 0]);
+        $task = Task::factory()->for($user)->today()->create(['today_date' => '2026-09-17', 'deadline' => '2026-09-17']);
+        $this->actingAs($user);
+
+        $page = Livewire::test(DayPreview::class)->call('toggleTask', $task->id);
+
+        $this->assertTrue($task->fresh()->is_completed);
+        $this->assertSame(0, $page->instance()->today()['count']);
+        $this->assertTrue($page->instance()->today()['items'][0]['done']);
+        $this->assertTrue($page->instance()->due()['items'][0]['done']);
+        $page->assertDontSee('Jetzt vorbereiten')->call('toggleTask', $task->id);
+        $this->assertFalse($task->fresh()->is_completed);
+    }
+
+    public function test_ticking_homework_keeps_it_listed(): void
+    {
+        Carbon::setTestNow('2026-09-17 09:00:00');
+        $user = User::factory()->create(['timezone_offset' => 0]);
+        $entry = AgendaEntry::factory()->for($user)->homework()->create(['date' => '2026-09-17']);
+        $this->actingAs($user);
+
+        $page = Livewire::test(DayPreview::class)->call('toggleAgenda', $entry->id);
+
+        $this->assertTrue($entry->fresh()->isDoneFor($user));
+        $this->assertSame(0, $page->instance()->agenda()['count']);
+        $this->assertTrue($page->instance()->agenda()['items'][0]['done']);
+    }
+
+    public function test_flagging_for_today_moves_an_inbox_task_out_of_the_inbox(): void
+    {
+        Carbon::setTestNow('2026-09-17 09:00:00');
+        $user = User::factory()->create(['timezone_offset' => 0]);
+        $task = Task::factory()->for($user)->create(['list' => 'inbox', 'due_date' => '2026-09-15']);
+        $this->actingAs($user);
+
+        Livewire::test(DayPreview::class)->call('flagToday', $task->id);
+
+        $task->refresh();
+        $this->assertTrue($task->is_today);
+        $this->assertSame('tasks', $task->list);
+        $this->assertSame('2026-09-17', $task->today_date->toDateString());
+    }
+
+    public function test_all_overdue_can_be_flagged_at_once_but_project_tasks_stay_out(): void
+    {
+        Carbon::setTestNow('2026-09-17 09:00:00');
+        $user = User::factory()->create(['timezone_offset' => 0]);
+        $soft = Task::factory()->for($user)->create(['due_date' => '2026-09-15']);
+        $hard = Task::factory()->for($user)->create(['deadline' => '2026-09-15']);
+        $soon = Task::factory()->for($user)->create(['due_date' => '2026-09-19']);
+        $inProject = Task::factory()->for($user)->create(['project_id' => Project::factory()->for($user)->create()->id, 'list' => 'projects', 'due_date' => '2026-09-15']);
+        $this->actingAs($user);
+
+        Livewire::test(DayPreview::class)->call('flagOverdueToday');
+
+        $this->assertTrue($soft->fresh()->is_today);
+        $this->assertTrue($hard->fresh()->is_today);
+        $this->assertFalse($soon->fresh()->is_today);
+        $this->assertFalse($inProject->fresh()->is_today);
+    }
+
+    public function test_tomorrow_moves_a_soft_date_but_never_a_deadline(): void
+    {
+        Carbon::setTestNow('2026-09-17 09:00:00');
+        $user = User::factory()->create(['timezone_offset' => 0]);
+        $soft = Task::factory()->for($user)->today()->create(['due_date' => '2026-09-15']);
+        $hard = Task::factory()->for($user)->create(['deadline' => '2026-09-15']);
+        $this->actingAs($user);
+
+        Livewire::test(DayPreview::class)->call('moveToTomorrow', $soft->id)->call('moveToTomorrow', $hard->id);
+
+        $this->assertSame('2026-09-18', $soft->fresh()->due_date->toDateString());
+        $this->assertFalse($soft->fresh()->is_today);
+        $this->assertSame('2026-09-15', $hard->fresh()->deadline->toDateString());
+        $this->assertNull($hard->fresh()->due_date);
+    }
+
+    public function test_another_users_task_cannot_be_touched(): void
+    {
+        $user = User::factory()->create(['timezone_offset' => 0]);
+        $foreign = Task::factory()->create();
+        $this->actingAs($user);
+
+        foreach (['toggleTask', 'flagToday', 'moveToTomorrow'] as $action) {
+            Livewire::test(DayPreview::class)->call($action, $foreign->id)->assertStatus(404);
+        }
+
+        $this->assertFalse($foreign->fresh()->is_completed);
+        $this->assertFalse($foreign->fresh()->is_today);
+    }
+
+    public function test_auto_open_is_off_by_default(): void
+    {
+        $user = User::factory()->create(['onboarding_completed_at' => now()]);
+        $this->assertFalse($user->day_preview_auto_open);
+
+        $this->actingAs($user)->get('/')->assertRedirect(route('app'));
+    }
+
+    public function test_auto_open_shows_the_briefing_on_the_first_start_of_the_day_only(): void
+    {
+        Carbon::setTestNow('2026-09-17 09:00:00');
+        $user = User::factory()->create(['timezone_offset' => 0, 'day_preview_auto_open' => true, 'onboarding_completed_at' => now()]);
+        $this->actingAs($user);
+
+        $this->get('/')->assertRedirect(route('today'));
+        $this->get('/dashboard')->assertRedirect(route('today'));
+        $this->get('/app')->assertOk();
+        $this->get('/app/today')->assertOk();
+        $this->get('/')->assertRedirect(route('app'));
+
+        Carbon::setTestNow('2026-09-18 07:00:00');
+        $this->get('/')->assertRedirect(route('today'));
+    }
+
+    public function test_auto_open_waits_for_onboarding(): void
+    {
+        $user = User::factory()->create(['day_preview_auto_open' => true, 'onboarding_completed_at' => null]);
+
+        $this->actingAs($user)->get('/')->assertRedirect(route('app'));
+    }
+
+    public function test_the_setting_is_toggled_in_settings(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        Livewire::test(\App\Livewire\Settings::class)->call('toggleDayPreviewAutoOpen')->assertSet('dayPreviewAutoOpen', true);
+
+        $this->assertTrue($user->fresh()->day_preview_auto_open);
+    }
+
     public function test_a_guest_is_redirected_to_login(): void
     {
         $this->get('/app/today')->assertRedirect('/login');
@@ -120,7 +255,7 @@ class DayPreviewTest extends TestCase
             ->assertDontSee('Vogelhaus bauen');
     }
 
-    public function test_due_items_are_bucketed_overdue_today_and_soon_and_cap_the_list(): void
+    public function test_due_items_are_bucketed_overdue_today_and_soon_and_all_listed(): void
     {
         Carbon::setTestNow('2026-09-17 09:00:00');
         $user = User::factory()->create(['timezone_offset' => 0]);
@@ -140,9 +275,8 @@ class DayPreviewTest extends TestCase
         $this->assertSame(6, $due['count']);
         $this->assertSame('overdue', $due['items'][0]['bucket']);
         $this->assertSame('today', $due['items'][1]['bucket']);
-        $this->assertTrue($due['hasMore']);
-        $this->assertSame(3, $due['moreCount']);
-        $page->assertSee('6')->assertSee('+3 weitere');
+        $this->assertSame(1, $due['overdue']);
+        $page->assertSee('Bald D')->assertSee('1 überfällig')->assertSee('Alle Überfälligen auf heute');
     }
 
     public function test_hides_the_schedule_card_when_the_module_is_hidden(): void

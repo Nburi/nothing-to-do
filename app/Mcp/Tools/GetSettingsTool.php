@@ -71,6 +71,7 @@ class GetSettingsTool extends McpTool
                 'reminder_morning_time' => $user->reminder_morning_time ?? '07:00',
                 'reminder_smart_timing' => (bool) ($user->reminder_smart_timing ?? true),
             ],
+            'day_preview_auto_open' => (bool) $user->day_preview_auto_open,
             'deadline_preview_enabled' => (bool) $user->deadline_preview_enabled,
             'deadline_preview_days' => (int) $user->deadline_preview_days,
             'homework_preview_enabled' => (bool) $user->homework_preview_enabled,

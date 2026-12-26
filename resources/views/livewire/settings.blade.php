@@ -159,6 +159,35 @@
             </p>
         </div>
 
+        {{-- Tagesüberblick: opens by itself on the day's first app start (User::startRouteName()) --}}
+        <div id="day-preview" class="flex items-center gap-4 rounded-card border border-line bg-surface p-5 shadow-map sm:p-8">
+            <div class="min-w-0 flex-1">
+                <h3 class="mb-1 text-base font-medium text-ink">Tagesüberblick beim Start</h3>
+                <p class="text-sm leading-relaxed text-ink-soft">
+                    Zeigt den Überblick, wenn du nothing-to-do am Tag zum ersten Mal startest. Links und
+                    Benachrichtigungen führen weiterhin direkt an ihr Ziel.
+                </p>
+            </div>
+            <button
+                type="button"
+                role="switch"
+                aria-checked="{{ $dayPreviewAutoOpen ? 'true' : 'false' }}"
+                aria-label="Tagesüberblick beim ersten Start am Tag öffnen"
+                wire:click="toggleDayPreviewAutoOpen"
+                @class([
+                    'relative h-6 w-11 flex-none rounded-full transition hit-area',
+                    'bg-forest' => $dayPreviewAutoOpen,
+                    'bg-line' => ! $dayPreviewAutoOpen,
+                ])
+            >
+                <span @class([
+                    'absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all',
+                    'left-[1.375rem]' => $dayPreviewAutoOpen,
+                    'left-0.5' => ! $dayPreviewAutoOpen,
+                ])></span>
+            </button>
+        </div>
+
         {{-- Listen-Konzept — which mental model the board renders through (see
              App\Services\ListConcepts). Signature moment: each available pill
              previews the user's own real, currently active tasks — not mock

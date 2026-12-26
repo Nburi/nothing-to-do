@@ -1935,7 +1935,7 @@ A small, deliberately narrow bridge between two systems this app otherwise keeps
 
 ### Tagesüberblick (built)
 
-A read-only "here's your day" page (`App\Livewire\DayPreview`, `/app/today`, `route('today')`) reached via a
+A "here's your day" page (`App\Livewire\DayPreview`, `/app/today`, `route('today')`) reached via a
 silent dot on its own header icon rather than a screen you have to remember to open — deliberately not in
 `AppModules::CATALOG` (same "always reachable" precedent as the Board/Settings themselves), and deliberately
 its own page rather than an overlay/toast, per an explicit product decision made while planning it.
@@ -1952,17 +1952,19 @@ its own page rather than an overlay/toast, per an explicit product decision made
   the same simplification `TaskSuggestor`/`DayPlanner`/the MCP server's `get_board` already make. Every read
   is concept-agnostic (ignores `tasks.list`) and module-aware (`AppModules::isVisible()` gates the Zeitplan
   card and the Agenda tile; a hidden module's tile disappears entirely, never a "0" or empty card).
-- **Content**: a full-width "Zeitplan heute" card (today's blocks, capped with "+N weitere"), a Fällig tile
-  (overdue/today/soon, merging Task deadlines and Agenda homework/exams — capped, real item rows with a
-  small colour-coded icon swatch each, not a bare pill+text line), a Für-heute tile listing flagged tasks —
-  replaced by a "Jetzt vorbereiten" link into Vorbereitung the moment nothing is flagged (the Fällig tile
-  stays real either way, including a genuine "0" — that's honest good news, not the same as an empty list),
-  an Agenda tile (upcoming homework, hidden entirely when empty or the module's off), a Bastelidee tile
-  (only when today has no flagged tasks — a deliberately simple trigger, not real schedule-capacity math),
-  and a Tagesziel ring. **Every tile is a real `wire:navigate` link** to its source page (Fällig/Für-heute →
-  Board, Agenda → Agenda, Bastelidee → Bastelideen, Tagesziel → Fortschritt) — found missing on this
-  feature's own Runde-0 requirements pass (only the Zeitplan card had a link at first) and fixed the same
-  session.
+- **Content**: **"Für heute"** leads as the highlighted card and lists every flagged task, tickable in place
+  (ticked ones stay, struck through; empty → a "Jetzt vorbereiten" link into Vorbereitung). Below it small
+  cards: Fällig (count + overdue count), Agenda (hidden when empty or the module's off), Nicht vergessen,
+  Bastelidee (only when nothing is flagged today), Tagesziel; then "Zeitplan heute". **Fällig and Agenda open a
+  sheet** (`components/day-sheet.blade.php`, always rendered and toggled by Alpine, so no round trip) with
+  *every* entry; rows are `partials/day-preview-row.blade.php`.
+- **Actions** (`App\Livewire\DayPreview`, ticking via the `ManagesDeadlineItems` trait): tick/untick,
+  "Heute" (an Inbox task moves to Tasks; never a project task), "Alle Überfälligen auf heute", and "Morgen",
+  which only moves a soft Wunschtermin — **a hard deadline is never pushed**. `$tickedTasks`/`$tickedAgenda`
+  keep just-ticked rows listed so a mis-tap can be undone.
+- **Auto-open (opt-in)** — `users.day_preview_auto_open` (default false; Settings → Allgemein, also MCP
+  `update_settings`). `User::startRouteName()` sends `/` and `/dashboard` here on the day's first start, never
+  before onboarding. Only those entry points ask it: deep links and notifications are never redirected.
 - **Notfallmodus replaces all of the above** with a roadmap card: `DayPreviewData::emergency()` builds one
   ordered node list from the project's real completed tasks (by `completed_at`, a genuine sequence, not an
   anonymous count) followed by its real remaining active tasks, each tagged `done`/`current`/`upcoming`; a
