@@ -30,6 +30,7 @@ class UpdateSettingsTool extends McpTool
             'daily_reminder_time' => ['rules' => self::TIME, 'schema' => ['type' => 'string', 'description' => 'HH:MM of that reminder.']],
             'notify_streak_risk' => ['rules' => ['boolean'], 'schema' => ['type' => 'boolean', 'description' => 'Push at 21:00 when a streak is at risk.']],
             // Tagesüberblick
+            'day_preview_auto_open' => ['rules' => ['boolean'], 'schema' => ['type' => 'boolean', 'description' => 'Open the Tagesüberblick on the first app start of the day.']],
             'notify_day_preview' => ['rules' => ['boolean'], 'schema' => ['type' => 'boolean', 'description' => 'Daily morning push summarising the day.']],
             'day_preview_notification_time' => ['rules' => self::TIME, 'schema' => ['type' => 'string', 'description' => 'HH:MM of that push.']],
             // Erinnerungen ("Nicht vergessen")

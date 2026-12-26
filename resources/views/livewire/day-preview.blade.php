@@ -1,7 +1,6 @@
-{{-- Tagesüberblick — read-only, no wire: mutations on this page at all. Every
-     number here is a fresh live read (App\Services\DayPreviewData), same
-     "never a frozen snapshot" convention Fortschritt's own numbers follow. --}}
-<div class="mx-auto max-w-xl px-4 py-8 sm:px-6">
+{{-- Tagesüberblick. Every number is a fresh live read (App\Services\DayPreviewData). "Für heute"
+     leads; the other cards open a sheet with every entry, where tasks can be ticked and re-planned. --}}
+<div class="mx-auto max-w-xl px-4 py-8 sm:px-6" x-data="{ sheet: null }" @keydown.escape.window="sheet = null">
 
     <div class="flex items-start justify-between gap-3">
         <div>
@@ -61,101 +60,35 @@
             </div>
         </div>
     @else
-        @if ($this->schedule['visible'] && count($this->schedule['blocks']) > 0)
-            <div class="mt-6 rounded-card border border-line bg-surface p-4 shadow-map">
-                <div class="flex items-center justify-between">
-                    <p class="text-[11px] font-semibold uppercase tracking-wide text-ink-soft">Zeitplan heute</p>
-                    <a href="{{ route('schedule') }}" wire:navigate class="hit-area text-[11px] font-medium text-ink-soft transition hover:text-ink">Öffnen →</a>
-                </div>
-                <div class="mt-2">
-                    @foreach ($this->schedule['blocks'] as $block)
-                        @php
-                            $barClass = match ($block['token']) {
-                                'forest' => 'bg-forest',
-                                'overprint' => 'bg-overprint',
-                                'signal' => 'bg-signal',
-                                'ink-faint' => 'bg-ink-faint/50',
-                                'ink' => 'bg-ink-faint',
-                                default => 'bg-contour',
-                            };
-                        @endphp
-                        <div class="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0">
-                            <span class="{{ $barClass }} h-8 w-[3px] flex-none rounded-full"></span>
-                            <span class="min-w-0 flex-1">
-                                <span class="block truncate text-[13.5px] font-medium text-ink">{{ $block['title'] }}</span>
-                                <span class="block text-[11.5px] text-ink-soft">{{ $block['time'] }}</span>
-                            </span>
-                        </div>
-                    @endforeach
-                </div>
-                @if ($this->schedule['hasMore'])
-                    <p class="mt-2 text-[11.5px] text-ink-soft">+{{ $this->schedule['moreCount'] }} weitere</p>
+        <section aria-labelledby="day-today" class="mt-6 rounded-2xl border-2 border-forest bg-surface px-4 pb-1.5 pt-3 shadow-map">
+            <div class="flex items-baseline justify-between gap-3 pb-2">
+                <h2 id="day-today" class="text-xl font-bold text-forest">Für heute</h2>
+                @if (! $this->todayIsEmpty)
+                    <span class="tnum text-[13px] text-ink-soft">{{ $this->today['count'] > 0 ? $this->today['count'].' offen' : 'alles erledigt' }}</span>
                 @endif
             </div>
-        @endif
+            @foreach ($this->today['items'] as $row)
+                @include('livewire.partials.day-preview-row', ['row' => $row, 'action' => 'toggleTask', 'keyPrefix' => 'hero'])
+            @endforeach
+            @if ($this->todayIsEmpty)
+                <a href="{{ route('prepare') }}" wire:navigate class="block border-t border-line py-3 transition hover:opacity-80">
+                    <span class="block text-[15px] font-semibold text-forest">Jetzt vorbereiten →</span>
+                    <span class="block text-xs text-ink-soft">Für heute ist noch nichts geplant.</span>
+                </a>
+            @endif
+        </section>
 
         <div class="mt-4 grid grid-cols-2 gap-3">
 
-            <a href="{{ route('app') }}" wire:navigate class="block rounded-card border border-line bg-surface p-3.5 shadow-map transition hover:border-ink-faint/50">
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-ink-soft">Fällig</p>
-                <p @class([
-                    'tnum mt-0.5 text-[26px] font-semibold',
-                    'text-signal' => $this->due['count'] > 0,
-                    'text-ink' => $this->due['count'] === 0,
-                ])>{{ $this->due['count'] }}</p>
-
-                @if (count($this->due['items']) > 0)
-                    <div class="mt-1">
-                        @foreach ($this->due['items'] as $item)
-                            <div class="flex items-center gap-2 border-b border-line py-1.5 last:border-b-0">
-                                <span @class([
-                                    'flex h-5 w-5 flex-none items-center justify-center rounded-[7px]',
-                                    'bg-signal' => $item['bucket'] === 'overdue',
-                                    'bg-overprint' => $item['bucket'] === 'today',
-                                    'bg-ink-faint' => $item['bucket'] === 'soon',
-                                ])>
-                                    <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
-                                </span>
-                                <span class="min-w-0 flex-1">
-                                    <span class="block truncate text-[11.5px] font-medium text-ink">{{ $item['title'] }}</span>
-                                    <span @class([
-                                        'block text-[10px] font-semibold',
-                                        'text-signal' => $item['bucket'] === 'overdue',
-                                        'text-overprint' => $item['bucket'] === 'today',
-                                        'text-ink-soft' => $item['bucket'] === 'soon',
-                                    ])>{{ $item['tag'] }}</span>
-                                </span>
-                            </div>
-                        @endforeach
-                    </div>
-                    @if ($this->due['hasMore'])
-                        <p class="mt-1 text-[11px] text-ink-soft">+{{ $this->due['moreCount'] }} weitere</p>
-                    @endif
-                @endif
-            </a>
-
-            @if ($this->todayIsEmpty)
-                <a href="{{ route('prepare') }}" wire:navigate class="flex flex-col justify-center gap-1 rounded-card border border-dashed border-forest bg-forest-soft p-3.5 transition hover:opacity-90">
-                    <span class="text-[13px] font-semibold text-forest">Jetzt vorbereiten →</span>
-                    <span class="text-[11.5px] leading-snug text-ink-soft">Für heute ist noch nichts geplant.</span>
-                </a>
-            @else
-                <a href="{{ route('app') }}" wire:navigate class="block rounded-card border border-line bg-surface p-3.5 shadow-map transition hover:border-ink-faint/50">
-                    <p class="text-[11px] font-semibold uppercase tracking-wide text-ink-soft">Für heute</p>
-                    <p class="tnum mt-0.5 text-[26px] font-semibold text-ink">{{ $this->today['count'] }}</p>
-                    <div class="mt-1">
-                        @foreach ($this->today['items'] as $item)
-                            <div class="flex items-center gap-2 border-b border-line py-1.5 last:border-b-0">
-                                <svg class="h-4 w-4 flex-none text-ink-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
-                                <span class="truncate text-[11.5px] font-medium text-ink">{{ $item['title'] }}</span>
-                            </div>
-                        @endforeach
-                    </div>
-                    @if ($this->today['hasMore'])
-                        <p class="mt-1 text-[11px] text-ink-soft">+{{ $this->today['moreCount'] }} weitere</p>
-                    @endif
-                </a>
-            @endif
+            <button type="button" @click="sheet = 'due'" aria-haspopup="dialog" class="block rounded-card border border-line bg-surface p-3.5 text-left shadow-map transition hover:border-ink-faint/50 active:scale-[0.98]">
+                <span class="block text-[11px] font-semibold uppercase tracking-wide text-ink-soft">Fällig ›</span>
+                <span @class([
+                    'tnum mt-0.5 block text-[26px] font-semibold',
+                    'text-signal' => $this->due['overdue'] > 0,
+                    'text-ink' => $this->due['overdue'] === 0,
+                ])>{{ $this->due['count'] }}</span>
+                <span class="block text-[11.5px] text-ink-soft">{{ $this->due['overdue'] > 0 ? $this->due['overdue'].' überfällig' : 'nichts überfällig' }}</span>
+            </button>
 
             @if ($this->reminders)
                 {{-- "Nicht vergessen": opens the list instead of navigating — the sheet is global, not a page. --}}
@@ -180,25 +113,11 @@
                 </button>
             @endif
             @if ($this->agenda)
-                <a href="{{ route('agenda') }}" wire:navigate class="block rounded-card border border-line bg-surface p-3.5 shadow-map transition hover:border-ink-faint/50">
-                    <p class="text-[11px] font-semibold uppercase tracking-wide text-ink-soft">Agenda</p>
-                    <div class="mt-1.5">
-                        @foreach ($this->agenda['items'] as $item)
-                            <div class="flex items-center gap-2 border-b border-line py-1.5 last:border-b-0">
-                                <span class="flex h-5 w-5 flex-none items-center justify-center rounded-[7px] bg-forest">
-                                    <svg class="h-2.5 w-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5c3-1 5-1 8 0v13c-3-1-5-1-8 0V5z"/><path d="M20 5c-3-1-5-1-8 0v13c3-1 5-1 8 0V5z"/></svg>
-                                </span>
-                                <span class="min-w-0 flex-1">
-                                    <span class="block truncate text-[11.5px] font-medium text-ink">{{ $item['title'] }}</span>
-                                    <span class="block text-[10px] text-ink-soft">{{ $item['subject'] }} · {{ $item['dateLabel'] }}</span>
-                                </span>
-                            </div>
-                        @endforeach
-                    </div>
-                    @if ($this->agenda['hasMore'])
-                        <p class="mt-1 text-[11px] text-ink-soft">+{{ $this->agenda['moreCount'] }} weitere</p>
-                    @endif
-                </a>
+                <button type="button" @click="sheet = 'agenda'" aria-haspopup="dialog" class="block rounded-card border border-line bg-surface p-3.5 text-left shadow-map transition hover:border-ink-faint/50 active:scale-[0.98]">
+                    <span class="block text-[11px] font-semibold uppercase tracking-wide text-ink-soft">Agenda ›</span>
+                    <span class="tnum mt-0.5 block text-[26px] font-semibold text-ink">{{ $this->agenda['count'] }}</span>
+                    <span class="block text-[11.5px] text-ink-soft">Hausaufgaben offen</span>
+                </button>
             @endif
 
             @if ($this->craftIdea)
@@ -231,10 +150,72 @@
             </a>
 
         </div>
+
+        @if ($this->schedule['visible'] && count($this->schedule['blocks']) > 0)
+            <div class="mt-4 rounded-card border border-line bg-surface p-4 shadow-map">
+                <div class="flex items-center justify-between">
+                    <p class="text-[11px] font-semibold uppercase tracking-wide text-ink-soft">Zeitplan heute</p>
+                    <a href="{{ route('schedule') }}" wire:navigate class="hit-area text-[11px] font-medium text-ink-soft transition hover:text-ink">Öffnen →</a>
+                </div>
+                <div class="mt-2">
+                    @foreach ($this->schedule['blocks'] as $block)
+                        @php
+                            $barClass = match ($block['token']) {
+                                'forest' => 'bg-forest',
+                                'overprint' => 'bg-overprint',
+                                'signal' => 'bg-signal',
+                                'ink-faint' => 'bg-ink-faint/50',
+                                'ink' => 'bg-ink-faint',
+                                default => 'bg-contour',
+                            };
+                        @endphp
+                        <div class="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0">
+                            <span class="{{ $barClass }} h-8 w-[3px] flex-none rounded-full"></span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-[13.5px] font-medium text-ink">{{ $block['title'] }}</span>
+                                <span class="block text-[11.5px] text-ink-soft">{{ $block['time'] }}</span>
+                            </span>
+                        </div>
+                    @endforeach
+                </div>
+                @if ($this->schedule['hasMore'])
+                    <p class="mt-2 text-[11.5px] text-ink-soft">+{{ $this->schedule['moreCount'] }} weitere</p>
+                @endif
+            </div>
+        @endif
     @endif
 
-    <a href="{{ route('app') }}" wire:navigate class="mt-6 block rounded-card bg-forest px-4 py-3 text-center text-[15px] font-semibold text-white shadow-map transition hover:opacity-90">
+    <a href="{{ route(auth()->user()->defaultLandingRouteName()) }}" wire:navigate class="mt-6 block rounded-card bg-forest px-4 py-3 text-center text-[15px] font-semibold text-white shadow-map transition hover:opacity-90">
         Los geht's
     </a>
+
+    @unless ($this->emergency)
+        <x-day-sheet name="due" title="Fällig">
+            @if (collect($this->due['items'])->contains(fn ($i) => $i['bucket'] === 'overdue' && $i['canToday']))
+                <button type="button" wire:click="flagOverdueToday" wire:loading.attr="disabled" class="min-h-[2.75rem] w-full rounded-card bg-forest-soft text-sm font-semibold text-forest transition hover:opacity-90 disabled:opacity-50">Alle Überfälligen auf heute</button>
+            @endif
+            @foreach (['overdue' => ['Überfällig', 'text-signal'], 'today' => ['Heute', 'text-overprint'], 'soon' => ['Bald', 'text-ink-soft']] as $bucket => [$label, $tone])
+                @php $rows = array_filter($this->due['items'], fn ($i) => $i['bucket'] === $bucket); @endphp
+                @if ($rows)
+                    <h3 class="{{ $tone }} mb-1.5 mt-4 text-xs font-semibold uppercase tracking-wide">{{ $label }}</h3>
+                    @foreach ($rows as $row)
+                        @include('livewire.partials.day-preview-row', ['row' => $row, 'action' => $row['kind'] === 'agenda' ? 'toggleAgenda' : 'toggleTask', 'keyPrefix' => 'due'])
+                    @endforeach
+                @endif
+            @endforeach
+            @if ($this->due['items'] === [])
+                <p class="py-4 text-sm text-ink-soft">Nichts fällig. Schön.</p>
+            @endif
+        </x-day-sheet>
+
+        @if ($this->agenda)
+            <x-day-sheet name="agenda" title="Agenda">
+                @foreach ($this->agenda['items'] as $row)
+                    @include('livewire.partials.day-preview-row', ['row' => $row, 'action' => 'toggleAgenda', 'keyPrefix' => 'agenda'])
+                @endforeach
+                <a href="{{ route('agenda') }}" wire:navigate class="mt-3 block py-2 text-sm font-medium text-ink-soft transition hover:text-ink">Zur Agenda →</a>
+            </x-day-sheet>
+        @endif
+    @endunless
 
 </div>

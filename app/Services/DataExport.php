@@ -31,7 +31,7 @@ class DataExport
     public const FORMAT_VERSION = 1;
 
     private const SETTINGS = [
-        'daily_task_goal', 'timezone_offset', 'timezone_auto_dst', 'list_concept', 'default_page',
+        'daily_task_goal', 'timezone_offset', 'timezone_auto_dst', 'list_concept', 'default_page', 'day_preview_auto_open',
         'hidden_modules', 'header_badges', 'planner_enabled', 'prepare_time_of_day',
         'day_start_time', 'day_end_time', 'pomodoro_work', 'pomodoro_short_break',
         'pomodoro_long_break', 'pomodoro_long_every', 'pomodoro_autostart',

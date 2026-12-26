@@ -28,7 +28,7 @@ class DayPreviewData
     /** How many schedule blocks the Liste card shows before collapsing to "+N weitere". */
     public const SCHEDULE_CAP = 4;
 
-    /** How many rows a Fällig/Für-heute/Agenda tile shows before collapsing. */
+    /** How many rows the Nicht-vergessen tile shows before collapsing. */
     public const LIST_CAP = 3;
 
     /**
@@ -67,43 +67,69 @@ class DayPreviewData
      * merges for the Zeitplan's all-day strip, simplified here to real dates
      * only (no preview-offset lookahead, that's a Zeitplan-specific concept).
      *
-     * @return array{count: int, items: list<array{title: string, tag: string, bucket: string}>, hasMore: bool, moreCount: int}
+     * Uncapped: the tile shows the number, the sheet behind it shows every row.
+     * The two id lists keep what was just ticked off on the page listed (struck
+     * through), so a mis-tap can be undone where it happened.
+     *
+     * @param  list<int>  $keepTaskIds
+     * @param  list<int>  $keepAgendaIds
+     * @return array{count: int, overdue: int, items: list<array{id: int, kind: string, title: string, tag: string, bucket: string, done: bool, canToday: bool, canTomorrow: bool}>}
      */
-    public static function due(User $user): array
+    public static function due(User $user, array $keepTaskIds = [], array $keepAgendaIds = []): array
     {
         $today = $user->localToday();
         $soonCutoff = $today->copy()->addDays(Task::URGENCY_DAYS);
+        $bucketFor = fn ($date) => $date->toDateString() < $today->toDateString()
+            ? 'overdue'
+            : ($date->toDateString() === $today->toDateString() ? 'today' : 'soon');
         $items = collect();
 
-        Task::query()->forUser($user)->active()
+        Task::query()->forUser($user)
+            ->where(fn ($q) => $q->where('is_completed', false)->orWhereIn('id', $keepTaskIds))
             ->where(fn ($q) => $q->whereNotNull('deadline')->orWhereNotNull('due_date'))
             ->get()
-            ->each(function (Task $task) use ($items, $soonCutoff, $today) {
+            ->each(function (Task $task) use ($items, $soonCutoff, $bucketFor) {
                 $date = $task->effectiveDate();
 
                 if ($date === null || $date->greaterThan($soonCutoff)) {
                     return;
                 }
 
+                $bucket = $bucketFor($date);
+
                 $items->push([
+                    'id' => $task->id,
+                    'kind' => 'task',
                     'title' => $task->title,
                     'tag' => $task->effectiveDateLabel(),
-                    'bucket' => $task->isOverdue() ? 'overdue' : ($date->isSameDay($today) ? 'today' : 'soon'),
+                    'bucket' => $bucket,
+                    'done' => $task->is_completed,
+                    // A project's task lives on its project page, never in "Heute".
+                    'canToday' => ! $task->is_completed && ! $task->is_today && ! $task->isInProject(),
+                    // Only a soft Wunschtermin moves; a hard deadline is not ours to push.
+                    'canTomorrow' => ! $task->is_completed && $task->deadline === null && $bucket !== 'soon',
                     'sortDate' => $date,
                 ]);
             });
 
         if (AppModules::isVisible($user, 'agenda')) {
-            AgendaEntry::query()->visibleTo($user)->openFor($user)->get()
-                ->each(function (AgendaEntry $entry) use ($items, $soonCutoff, $today) {
+            AgendaEntry::query()->visibleTo($user)->withCompletionState($user)
+                ->where(fn ($q) => $q->where(fn ($open) => $open->openFor($user))->orWhereIn('id', $keepAgendaIds))
+                ->get()
+                ->each(function (AgendaEntry $entry) use ($items, $soonCutoff, $bucketFor, $user) {
                     if ($entry->date->greaterThan($soonCutoff)) {
                         return;
                     }
 
                     $items->push([
+                        'id' => $entry->id,
+                        'kind' => 'agenda',
                         'title' => $entry->title,
-                        'tag' => $entry->dateLabel(),
-                        'bucket' => $entry->isOverdue() ? 'overdue' : ($entry->date->isSameDay($today) ? 'today' : 'soon'),
+                        'tag' => $entry->subject.' · '.$entry->dateLabel(),
+                        'bucket' => $bucketFor($entry->date),
+                        'done' => $entry->isDoneFor($user),
+                        'canToday' => false,
+                        'canTomorrow' => false,
                         'sortDate' => $entry->date,
                     ]);
                 });
@@ -112,34 +138,37 @@ class DayPreviewData
         $bucketRank = ['overdue' => 0, 'today' => 1, 'soon' => 2];
         $sorted = $items->sort(function (array $a, array $b) use ($bucketRank) {
             return $bucketRank[$a['bucket']] <=> $bucketRank[$b['bucket']]
-                ?: $a['sortDate']->timestamp <=> $b['sortDate']->timestamp;
+                ?: $a['sortDate']->timestamp <=> $b['sortDate']->timestamp
+                ?: $a['id'] <=> $b['id'];
         })->values();
 
+        $open = $sorted->where('done', false);
+
         return [
-            'count' => $sorted->count(),
-            'items' => $sorted->take(self::LIST_CAP)
-                ->map(fn (array $i) => ['title' => $i['title'], 'tag' => $i['tag'], 'bucket' => $i['bucket']])
-                ->all(),
-            'hasMore' => $sorted->count() > self::LIST_CAP,
-            'moreCount' => max(0, $sorted->count() - self::LIST_CAP),
+            'count' => $open->count(),
+            'overdue' => $open->where('bucket', 'overdue')->count(),
+            'items' => $sorted->map(fn (array $i) => \Illuminate\Support\Arr::except($i, 'sortDate'))->all(),
         ];
     }
 
     /**
-     * @return array{count: int, items: list<array{title: string}>, hasMore: bool, moreCount: int}
+     * Everything flagged "Heute": the open tasks plus those already ticked off
+     * today, so the card shows the day filling up instead of rows vanishing.
+     *
+     * @return array{count: int, items: list<array{id: int, title: string, done: bool}>}
      */
     public static function todayTasks(User $user): array
     {
-        $tasks = Task::query()->forUser($user)->onBoard()->active()
+        $tasks = Task::query()->forUser($user)->onBoard()
             ->where('is_today', true)
+            ->where(fn ($q) => $q->where('is_completed', false)
+                ->orWhereDate('today_date', $user->localToday()->toDateString()))
             ->boardOrdered()
             ->get();
 
         return [
-            'count' => $tasks->count(),
-            'items' => $tasks->take(self::LIST_CAP)->map(fn (Task $t) => ['title' => $t->title])->all(),
-            'hasMore' => $tasks->count() > self::LIST_CAP,
-            'moreCount' => max(0, $tasks->count() - self::LIST_CAP),
+            'count' => $tasks->where('is_completed', false)->count(),
+            'items' => $tasks->map(fn (Task $t) => ['id' => $t->id, 'title' => $t->title, 'done' => $t->is_completed])->values()->all(),
         ];
     }
 
@@ -148,28 +177,34 @@ class DayPreviewData
      * soon — the same "zero footprint when empty" rule every other optional
      * dashboard card in this app already follows.
      *
-     * @return array{items: list<array{title: string, subject: string, dateLabel: string}>, hasMore: bool, moreCount: int}|null
+     * @param  list<int>  $keepIds  ticked off on the page just now, kept listed
+     * @return array{count: int, items: list<array{id: int, title: string, tag: string, done: bool}>}|null
      */
-    public static function agenda(User $user): ?array
+    public static function agenda(User $user, array $keepIds = []): ?array
     {
         if (! AppModules::isVisible($user, 'agenda')) {
             return null;
         }
 
-        $entries = AgendaEntry::homeworkPreviewFor($user);
+        $open = AgendaEntry::homeworkPreviewFor($user);
+        $ticked = AgendaEntry::query()->visibleTo($user)->ofType('homework')->whereIn('id', $keepIds)->ordered()->get()
+            ->reject(fn (AgendaEntry $e) => $open->contains('id', $e->id))
+            ->filter(fn (AgendaEntry $e) => $e->isDoneFor($user));
 
-        if ($entries->isEmpty()) {
+        if ($open->isEmpty() && $ticked->isEmpty()) {
             return null;
         }
 
+        $row = fn (bool $done) => fn (AgendaEntry $e) => [
+            'id' => $e->id,
+            'title' => $e->title,
+            'tag' => $e->subject.' · '.$e->dateLabel(),
+            'done' => $done,
+        ];
+
         return [
-            'items' => $entries->take(self::LIST_CAP)->map(fn (AgendaEntry $e) => [
-                'title' => $e->title,
-                'subject' => $e->subject,
-                'dateLabel' => $e->dateLabel(),
-            ])->all(),
-            'hasMore' => $entries->count() > self::LIST_CAP,
-            'moreCount' => max(0, $entries->count() - self::LIST_CAP),
+            'count' => $open->count(),
+            'items' => [...$open->map($row(false))->all(), ...$ticked->map($row(true))->values()->all()],
         ];
     }
 
