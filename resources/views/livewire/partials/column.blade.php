@@ -11,8 +11,8 @@
     $emergencyProject = $emergencyProject ?? null;
     $emergencyTasks = $emergencyTasks ?? collect();
     $groupBoxes = $groupBoxes ?? collect();
-    $importantRest = $emergencyProject ? $rest->where('is_important', true)->values() : collect();
-    $normalRest = $emergencyProject ? $rest->where('is_important', false)->values() : $rest;
+    $importantRest = $rest->where('is_important', true)->values();
+    $normalRest = $rest->where('is_important', false)->values();
     $columnTrulyEmpty = $emergencyTasks->isEmpty() && $importantRest->isEmpty() && $normalRest->isEmpty()
         && (($completed ?? collect())->isEmpty()) && $groupBoxes->isEmpty();
 @endphp
@@ -59,17 +59,25 @@
                 </div>
             </div>
         @endif
+    @endif
 
-        @if ($importantRest->isNotEmpty())
-            <div class="mb-2.5">
+    {{-- Important cards come before the group boxes. Own sortable zone, so a
+         reorder only collects these ids and never the cards inside a box. --}}
+    @if ($importantRest->isNotEmpty())
+        <div class="mb-2.5">
+            @if ($emergencyProject)
                 <p class="mb-2 flex items-center gap-1.5 px-1 text-[11px] font-medium uppercase tracking-[0.14em] text-overprint">Wichtig</p>
-                <div class="flex flex-col gap-2">
-                    @foreach ($importantRest as $task)
-                        @include('livewire.partials.task-card', ['task' => $task])
-                    @endforeach
-                </div>
+            @endif
+            <div
+                class="flex flex-col gap-2"
+                data-list="{{ $list }}" data-today="false"
+                x-data x-init="window.boardSortable($el, $wire)"
+            >
+                @foreach ($importantRest as $task)
+                    @include('livewire.partials.task-card', ['task' => $task])
+                @endforeach
             </div>
-        @endif
+        </div>
     @endif
 
     {{-- Task groups with open work in this column — above the loose cards, since
@@ -109,7 +117,7 @@
                     </svg>
                     <p class="max-w-[22ch] text-xs leading-relaxed text-ink-faint">{{ $empty }}</p>
                 </div>
-            @elseif ($normalRest->isEmpty())
+            @elseif ($normalRest->isEmpty() && $importantRest->isEmpty())
                 <p class="px-1 py-2 text-xs text-ink-faint">Hierher ziehen, um Aufgaben hinzuzufügen.</p>
             @endif
         </div>

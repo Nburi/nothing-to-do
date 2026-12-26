@@ -142,8 +142,8 @@
                             $inboxDone = $this->inbox->where('is_completed', true);
                             $emergencyProject = $this->emergencyProject;
                             $emergencyTasks = $this->emergencyTasksFor('inbox');
-                            $importantRest = $emergencyProject ? $inboxActive->where('is_important', true)->values() : collect();
-                            $normalRest = $emergencyProject ? $inboxActive->where('is_important', false)->values() : $inboxActive;
+                            $importantRest = $inboxActive->where('is_important', true)->values();
+                            $normalRest = $inboxActive->where('is_important', false)->values();
                         @endphp
                         @include('livewire.partials.mobile-task-list', [
                             'list' => 'inbox',
@@ -162,8 +162,8 @@
                             $todosDone = $this->todosAll->where('is_completed', true);
                             $emergencyProject = $this->emergencyProject;
                             $emergencyTasks = $this->emergencyTasksFor('todos');
-                            $importantRest = $emergencyProject ? $this->todosRest->where('is_important', true)->values() : collect();
-                            $normalRest = $emergencyProject ? $this->todosRest->where('is_important', false)->values() : $this->todosRest;
+                            $importantRest = $this->todosRest->where('is_important', true)->values();
+                            $normalRest = $this->todosRest->where('is_important', false)->values();
                         @endphp
                         @include('livewire.partials.mobile-task-list', [
                             'list' => 'todos',
@@ -183,8 +183,8 @@
                             $tasksDone = $this->tasksAll->where('is_completed', true);
                             $emergencyProject = $this->emergencyProject;
                             $emergencyTasks = $this->emergencyTasksFor('tasks');
-                            $importantRest = $emergencyProject ? $this->tasksRest->where('is_important', true)->values() : collect();
-                            $normalRest = $emergencyProject ? $this->tasksRest->where('is_important', false)->values() : $this->tasksRest;
+                            $importantRest = $this->tasksRest->where('is_important', true)->values();
+                            $normalRest = $this->tasksRest->where('is_important', false)->values();
                         @endphp
                         @include('livewire.partials.mobile-task-list', [
                             'list' => 'tasks',

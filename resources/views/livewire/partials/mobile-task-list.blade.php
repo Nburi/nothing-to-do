@@ -28,7 +28,7 @@
     <div class="my-1 border-t border-line"></div>
 @endif
 
-@include('livewire.partials.emergency-mobile-section', compact('emergencyProject', 'emergencyTasks', 'importantRest'))
+@include('livewire.partials.emergency-mobile-section', compact('list', 'emergencyProject', 'emergencyTasks', 'importantRest'))
 
 {{-- Task groups that have open work in this list. --}}
 @foreach ($groupBoxes as $box)
