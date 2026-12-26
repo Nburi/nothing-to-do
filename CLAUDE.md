@@ -3216,7 +3216,9 @@ thing became a Project, which is exactly what made that column unreadable (see Â
   bundling, so those show as ordinary cards (and are therefore left out of the box preview, or they'd
   appear twice). `groupBoxesFor(list)` builds the boxes: name, progress and the next two entries, rendered
   by `partials/task-group-box.blade.php` in both `partials/column.blade.php` (desktop) and
-  `partials/mobile-task-list.blade.php`. Two rules worth knowing:
+  `partials/mobile-task-list.blade.php`. Important cards render **above** the boxes, in their own sortable
+  zone (never one shared with the boxes: `onEnd` collects every `[data-id]` in the zone, box previews
+  included). Two rules worth knowing:
   - **The Inbox column never shows a group box.** A group's own inbox is triage that belongs inside the
     group; mixing it into the board's inbox puts two different kinds of "unsorted" in one pile.
   - **A group with no open board work gets one compact box in Tasks** ("3 Aufgaben in der Gruppen-Inbox").

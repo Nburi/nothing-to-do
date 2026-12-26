@@ -56,6 +56,25 @@ class TaskGroupsTest extends TestCase
         $this->assertTrue($board->todosAll->contains('id', $today->id));
     }
 
+    public function test_important_tasks_render_above_group_boxes(): void
+    {
+        $user = User::factory()->create();
+        $group = TaskGroup::factory()->for($user)->create(['name' => 'Vortrag']);
+
+        Task::factory()->for($user)->tasks()->create(['group_id' => $group->id]);
+        Task::factory()->for($user)->tasks()->create(['title' => 'Normale Aufgabe']);
+        Task::factory()->for($user)->tasks()->important()->create(['title' => 'Wichtige Aufgabe']);
+
+        // Twice each: desktop column and mobile tab are both checked.
+        Livewire::actingAs($user)->test(TaskBoard::class)
+            ->assertSeeInOrder(['Wichtige Aufgabe', 'Vortrag', 'Normale Aufgabe']);
+
+        // Mobile markup follows the desktop columns in the same response.
+        Livewire::actingAs($user)->test(TaskBoard::class)
+            ->set('mobileTab', 'tasks')
+            ->assertSeeInOrder(['Wichtige Aufgabe', 'Vortrag', 'Normale Aufgabe', 'Wichtige Aufgabe', 'Vortrag', 'Normale Aufgabe']);
+    }
+
     public function test_a_group_box_previews_two_tasks_and_counts_the_rest(): void
     {
         $user = User::factory()->create();
