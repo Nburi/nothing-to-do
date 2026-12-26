@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\AgendaEntry;
 use App\Models\Task;
 use App\Services\AppModules;
+use App\Services\DayPlanner;
 use App\Services\ListConcepts;
 use App\Services\Reminders;
 use Illuminate\Support\Collection;
@@ -57,6 +58,15 @@ class QuickCapture extends Component
     public bool $important = false;
 
     public string $notes = '';
+
+    /** One of Task::REPEAT_RULES' keys, or null — same choice as the edit sheet's "Wiederholen". */
+    public ?string $repeatRule = null;
+
+    /** A project to file the task into (task targets only); it then lands in the 'projects' list. */
+    public ?int $projectId = null;
+
+    /** The task the last save() wrote, for saveAndSplit(). */
+    private ?int $createdTaskId = null;
 
     /**
      * Estimated duration in minutes, for the Planer's own math — never
@@ -244,6 +254,13 @@ class QuickCapture extends Component
         return $days;
     }
 
+    /** The projects a captured task can be filed into. */
+    #[Computed]
+    public function projects(): Collection
+    {
+        return auth()->user()->projects()->ordered()->get();
+    }
+
     /** The task groups a captured task can be filed into. */
     #[Computed]
     public function taskGroups(): Collection
@@ -290,6 +307,12 @@ class QuickCapture extends Component
         if (! in_array($target, [...self::TASK_TARGETS, 'group'], true)) {
             $this->dueDate = null;
             $this->notes = '';
+            $this->repeatRule = null;
+        }
+
+        // A project takes single tasks only — a group task can't also be in a project.
+        if (! in_array($target, self::TASK_TARGETS, true)) {
+            $this->projectId = null;
         }
 
         // Duration is narrower than deadline/notes above: Inbox writes a Task
@@ -357,7 +380,7 @@ class QuickCapture extends Component
     #[On('quick-capture-opened')]
     public function resetPanel(?string $target = null, ?int $groupId = null, ?bool $important = null, ?string $dueDate = null, ?string $title = null): void
     {
-        $this->reset(['title', 'target', 'deadline', 'dueDate', 'important', 'duration', 'notes', 'whereToBegin', 'captured', 'agendaType', 'subject', 'date', 'agendaSpaceId', 'groupId', 'newGroupName', 'groupList', 'reminderEvening', 'reminderOnDay']);
+        $this->reset(['title', 'target', 'deadline', 'dueDate', 'important', 'duration', 'notes', 'whereToBegin', 'captured', 'agendaType', 'subject', 'date', 'agendaSpaceId', 'groupId', 'newGroupName', 'groupList', 'reminderEvening', 'reminderOnDay', 'repeatRule', 'projectId']);
         $this->resetValidation();
 
         // reset() restores 'target' to its bare class-declared default
@@ -423,6 +446,8 @@ class QuickCapture extends Component
             'duration' => ['nullable', 'integer', 'min:1', 'max:600'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'whereToBegin' => ['nullable', 'string', 'max:2000'],
+            'repeatRule' => ['nullable', Rule::in(array_keys(Task::REPEAT_RULES))],
+            'projectId' => ['nullable', 'integer', Rule::exists('projects', 'id')->where('user_id', auth()->id())],
         ];
 
         // Agenda's extras are required, so they're only enforced when that's the
@@ -482,7 +507,7 @@ class QuickCapture extends Component
                 ? $this->taskGroups->firstWhere('id', $this->groupId)
                 : $user->taskGroups()->create(['name' => $this->newGroupName, 'sort_order' => 0]);
 
-            $user->tasks()->create([
+            $task = $user->tasks()->create([
                 'title' => $title,
                 'list' => $this->groupList,
                 'group_id' => $group->id,
@@ -490,8 +515,10 @@ class QuickCapture extends Component
                 'due_date' => $this->dueDate ?: null,
                 'duration_minutes' => $this->duration ?: null,
                 'notes' => $notes !== '' ? $notes : null,
+                'repeat_rule' => $this->repeatRule ?: null,
                 'sort_order' => 0,
             ]);
+            $this->createdTaskId = $task->id;
 
             // A group created here becomes the selected one, so the next capture
             // lands in it too — writing down three steps of one thing in a row
@@ -500,13 +527,15 @@ class QuickCapture extends Component
             $this->newGroupName = '';
 
             $this->captured = ['title' => $title, 'label' => 'Gruppe · '.$group->name];
-            $this->reset(['title', 'deadline', 'dueDate', 'important', 'duration', 'notes', 'whereToBegin']);
+            $this->reset(['title', 'deadline', 'dueDate', 'important', 'duration', 'notes', 'whereToBegin', 'repeatRule']);
             $this->dispatch('captured');
 
             return;
         }
 
-        match ($this->target) {
+        $projectId = in_array($this->target, self::TASK_TARGETS, true) ? $this->projectId : null;
+
+        $created = match ($this->target) {
             'project' => $user->projects()->create([
                 'name' => $title,
                 'deadline' => $this->deadline ?: null,
@@ -528,7 +557,9 @@ class QuickCapture extends Component
             ]),
             default => $user->tasks()->create([
                 'title' => $title,
-                'list' => $this->target,
+                'list' => $projectId !== null ? 'projects' : $this->target,
+                'project_id' => $projectId,
+                'repeat_rule' => $this->repeatRule ?: null,
                 'is_important' => $this->important,
                 'deadline' => $this->deadline ?: null,
                 'due_date' => $this->dueDate ?: null,
@@ -536,11 +567,15 @@ class QuickCapture extends Component
                 // this 'default' arm also covers Inbox, which never gets a duration
                 // (out of the Planer's scope), so a stale/crafted value must never
                 // slip through just because the property happened to hold one.
-                'duration_minutes' => in_array($this->target, ['todos', 'tasks', 'group'], true) ? ($this->duration ?: null) : null,
+                'duration_minutes' => $projectId !== null || in_array($this->target, ['todos', 'tasks', 'group'], true) ? ($this->duration ?: null) : null,
                 'notes' => $notes !== '' ? $notes : null,
                 'sort_order' => 0,
             ]),
         };
+
+        if ($created instanceof Task) {
+            $this->createdTaskId = $created->id;
+        }
 
         // Name the class in the confirmation when one was chosen. Sharing is the
         // one capture here with a consequence beyond your own list, so "→ Agenda"
@@ -551,15 +586,41 @@ class QuickCapture extends Component
             $label .= ' · '.$this->agendaSpaces->firstWhere('id', $this->agendaSpaceId)?->name;
         }
 
+        if ($projectId !== null) {
+            $label = 'Projekt · '.$this->projects->firstWhere('id', $projectId)?->name;
+        }
+
         $this->captured = ['title' => $title, 'label' => $label];
 
         // The target deliberately survives: capturing three To-Dos in a row
         // shouldn't mean re-picking the chip every time. Agenda's Fach, date,
         // type and class survive for the same reason — writing down three things
         // the teacher just set, all for the same class, is the normal case.
-        $this->reset(['title', 'deadline', 'dueDate', 'important', 'duration', 'notes', 'whereToBegin']);
+        // Project and repeat are cleared too: the fields fold away after a capture, so a
+        // kept value would apply to the next task without being visible.
+        $this->reset(['title', 'deadline', 'dueDate', 'important', 'duration', 'notes', 'whereToBegin', 'repeatRule', 'projectId']);
 
         $this->dispatch('captured');
+    }
+
+    /**
+     * "Aufteilen" needs a stored task, so it saves first and hands the new task
+     * to the split sheet. The panel closes, because it sits above that sheet.
+     */
+    public function saveAndSplit(): void
+    {
+        $this->createdTaskId = null;
+        $this->save();
+
+        $user = auth()->user();
+        $task = $this->createdTaskId !== null ? $user->tasks()->find($this->createdTaskId) : null;
+
+        if ($task === null || ! DayPlanner::canSplit($user, $task)) {
+            return;
+        }
+
+        $this->dispatch('quick-capture-close');
+        $this->dispatch('open-split-sheet', taskId: $task->id);
     }
 
     /** @return array<string, string> */
@@ -569,6 +630,8 @@ class QuickCapture extends Component
             'title.required' => 'Ohne Titel geht es nicht.',
             'deadline.date' => 'Das ist kein gültiges Datum.',
             'dueDate.date' => 'Das ist kein gültiges Datum.',
+            'repeatRule.in' => 'Diese Wiederholung gibt es nicht.',
+            'projectId.exists' => 'Dieses Projekt gibt es nicht.',
             'notes.max' => 'Das ist zu lang — höchstens 5000 Zeichen.',
             'whereToBegin.max' => 'Das ist zu lang — höchstens 2000 Zeichen.',
             'subject.required' => 'Für die Agenda fehlt noch das Fach.',

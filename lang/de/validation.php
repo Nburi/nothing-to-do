@@ -221,6 +221,8 @@ return [
         'deadlinePreviewDays' => 'Vorschau-Tage',
         'dueDate' => 'Wunschtermin',
         'duration' => 'Dauer',
+        'projectId' => 'Projekt',
+        'repeatRule' => 'Wiederholen',
         'editDeadline' => 'Deadline',
         'editDueDate' => 'Wunschtermin',
         'editDuration' => 'Dauer',
